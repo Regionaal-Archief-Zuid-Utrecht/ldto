@@ -26,6 +26,10 @@ De uitbreidingen op LDTO worden beschreven in SHACL shapes. Voor LDTO plus zijn 
 Het LDTO plus-model, in een definitie zonder verwijzingen naar door RAZU beheerde thesauri.
 * [shacl/ldto-razu.ttl](shacl/ldto-razu.ttl)
 Als voorgaande, maar strenger gedefinieerd door wel gebruik te maken van verwijzingen naar [door RAZU beheerde thesauri](https://github.com/Regionaal-Archief-Zuid-Utrecht/thesauri).
+* [shacl/ldto-newspapers.ttl](shacl/ldto-newspapers.ttl)
+Profiel voor de kranten-collectie; importeert `ldto-core` en verrijkt die met kranten-specifieke shapes.
+* [shacl/ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl)
+Profiel voor bouwdossiers/bouwvergunningen; importeert `ldto-core` en verrijkt die met bouwdossier-specifieke shapes.
 
 ### 2.3. Voorbeeldbestanden
 
@@ -100,6 +104,19 @@ python scripts/validate.py path/to/file.ttl razu --verbose       # volledige pyS
 
 De testsuite gebruikt een conventie op directory-niveau: `tests/<profiel>/valid/` moet valideren, `tests/<profiel>/invalid/` moet falen, en `tests/<profiel>/warning/` moet valideren én minstens één waarschuwing geven.
 
+### 3.3. UML-diagrammen genereren
+
+Met [scripts/draw.py](scripts/draw.py) kunnen lokaal UML-klassendiagrammen van de SHACL shapes gegenereerd worden. Het script merged de shapes eerst (de `owl:imports` in `ldto-plus.ttl` en `ldto-razu.ttl` worden opgelost naar de lokale bestanden), zet de gemergde graaf om naar een [PlantUML](https://plantuml.com)-klassediagram en rendert dat tot SVG. De diagrammen dienen als documentatie voor menselijke gebruikers en als hulpmiddel bij het aanscherpen van de shapes.
+
+```bash
+python scripts/draw.py            # alle varianten, .puml + .svg naar ./diagrams
+python scripts/draw.py core       # één variant
+python scripts/draw.py -f TXT     # alleen PlantUML-broncode (geen renderer nodig)
+```
+
+Voor de rendering (SVG/PNG) gebruikt het script bij voorkeur de [plantuml/plantuml](https://hub.docker.com/r/plantuml/plantuml) Docker-image (`docker pull plantuml/plantuml`; aan te passen via `PLANTUML_DOCKER_IMAGE`). Zonder Docker wordt een lokale PlantUML gezocht via de omgevingsvariabele `PLANTUML_JAR`, `plantuml` op `PATH`, of `tools/plantuml.jar`.
+
+De gegenereerde bestanden staan in [diagrams](diagrams).
 
 -----------------------------------------------------------------------------------------
 
@@ -147,6 +164,8 @@ Additionally, RAZU manages its own [thesauri](https://github.com/Regionaal-Archi
 
 - [shacl/ldto-plus.ttl](shacl/ldto-plus.ttl): The LDTO Plus application profile in SHACL shapes without references to RAZU thesauri.
 - [shacl/ldto-razu.ttl](shacl/ldto-razu.ttl): The LDTO Plus application profile in SHACL shapes with references to RAZU thesauri.
+- [shacl/ldto-newspapers.ttl](shacl/ldto-newspapers.ttl): Profile for the newspaper collection; imports `ldto-core` and enriches it with newspaper-specific shapes.
+- [shacl/ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl): Profile for the building permit records; imports `ldto-core` and enriches it with building-dossier-specific shapes.
 
 Although the aim is to arrive at a stable model, the shapes will be further expanded in the coming years as more types of material are loaded into the e-depot to meet the information needs. In the current state of affairs, the model is mainly based on experiments with the publication of the RAZU board archive and of aerial photographs digitized by the municipality of Houten. The [RAZU newspaper archive](https://viewer.razu.nl/search?q=&filters=%7B%22base%22:%7B%22archief%22:%7B%22type%22:2,%22fieldIds%22:%5B%22archief%22%5D,%22valueIds%22:%5B%22Collectie%20kranten%20RAZU%22%5D%7D%7D%7D) is the first collection published with LDTO plus.
 
@@ -221,3 +240,17 @@ python scripts/validate.py path/to/file.ttl razu --verbose       # full pySHACL 
 ```
 
 The test suite uses a directory-level convention: `tests/<profile>/valid/` must conform, `tests/<profile>/invalid/` must fail, and `tests/<profile>/warning/` must conform while producing at least one warning.
+
+#### 4.3. Generating UML diagrams
+
+[scripts/draw.py](scripts/draw.py) generates UML class diagrams of the SHACL shapes, fully locally. The script first merges the shapes (the `owl:imports` in `ldto-plus.ttl` and `ldto-razu.ttl` are resolved to the local files), converts the merged graph to a [PlantUML](https://plantuml.com) class diagram and renders it to SVG. The diagrams serve as documentation for human users and as an aid for refining the shapes.
+
+```bash
+python scripts/draw.py            # all variants, .puml + .svg into ./diagrams
+python scripts/draw.py core       # one variant
+python scripts/draw.py -f TXT     # PlantUML source only (no renderer needed)
+```
+
+For rendering (SVG/PNG) the script prefers the [plantuml/plantuml](https://hub.docker.com/r/plantuml/plantuml) Docker image (`docker pull plantuml/plantuml`; override via `PLANTUML_DOCKER_IMAGE`). Without Docker, a local PlantUML is located via the `PLANTUML_JAR` environment variable, a `plantuml` executable on `PATH`, or `tools/plantuml.jar`.
+
+Generated files are placed in [diagrams](diagrams).

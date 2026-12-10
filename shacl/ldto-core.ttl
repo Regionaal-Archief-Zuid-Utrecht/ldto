@@ -7,20 +7,24 @@
 @prefix ldto_sh:  <https://data.razu.nl/def/ldto-shacl/> .
 @prefix ldto_esh: <https://data.razu.nl/def/ldto-extended-shacl/> .
 @prefix dcterms:  <http://purl.org/dc/terms/> .
+@prefix premis:   <http://www.loc.gov/premis/rdf/v3/> .
+@prefix schema:   <http://schema.org/> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
 
 
 ldto_sh:core 
     a owl:Ontology ;
     rdfs:label "LDTO SHACL shapes, core set" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:comment "LDTO SHACL shapes, zonder gebruik van aanvullende vocabulaires. Based on the MDTO shacl." .
+    rdfs:comment "LDTO SHACL shapes, core set. Based on the MDTO shacl; bevat ook niet-MDTO shapes voor o.a. premis:File en schema.org-eigenschappen van Bestand." .
 
 ldto_sh:ObjectShape
     sh:name "ObjectShape" ;
     sh:description "Een fysiek, digitaal of conceptueel ding dat van belang is voor een organisatie." ;
     a sh:NodeShape ;
     sh:property ldto_sh:IdentificatiePropertyShape ;
-    sh:property ldto_sh:NaamPropertyShape .
+    sh:property ldto_sh:NaamPropertyShape ;
+    sh:property ldto_sh:MetadataFileLocationShape .
 
 ldto_sh:IdentificatiePropertyShape
     sh:name "Identificatie" ;
@@ -28,34 +32,7 @@ ldto_sh:IdentificatiePropertyShape
     a sh:PropertyShape ; 
     sh:path ldto:identificatie ;
     sh:minCount 0 ;
-    sh:node [
-        a sh:NodeShape ; 
-        sh:class ldto:IdentificatieGegevens ;
-        sh:property [
-            sh:name "Kenmerk" ;
-            sh:description "Een kenmerk waarmee een object geïdentificeerd kan worden." ;      
-            a sh:PropertyShape ;
-            sh:path ldto:identificatieKenmerk ;
-            sh:or (
-                [ sh:datatype xsd:string ]
-                [ sh:nodeKind sh:IRI ]
-            ) ;
-            sh:minCount 1 ;
-            sh:maxCount 1 ;
-        ] ;
-        sh:property [
-            sh:name "Bron" ;
-            sh:description "Herkomst van het kenmerk." ;
-            a sh:PropertyShape ;
-            sh:path ldto:identificatieBron ;
-            sh:minCount 1 ;
-            sh:maxCount 1 ;
-            sh:node [
-                a sh:NodeShape ;
-                sh:datatype xsd:string 
-            ]
-        ] 
-    ] .
+    sh:class ldto:IdentificatieGegevens .
 
 ldto_sh:NaamPropertyShape
     sh:name "Naam" ;
@@ -81,17 +58,17 @@ ldto_sh:InformatieobjectShape
         sh:description "Het aggregatieniveau van het informatieobject." ;
         a sh:PropertyShape ;
         sh:path ldto:aggregatieniveau ;
-        sh:minCount 0 ; 
+        sh:minCount 1 ; 
         sh:maxCount 1 ;
-        sh:nodeKind sh:IRI
+        sh:node ldto_sh:AggregatieniveauRefShape
     ] ;
     sh:property [
         sh:name "Classificatie" ;
         sh:description "Ordening van informatieobjecten in een logisch verband, zoals vastgelegd in een classificatieschema." ;
         a sh:PropertyShape ;
         sh:path ldto:classificatie ;
-        sh:minCount 0    ;
-        sh:nodeKind sh:IRI
+        sh:minCount 1   ;
+        sh:node ldto_sh:ClassificatieRefShape
     ] ;
     sh:property [
         sh:name "Trefwoord" ;
@@ -128,110 +105,38 @@ ldto_sh:InformatieobjectShape
         sh:path ldto:dekkingInTijd ;
         sh:minCount 1 ;
         rdfs:comment "Een dekking in tijd is, anders dan bij MDTO, vereist." ;
-        sh:node [
-            a sh:NodeShape ;
-            sh:class ldto:DekkingInTijdGegevens ;
-            sh:property [
-                sh:path ldto:dekkingInTijdType ;
-                sh:minCount 1 ;
-                sh:maxCount 1 ;
-                sh:nodeKind sh:IRI 
-            ] ;
-            sh:property [
-                sh:name "Begindatum" ;
-                sh:description "Datum waar de inhoud van het informatieobject betrekking op heeft. Bij een periode is dit de begindatum." ;
-                a sh:PropertyShape ;
-                sh:path ldto:dekkingInTijdBeginDatum ;
-                sh:or (
-                    [ sh:datatype xsd:date ]
-                    [ sh:datatype xsd:gYearMonth ]
-                    [ sh:datatype xsd:gYear ]
-                    [ sh:datatype xsd:dateTime ]
-                ) ;
-                sh:minCount 1 ;
-                sh:maxCount 1 
-            ] ;
-            sh:property [
-                sh:name "Einddatum" ;
-                sh:description "Einddatum van de periode waar de inhoud van het informatieobject betrekking op heeft." ;
-                a sh:PropertyShape ;
-                sh:path ldto:dekkingInTijdEindDatum ;
-                sh:or (
-                    [ sh:datatype xsd:date ]
-                    [ sh:datatype xsd:gYearMonth ]
-                    [ sh:datatype xsd:gYear ]
-                    [ sh:datatype xsd:dateTime ]
-                ) ;
-                sh:minCount 0 ;
-                sh:maxCount 1 ;
-            ]
-        ] 
+        sh:class ldto:DekkingInTijdGegevens
     ] ;
     sh:property [
         a sh:PropertyShape ;
         sh:path ldto:dekkingInRuimte ;
         sh:minCount 0 ;
         rdfs:comment "Indien van toepassing, verplicht." ;
-        sh:nodeKind sh:BlankNodeOrIRI
+        sh:node ldto_sh:LocatieRefShape
     ] ;
-    sh:property [
-        sh:name "Event" ;
-        sh:description "Gebeurtenis die heeft plaatsgevonden met betrekking tot het ontstaan, wijzigen, vernietigen en beheer van het informatieobject en de bijbehorende metagegevens." ;  
-        a sh:PropertyShape ;
-        rdfs:comment "We gebruiken deze property niet voor events binnen de duurzame opslag, alleen voor relevante events vanuit de archiefvormer." ;
-        sh:path ldto:event ;
-        sh:minCount 0 ; 
-        sh:node [
-            a sh:NodeShape ;
-            sh:class ldto:EventGegevens ;
-            sh:property [
-                a sh:PropertyShape ;
-                sh:path ldto:eventType ;
-                sh:minCount 1 ;
-                sh:maxCount 1 ;
-                sh:nodeKind sh:IRI 
-            ] ;
-            sh:property [
-                sh:name "Event-Tijd" ;
-                sh:description "Het tijdstip waarop het event heeft plaatsgevonden." ;
-                a sh:PropertyShape ;
-                sh:path ldto:eventTijd ;
-                sh:or (
-                    [ sh:datatype xsd:date ]
-                    [ sh:datatype xsd:gYearMonth ]
-                    [ sh:datatype xsd:gYear ]
-                    [ sh:datatype xsd:dateTime ]
-                ) ;
-                sh:minCount 1 ;
-                sh:maxCount 1 
-            ];
-            sh:property [
-                a sh:PropertyShape ;
-                sh:path ldto:eventVerantwoordelijkeActor ;
-                sh:minCount 0 ;
-                sh:maxCount 1 ;
-                sh:nodeKind sh:IRI 
-            ] ;
-            sh:property [
-                sh:name "Event Resultaat" ;
-                sh:description "Beschrijving van het resultaat van het event voor zover relevant voor de duurzame toegankelijkheid van het informatieobject." ;
-                a sh:PropertyShape ;
-                sh:path ldto:eventResultaat ;
-                sh:datatype xsd:string ;
-                sh:minCount 0 ;
-                sh:maxCount 1 
-            ] 
-        ] 
-    ] ;
-    sh:property [
-        sh:name "Waardering" ;
-        sh:description "De waardering van het informatieobject volgens de van toepassing zijnde en vastgestelde selectielijst." ;
-        a sh:PropertyShape ;
-        sh:path ldto:waardering ;
-        sh:minCount 0 ;
-        sh:maxCount 1 ;
-        sh:nodeKind sh:IRI
-    ] ;
+
+    # Wordt nu nog niet gebruikt in het e-depot:
+    # sh:property [
+    #     sh:name "Event" ;
+    #     sh:description "Gebeurtenis die heeft plaatsgevonden met betrekking tot het ontstaan, wijzigen, vernietigen en beheer van het informatieobject en de bijbehorende metagegevens." ;  
+    #     a sh:PropertyShape ;
+    #     rdfs:comment "We gebruiken deze property niet voor events binnen de duurzame opslag, alleen voor relevante events vanuit de archiefvormer." ;
+    #     sh:path ldto:event ;
+    #     sh:minCount 0 ;
+    #     sh:class ldto:EventGegevens
+    # ] ;
+
+    # Wordt niet gebruikt in het e-depot omdat waarding altijd "Bewaren" is.
+    # sh:property [
+    #     sh:name "Waardering" ;
+    #     sh:description "De waardering van het informatieobject volgens de van toepassing zijnde en vastgestelde selectielijst." ;
+    #     a sh:PropertyShape ;
+    #     sh:path ldto:waardering ;
+    #     sh:minCount 0 ;
+    #     sh:maxCount 1 ;
+    #     sh:nodeKind sh:IRI
+    # ] ;
+
     sh:property [
         sh:name "Is onderdeel van" ;
         sh:description "De direct bovenliggende aggregatie waar dit informatieobject onderdeel van is." ;
@@ -239,37 +144,32 @@ ldto_sh:InformatieobjectShape
         sh:path ldto:isOnderdeelVan ;
         sh:minCount 0 ;
         sh:or (
-            [ sh:node [
-                a sh:NodeShape ;
-                sh:class ldto:Informatieobject
-            ]
-            ]
-        [ sh:nodeKind sh:IRI ]
+            [ sh:class ldto:Informatieobject ]
+            [ sh:nodeKind sh:IRI ]
     )
     ] ;
-    sh:property [
-        sh:name "Bevat onderdeel" ;
-        sh:description "Een informatieobject dat direct onderliggend onderdeel is van deze aggregatie." ;
-        a sh:PropertyShape ;
-        sh:path ldto:bevatOnderdeel ;
-        sh:minCount 0 ;
-        rdfs:comment "Om praktische redenen verwijzen we van deel naar geheel (isOnderdeelVan) ipv omgekeerd (bevatOnderdeel)." ;
-        sh:node [
-            a sh:NodeShape ;
-            sh:class ldto:Informatieobject 
-        ]
-    ];
-    sh:property [
-        sh:name "Heeft representatie" ;
-        sh:description "Verwijzing naar het bestand dat een (deel van een) representatie van het informatieobject is." ;
-        a sh:PropertyShape ;
-        sh:path ldto:heeftRepresentatie ;
-        sh:minCount 0 ;
-        sh:node [
-            a sh:NodeShape ;
-            sh:class ldto:Bestand 
-        ]
-    ] ;
+
+    # Om praktische redenen verwijzen we van deel naar geheel (isOnderdeelVan) ipv omgekeerd (bevatOnderdeel).
+    # sh:property [
+    #     sh:name "Bevat onderdeel" ;
+    #     sh:description "Een informatieobject dat direct onderliggend onderdeel is van deze aggregatie." ;
+    #     a sh:PropertyShape ;
+    #     sh:path ldto:bevatOnderdeel ;
+    #     sh:minCount 0 ;
+    #     rdfs:comment "Om praktische redenen verwijzen we van deel naar geheel (isOnderdeelVan) ipv omgekeerd (bevatOnderdeel)." ;
+    #     sh:class ldto:Informatieobject
+    # ];
+
+    # Om praktische redenen verwijzen we van het Bestand naar het Informatieobject met isReprentatieVan ipv heeftRepresenatie
+    # sh:property [
+    #     sh:name "Heeft representatie" ;
+    #     sh:description "Verwijzing naar het bestand dat een (deel van een) representatie van het informatieobject is." ;
+    #     a sh:PropertyShape ;
+    #     sh:path ldto:heeftRepresentatie ;
+    #     sh:minCount 0 ;
+    #     sh:class ldto:Bestand
+    # ] ;
+
     sh:property [
         sh:name "Archiefvormer" ;
         sh:description "De organisatie die verantwoordelijk is voor het opmaken en/of ontvangen van het informatieobject." ;
@@ -277,48 +177,24 @@ ldto_sh:InformatieobjectShape
         sh:path ldto:archiefvormer ; 
         sh:minCount 0 ; 
         rdfs:comment "Verplicht voor archiefwettelijk materiaal" ;
-        sh:nodeKind sh:IRI 
+        sh:node ldto_sh:ActorRefShape
     ] ;
     sh:property [
         sh:name "Beperking gebruik" ;
         sh:description "Een beperking die gesteld is aan het gebruik van het informatieobject." ;
         a sh:PropertyShape ;
         sh:path ldto:beperkingGebruik ;
-        sh:minCount 0 ; 
+        sh:minCount 0 ;
         rdfs:comment "Verplicht voor alle informatieobjecten die naar bronbestanden verwijzen." ;
-        sh:node [
-            a sh:NodeShape ;
-            sh:class ldto:BeperkingGebruikGegevens
-        ]
+        sh:class ldto:BeperkingGebruikGegevens
     ] ;
     sh:property [
         sh:name "Betrokkene" ;
         sh:description "Persoon of organisatie die relevant is binnen de context van het ontstaan en gebruik van dit informatieobject , anders dan de archiefvormer." ;
         a sh:PropertyShape ;
         sh:path ldto:betrokkene ;
-        sh:minCount 0 ; 
-        sh:node [
-            a sh:NodeShape ;
-            sh:class ldto:BetrokkeneGegevens ;
-            sh:property [
-                sh:name "Type relatie" ;
-                sh:description "Typering van de betrokkenheid van de actor bij het informatieobject." ;
-                a sh:PropertyShape ;
-                sh:path ldto:betrokkeneTypeRelatie ;
-                sh:minCount 1 ;
-                sh:maxCount 1 ;
-                sh:nodeKind sh:IRI
-            ] ;
-            sh:property [
-                sh:name "Actor" ;
-                sh:description "De persoon of organisatie die betrokken is bij het informatieobject." ;
-                a sh:PropertyShape ;
-                sh:path ldto:betrokkeneActor ;
-                sh:minCount 1 ;
-                sh:maxCount 1 ;
-                sh:nodeKind sh:BlankNodeOrIRI
-            ]
-        ] 
+        sh:minCount 0 ;
+        sh:class ldto:BetrokkeneGegevens
     ] .
 
 ldto_sh:BestandShape
@@ -342,7 +218,7 @@ ldto_sh:BestandShape
         sh:path ldto:bestandsformaat ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:nodeKind sh:IRI
+        sh:node ldto_sh:BestandsformaatRefShape
     ] ;
     sh:property [
         sh:name "Checksum" ;
@@ -350,37 +226,7 @@ ldto_sh:BestandShape
         a sh:PropertyShape ;
         sh:path ldto:checksum ;
         sh:minCount 1 ;
-        sh:node [
-            a sh:NodeShape ;
-            sh:class ldto:ChecksumGegevens ;
-            sh:property [
-                sh:name "Algoritme" ;
-                sh:description "Het algoritme dat is gebruikt om de checksum te maken." ;
-                a sh:PropertyShape ;
-                sh:path ldto:checksumAlgoritme ;
-                sh:minCount 1 ;
-                sh:maxCount 1 ;
-                sh:nodeKind sh:IRI
-            ] ;
-            sh:property [
-                sh:name "Waarde" ;
-                sh:description "De waarde van de checksum." ;
-                a sh:PropertyShape ;
-                sh:path ldto:checksumWaarde ;
-                sh:datatype xsd:string ;
-                sh:minCount 1 ;
-                sh:maxCount 1 
-            ] ;
-            sh:property [
-                sh:name "Datum checksum" ;
-                sh:description "Datum waarop de checksum is gemaakt." ;
-                a sh:PropertyShape ;
-                sh:path ldto:checksumDatum ;
-                sh:datatype xsd:dateTime ;
-                sh:minCount 1 ;
-                sh:maxCount 1 
-            ] 
-        ]
+        sh:class ldto:ChecksumGegevens
     ] ;
     sh:property [
         sh:name "URL bestand" ; 
@@ -400,11 +246,7 @@ ldto_sh:BestandShape
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:or (
-            [ sh:node [
-                a sh:NodeShape ;
-                sh:class ldto:Informatieobject
-                ]
-            ]
+            [ sh:class ldto:Informatieobject ]
             [ sh:nodeKind sh:IRI ]
         )
     ]  .
@@ -420,7 +262,39 @@ ldto_sh:BeperkingGebruikGegevensShape
         sh:path ldto:beperkingGebruikType ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:nodeKind sh:IRI
+        sh:node ldto_sh:BeperkingGebruikTypeRefShape
+    ] ;
+    sh:property [
+        sh:name "Termijn" ;
+        sh:description "De termijn waarbinnen de beperking op het gebruik van toepassing is." ;
+        a sh:PropertyShape ;
+        sh:path ldto:beperkingGebruikTermijn ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        sh:class ldto:TermijnGegevens
+    ] .
+
+ldto_sh:TermijnGegevensShape
+    sh:name "TermijnGegevens" ;
+    a sh:NodeShape ;
+    sh:targetClass ldto:TermijnGegevens ;
+    sh:property [
+        sh:name "Einddatum" ;
+        sh:description "Datum waarop de termijn eindigt." ;
+        a sh:PropertyShape ;
+        sh:path ldto:termijnEinddatum ;
+        sh:datatype xsd:date ;
+        sh:minCount 0 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:name "Looptijd" ;
+        sh:description "De hoeveelheid tijd waarin de termijnEinddatum bereikt wordt, nadat de trigger heeft plaatsgevonden." ;
+        a sh:PropertyShape ;
+        sh:path ldto:termijnLooptijd ;
+        sh:datatype xsd:duration ;
+        sh:minCount 0 ;
+        sh:maxCount 1
     ] .
 
 ldto_sh:BeperkingGebruikConstraint
@@ -432,3 +306,375 @@ ldto_sh:BeperkingGebruikConstraint
         sh:minCount 0 ;
         sh:class ldto:BeperkingGebruikGegevens 
     ] .
+
+###
+# Gegevensgroepen
+
+ldto_sh:IdentificatieGegevensShape
+    sh:name "IdentificatieGegevens" ;
+    a sh:NodeShape ;
+    sh:targetClass ldto:IdentificatieGegevens ;
+    sh:property [
+        sh:name "Kenmerk" ;
+        sh:description "Een kenmerk waarmee een object geïdentificeerd kan worden." ;
+        a sh:PropertyShape ;
+        sh:path ldto:identificatieKenmerk ;
+        sh:or (
+            [ sh:datatype xsd:string ]
+            [ sh:nodeKind sh:IRI ]
+        ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:name "Bron" ;
+        sh:description "Herkomst van het kenmerk." ;
+        a sh:PropertyShape ;
+        sh:path ldto:identificatieBron ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string
+    ] .
+
+ldto_sh:DekkingInTijdGegevensShape
+    sh:name "DekkingInTijdGegevens" ;
+    a sh:NodeShape ;
+    sh:targetClass ldto:DekkingInTijdGegevens ;
+    sh:property [
+        sh:path ldto:dekkingInTijdType ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node ldto_sh:DekkingInTijdTypeRefShape
+    ] ;
+    sh:property [
+        sh:name "Begindatum" ;
+        sh:description "Datum waar de inhoud van het informatieobject betrekking op heeft. Bij een periode is dit de begindatum." ;
+        a sh:PropertyShape ;
+        sh:path ldto:dekkingInTijdBeginDatum ;
+        sh:or (
+            [ sh:datatype xsd:date ]
+            [ sh:datatype xsd:gYearMonth ]
+            [ sh:datatype xsd:gYear ]
+            [ sh:datatype xsd:dateTime ]
+        ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:name "Einddatum" ;
+        sh:description "Einddatum van de periode waar de inhoud van het informatieobject betrekking op heeft." ;
+        a sh:PropertyShape ;
+        sh:path ldto:dekkingInTijdEindDatum ;
+        sh:or (
+            [ sh:datatype xsd:date ]
+            [ sh:datatype xsd:gYearMonth ]
+            [ sh:datatype xsd:gYear ]
+            [ sh:datatype xsd:dateTime ]
+        ) ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] .
+
+# Wordt nu nog niet gebruikt in het e-depot
+# ldto_sh:EventGegevensShape
+#     sh:name "EventGegevens" ;
+#     a sh:NodeShape ;
+#     sh:targetClass ldto:EventGegevens ;
+#     sh:property [
+#         a sh:PropertyShape ;
+#         sh:path ldto:eventType ;
+#         sh:minCount 1 ;
+#         sh:maxCount 1 ;
+#         sh:nodeKind sh:IRI
+#     ] ;
+#     sh:property [
+#         sh:name "Event-Tijd" ;
+#         sh:description "Het tijdstip waarop het event heeft plaatsgevonden." ;
+#         a sh:PropertyShape ;
+#         sh:path ldto:eventTijd ;
+#         sh:or (
+#             [ sh:datatype xsd:date ]
+#             [ sh:datatype xsd:gYearMonth ]
+#             [ sh:datatype xsd:gYear ]
+#             [ sh:datatype xsd:dateTime ]
+#         ) ;
+#         sh:minCount 1 ;
+#         sh:maxCount 1
+#     ] ;
+#     sh:property [
+#         a sh:PropertyShape ;
+#         sh:path ldto:eventVerantwoordelijkeActor ;
+#         sh:minCount 0 ;
+#         sh:maxCount 1 ;
+#         sh:nodeKind sh:IRI
+#     ] ;
+#     sh:property [
+#         sh:name "Event Resultaat" ;
+#         sh:description "Beschrijving van het resultaat van het event voor zover relevant voor de duurzame toegankelijkheid van het informatieobject." ;
+#         a sh:PropertyShape ;
+#         sh:path ldto:eventResultaat ;
+#         sh:datatype xsd:string ;
+#         sh:minCount 0 ;
+#         sh:maxCount 1
+#     ] .
+
+
+ldto_sh:BetrokkeneGegevensShape
+    sh:name "BetrokkeneGegevens" ;
+    a sh:NodeShape ;
+    sh:targetClass ldto:BetrokkeneGegevens ;
+    sh:property [
+        sh:name "Type relatie" ;
+        sh:description "Typering van de betrokkenheid van de actor bij het informatieobject." ;
+        a sh:PropertyShape ;
+        sh:path ldto:betrokkeneTypeRelatie ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node ldto_sh:BetrokkenheidRefShape
+    ] ;
+    sh:property [
+        sh:name "Actor" ;
+        sh:description "De persoon of organisatie die betrokken is bij het informatieobject." ;
+        a sh:PropertyShape ;
+        sh:path ldto:betrokkeneActor ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node ldto_sh:ActorRefShape
+    ] .
+
+ldto_sh:ChecksumGegevensShape
+    sh:name "ChecksumGegevens" ;
+    a sh:NodeShape ;
+    sh:targetClass ldto:ChecksumGegevens ;
+    sh:property [
+        sh:name "Algoritme" ;
+        sh:description "Het algoritme dat is gebruikt om de checksum te maken." ;
+        a sh:PropertyShape ;
+        sh:path ldto:checksumAlgoritme ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node ldto_sh:AlgoritmeRefShape
+    ] ;
+    sh:property [
+        sh:name "Waarde" ;
+        sh:description "De waarde van de checksum." ;
+        a sh:PropertyShape ;
+        sh:path ldto:checksumWaarde ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:name "Datum checksum" ;
+        sh:description "Datum waarop de checksum is gemaakt." ;
+        a sh:PropertyShape ;
+        sh:path ldto:checksumDatum ;
+        sh:datatype xsd:dateTime ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] .
+
+# niet MDTO-gebaseerd:
+
+ldto_sh:MetadataFileLocationShape
+    sh:name "MetadataFileLocationShape" ;
+    sh:description "Locatie van de het bestand waar de metadata van het object te vinden is." ;
+    a sh:PropertyShape ;
+    sh:path dcterms:hasFormat ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:class premis:File .
+
+ldto_sh:PremisFileShape
+    a sh:NodeShape ;
+    sh:name "Premis File" ;
+    sh:targetClass premis:File ;
+    rdfs:comment "Alles bestanden in de opslag zijn een Premis File.";
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path premis:originalName ;
+        sh:description "Oorspronkelijke bestandsnaam, zoals gebruikt bij de overdracht van archiefvormer." ;
+        sh:datatype xsd:string ;
+        sh:minCount 0;
+        sh:maxCount 1
+    ] .
+
+ldto_sh:BestandShape
+    sh:property [
+        sh:name "Positie" ;
+        sh:description "Als meerdere bestanden een representatie van hetzelfde informatieobject zijn, dan geeft dit de positie van het bestand binnen de set." ;
+        a sh:PropertyShape ;
+        sh:path schema:position ;
+        sh:nodeKind sh:Literal ;
+        sh:datatype xsd:integer ;
+        sh:minCount 0 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:name "Breedte" ;
+        sh:description "Voor afbeeldingen: de breedte in pixels." ;
+        a sh:PropertyShape ;
+        sh:path schema:width ;
+        sh:nodeKind sh:Literal ;
+        sh:datatype xsd:integer ;
+        sh:minCount 0 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:name "Hoogte" ;
+        sh:description "Voor afbeeldingen: de hoogte in pixels." ;
+        a sh:PropertyShape ;
+        sh:path schema:height ;
+        sh:nodeKind sh:Literal ;
+        sh:datatype xsd:integer ;
+        sh:minCount 0 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:name "URL bestand" ;
+        sh:description "Actuele verwijzing naar het bestand." ;
+        rdfs:comment "Anders dan bij MDTO verwijst deze property naar een URI in plaats van naar een string met anyUrl als datatype. Deze moet bovendien een Premis File zijn." ;
+        a sh:PropertyShape ;
+        sh:path ldto:URLBestand ;
+        sh:class premis:File ;
+        sh:node ldto_sh:PremisFileShape ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:node [
+        sh:or (
+            [
+                sh:property [
+                    sh:path schema:width ;
+                    sh:maxCount 0 ;
+                ] ;
+                sh:property [
+                    sh:path schema:height ;
+                    sh:maxCount 0 ;
+                ]
+            ]
+            [
+                sh:property [
+                    sh:path schema:width ;
+                    sh:minCount 1 ;
+                ] ;
+                sh:property [
+                    sh:path schema:height ;
+                    sh:minCount 1 ;
+                ]
+            ]
+        )
+    ] .
+
+# Referentie-shapes: een verwijzing naar een thesaurus-concept. In de data is
+# dat óf een getypte skos:Concept-node, óf een IRI uit de betreffende
+# thesaurus-namespace (die zelf niet getypt in de record-graaf voorkomt).
+
+ldto_sh:AggregatieniveauRefShape
+    sh:name "Aggregatieniveau (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een aggregatieniveau: een skos:Concept-node of een IRI uit https://data.razu.nl/id/aggregatieniveau/." ;
+    sh:or (
+        [ sh:class skos:Concept ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/aggregatieniveau/" ]
+        ) ]
+    ) .
+
+ldto_sh:ClassificatieRefShape
+    sh:name "Classificatie (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een classificatie ('soort'): een skos:Concept-node of een IRI uit https://data.razu.nl/id/soort/." ;
+    sh:or (
+        [ sh:class skos:Concept ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/soort/" ]
+        ) ]
+    ) .
+
+ldto_sh:ActorRefShape
+    sh:name "Actor (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een actor (archiefvormer, betrokkene): een ldto:Actor- of skos:Concept-node, of een IRI uit https://data.razu.nl/id/actor/." ;
+    sh:or (
+        [ sh:class ldto:Actor ]
+        [ sh:class skos:Concept ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/actor/" ]
+        ) ]
+    ) .
+
+ldto_sh:BestandsformaatRefShape
+    sh:name "Bestandsformaat (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een bestandsformaat: een skos:Concept-node of een IRI uit https://data.razu.nl/id/bestandsformaat/." ;
+    sh:or (
+        [ sh:class skos:Concept ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/bestandsformaat/" ]
+        ) ]
+    ) .
+
+ldto_sh:BeperkingGebruikTypeRefShape
+    sh:name "BeperkingGebruikType (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een beperkingGebruikType: een skos:Concept-node of een IRI uit https://data.razu.nl/id/beperkinggebruiktype/." ;
+    sh:or (
+        [ sh:class skos:Concept ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/beperkinggebruiktype/" ]
+        ) ]
+    ) .
+
+ldto_sh:DekkingInTijdTypeRefShape
+    sh:name "DekkingInTijdType (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een dekkingInTijdType: een skos:Concept-node of een IRI uit https://data.razu.nl/id/dekkingintijdtype/." ;
+    sh:or (
+        [ sh:class skos:Concept ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/dekkingintijdtype/" ]
+        ) ]
+    ) .
+
+ldto_sh:BetrokkenheidRefShape
+    sh:name "Betrokkenheid (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een type betrokkenheid: een skos:Concept-node of een IRI uit https://data.razu.nl/id/betrokkenheid/." ;
+    sh:or (
+        [ sh:class skos:Concept ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/betrokkenheid/" ]
+        ) ]
+    ) .
+
+ldto_sh:AlgoritmeRefShape
+    sh:name "Algoritme (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een checksum-algoritme: een skos:Concept-node of een IRI uit https://data.razu.nl/id/algoritme/." ;
+    sh:or (
+        [ sh:class skos:Concept ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/algoritme/" ]
+        ) ]
+    ) .
+
+ldto_sh:LocatieRefShape
+    sh:name "Locatie (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een locatie: een ldto:Locatie-node (bijv. met bag-typering) of een IRI uit https://data.razu.nl/id/locatie/." ;
+    sh:or (
+        [ sh:class ldto:Locatie ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/locatie/" ]
+        ) ]
+    ) .

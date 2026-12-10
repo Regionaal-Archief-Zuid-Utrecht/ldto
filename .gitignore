@@ -28,3 +28,6 @@ Thumbs.db
 # Project specific
 bug/
 scratch/
+
+# PlantUML jar for scripts/draw.py
+tools/

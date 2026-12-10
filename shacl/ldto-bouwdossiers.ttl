@@ -1,0 +1,20 @@
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh:       <http://www.w3.org/ns/shacl#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix ldto:     <https://data.razu.nl/def/ldto/> .
+@prefix ldto_sh:  <https://data.razu.nl/def/ldto-shacl/> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms:  <http://purl.org/dc/terms/> .
+@prefix schema:   <http://schema.org/> .
+@prefix bag:      <http://bag.basisregistraties.overheid.nl/def/bag#> .
+
+ldto_sh:bouwdossiers
+    a owl:Ontology ;
+    owl:imports ldto_sh:core ;
+    rdfs:label "LDTO bouwdossiers SHACL shapes" ;
+    dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
+    rdfs:comment "SHACL shapes voor bouwdossiers/bouwvergunningen. Importeert ldto-core en verrijkt die met bouwdossier-specifieke shapes." .
+
+# Bouwdossier-specifieke shapes en verrijkingen van core-shapes komen hier.

@@ -36,6 +36,7 @@ razu:nl-wbdrazu-g0352-403-1 # Toplevel 'archive', uri gemeentecode creator(see a
     # add dekkingintijd
     ldto:archiefvormer  <https://data.razu.nl/id/actor/54c9a2e607988deae23c920dae4f43e4>; # Gem. Wijk bij Duurstede
     ldto:aggregatieniveau <https://data.razu.nl/id/aggregatieniveau/62d05f1b8d586edb7da7f257be926705> ; # "Archief"
+    ldto:classificatie <https://data.razu.nl/id/soort/TODO> ; # geen passende soort-classificatie voor archief-niveau (zie ook luchtfotos.ttl)
     ldto:dekkingInTijd [
         a ldto:DekkingInTijdGegevens ;
          rdfs:label "1855-" ;

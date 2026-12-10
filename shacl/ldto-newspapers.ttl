@@ -1,0 +1,139 @@
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh:       <http://www.w3.org/ns/shacl#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix ldto:     <https://data.razu.nl/def/ldto/> .
+@prefix ldto_sh:  <https://data.razu.nl/def/ldto-shacl/> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms:  <http://purl.org/dc/terms/> .
+@prefix schema:   <http://schema.org/> .
+
+ldto_sh:newspapers
+    a owl:Ontology ;
+    owl:imports ldto_sh:core ;
+    rdfs:label "LDTO newspapers SHACL shapes" ;
+    dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
+    rdfs:comment "SHACL shapes voor de kranten-collectie. Importeert ldto-core en verrijkt die met kranten-specifieke shapes." .
+
+# Kranten-specifieke shapes (o.a. PublicationIssue/PublicationVolume
+# structuren) komen hier.
+
+# Verrijking van InformatieobjectShape uit core: beperkingGebruik is
+# voor kranten verplicht (core laat het vrij, minCount 0).
+ldto_sh:InformatieobjectShape
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path schema:mainEntity ;
+        sh:or (
+            [ sh:class schema:PublicationIssue ]
+            [ sh:node ldto_sh:NewspaperRefShape ]
+        ) ;
+        sh:minCount 0;
+        sh:maxCount 1; 
+        # sh:message ""@nl ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:betrokkene ;
+        sh:maxCount 0 ;
+        sh:message "Betrokkene wordt bij kranten niet gebruikt."@nl ;
+    ] .
+
+
+####
+# New shapes
+
+# - bibliographical shapes, based on schema.org:
+
+# Een verwijzing naar een krant: in de data is dat óf een node getypt
+# schema:Newspaper, óf een IRI uit de publicatie-thesaurus (die zelf niet
+# getypt in de record-graaf voorkomt).
+ldto_sh:NewspaperRefShape
+    sh:name "Newspaper (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een krant: een schema:Newspaper-node of een IRI uit https://data.razu.nl/id/pub/." ;
+    sh:or (
+        [ sh:class schema:Newspaper ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/pub/" ]
+        ) ]
+    ) .
+
+ldto_sh:PublicationIssueShape
+    sh:name "PublicationIssue" ;
+    a sh:NodeShape ;
+    sh:targetClass schema:PublicationIssue ;
+    rdfs:comment "In dit model is een archiefstuk zelf geen issue, maar heeft het betrekking op een issue. De relatie wordt gelegd via schema:mainEntity" ;
+    sh:property [
+        sh:name "Publicatiedatum" ;
+        a sh:PropertyShape ;
+        sh:path schema:datePublished ;
+        sh:datatype xsd:date ;
+        sh:minCount 1 ;
+        sh:maxCount 1 
+    ] ;
+    sh:property [
+        sh:name "Naam" ;
+        a sh:PropertyShape ;
+        sh:path schema:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1;
+        sh:maxCount 1 
+    ] ;
+    sh:property [
+        sh:name "Is deel van" ;
+        a sh:PropertyShape ;
+        rdfs:comment "Een publication issue hoort altijd bij een krant (IRI uit de pub-thesaurus of schema:Newspaper-node) en kan daarnaast deel zijn van een jaargang (schema:PublicationVolume)." ;
+        sh:path schema:isPartOf ;
+        sh:minCount 1;
+        sh:maxCount 2 ;
+        # elke waarde is een krant-verwijzing of een PublicationVolume
+        sh:or (
+            [ sh:node ldto_sh:NewspaperRefShape ]
+            [ sh:class schema:PublicationVolume ]
+        ) ;
+        # en precies één waarde is een krant-verwijzing
+        sh:qualifiedValueShape ldto_sh:NewspaperRefShape ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path schema:isPartOf ;
+        # hoogstens één waarde is een PublicationVolume
+        sh:qualifiedValueShape [ sh:class schema:PublicationVolume ] ;
+        sh:qualifiedMaxCount 1
+    ] ;
+    sh:property [
+        sh:name "Omvang in pagina's" ;
+        a sh:PropertyShape ;
+        sh:path schema:numberOfPages ;
+        sh:datatype xsd:integer ;
+        sh:minCount 1;
+        sh:maxCount 1
+    ] .
+
+ldto_sh:PublicationVolumeShape
+    sh:name "Jaargang" ;
+    a sh:NodeShape ;
+    sh:targetClass schema:PublicationVolume ;
+    rdfs:comment "Een jaargang bevat een aaneengesloten jaar aan issues, doorgaans maar niet per sé binnen één kalenderjaar." ; 
+    sh:property [
+        a sh:PropertyShape ;
+        rdfs:comment "Een jaargang hoort altijd bij één krant." ;
+        sh:path schema:isPartOf ;
+        sh:node ldto_sh:NewspaperRefShape ;
+        sh:minCount 1;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:name "Nummer jaargang" ;
+        a sh:PropertyShape ;
+        rdfs:comment "Neem de waarde over die de publicatie zelf aangeeft of tel vanaf 1. In praktijk een weinig betrouwbare waarde. Kan ook niet-getallen bevatten." ; 
+        sh:path schema:volumeNumber;
+        sh:nodeKind sh:Literal ;
+        sh:minCount 0 ;
+        sh:maxCount 1 
+    ] .

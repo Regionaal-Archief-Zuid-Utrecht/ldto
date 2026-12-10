@@ -1,0 +1,155 @@
+@startuml
+set namespaceSeparator none
+skinparam classFontSize 14
+skinparam ArrowColor #Maroon
+
+caption Bron: shacl/ldto-razu.ttl — gegenereerd 2026-12-10 14:24 UTC
+class "Actor (verwijzing)" {
+}
+class "Aggregatieniveau (verwijzing)" {
+}
+class "Algoritme (verwijzing)" {
+}
+class "BeperkingGebruikType (verwijzing)" {
+}
+class "Bestandsformaat (verwijzing)" {
+}
+class "Betrokkenheid (verwijzing)" {
+}
+class "Classificatie (verwijzing)" {
+}
+class "DekkingInTijdType (verwijzing)" {
+}
+class "Locatie (verwijzing)" {
+}
+class "ObjectShape" {
+  ldto:naam : xsd:string [1]
+}
+class "ldto:BeperkingGebruikGegevens" {
+}
+class "ldto:Bestand" {
+  ldto:omvang : xsd:integer [1]
+  schema:position : xsd:integer [0..1]
+  schema:width : xsd:integer [0..1]
+  schema:height : xsd:integer [0..1]
+}
+class "ldto:BetrokkeneGegevens" {
+}
+class "ldto:ChecksumGegevens" {
+  ldto:checksumWaarde : xsd:string [1]
+  ldto:checksumDatum : xsd:dateTime [1]
+}
+class "ldto:DekkingInTijdGegevens" {
+  ldto:dekkingInTijdBeginDatum : xsd:date or xsd:dateTime or xsd:gYear or xsd:gYearMonth [1]
+  ldto:dekkingInTijdEindDatum : xsd:date or xsd:dateTime or xsd:gYear or xsd:gYearMonth [0..1]
+}
+class "ldto:IdentificatieGegevens" {
+  rdfs:label : [1..*]
+  ldto:identificatieKenmerk : xsd:string [1]
+  ldto:identificatieBron : xsd:string [1]
+}
+class "ldto:Informatieobject" {
+  schema:mainEntity : IRI [0..1]
+  ldto:trefwoord : xsd:string [0..*]
+  ldto:omschrijving : xsd:string [0..*]
+  ldto:raadpleeglocatie : [0..*]
+}
+class "ldto_sh:AdresShape" {
+  rdfs:label : [1..*]
+  bag:huisnummer : xsd:integer [0..1]
+  bag:huisletter : xsd:string [0..1]
+  bag:huisnummertoevoeging : xsd:string [0..1]
+  bag:postcode : xsd:string [0..1]
+  bag:identificatie : xsd:string [0..1]
+  owl:sameAs : IRI [0..1]
+  bag:ligtAan : IRI [1]
+  bag:ligtIn : IRI [1]
+}
+class "ldto_sh:ArchiefvormerShape" {
+}
+class "ldto_sh:BouwdossierLocatieShape" {
+  schema:address : IRI [1..*]
+  bag:maaktDeelUitVan : IRI [0..1]
+  bag:identificatie : xsd:string [0..1]
+  owl:sameAs : IRI [0..1]
+  geo:hasGeometry : IRI [1..*]
+  geo:sfWithin : IRI [0..*]
+}
+class "ldto_sh:BouwdossierShape" {
+  ldto:dekkingInRuimte : IRI [1..*]
+  ldto:identificatie : [1..*]
+}
+class "ldto_sh:GeometryShape" {
+  rdfs:label : [1..*]
+  geo:asWKT : [1..*]
+  geo:crs : [1..*]
+}
+class "ldto_sh:HistorischAdresShape" {
+}
+class "ldto_sh:OpenbareRuimteShape" {
+  bag:naam : xsd:string [1]
+  bag:identificatie : xsd:string [0..1]
+  owl:sameAs : IRI [0..1]
+}
+class "ldto_sh:PandShape" {
+  bag:identificatie : xsd:string [1]
+  owl:sameAs : IRI [1]
+}
+class "ldto_sh:WoonplaatsShape" {
+  bag:naam : xsd:string [1]
+  bag:identificatie : xsd:string [0..1]
+  owl:sameAs : IRI [0..1]
+}
+class "premis:File" {
+  premis:originalName : xsd:string [0..1]
+}
+class "schema:PublicationIssue" {
+  schema:datePublished : xsd:date [1]
+  schema:name : xsd:string [1]
+  schema:isPartOf : IRI [1..2]
+  schema:numberOfPages : xsd:integer [1]
+}
+class "schema:PublicationVolume" {
+  schema:isPartOf : [1]
+  schema:volumeNumber : [0..1]
+}
+"ObjectShape" -up-|> "ldto:Bestand"
+"ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
+"ObjectShape" -up-|> "ldto:Informatieobject"
+"ObjectShape" --> "premis:File" : dcterms:hasFormat [1]
+"bag:OpenbareRuimte" ..|> "ldto_sh:OpenbareRuimteShape"
+"bag:Pand" ..|> "ldto_sh:PandShape"
+"bag:Woonplaats" ..|> "ldto_sh:WoonplaatsShape"
+"geo:Geometry" ..|> "ldto_sh:GeometryShape"
+"ldto:Actor" ..|> "Actor (verwijzing)"
+"ldto:BeperkingGebruikGegevens" --> "BeperkingGebruikType (verwijzing)" : ldto:beperkingGebruikType [1]
+"ldto:Bestand" --> "Bestandsformaat (verwijzing)" : ldto:bestandsformaat [1]
+"ldto:Bestand" --> "ldto:ChecksumGegevens" : ldto:checksum [1..*]
+"ldto:Bestand" --> "ldto:Informatieobject" : ldto:isRepresentatieVan [1]
+"ldto:Bestand" --> "premis:File" : ldto:URLBestand [1]
+"ldto:BetrokkeneGegevens" --> "Actor (verwijzing)" : ldto:betrokkeneActor [1]
+"ldto:BetrokkeneGegevens" --> "Betrokkenheid (verwijzing)" : ldto:betrokkeneTypeRelatie [1]
+"ldto:ChecksumGegevens" --> "Algoritme (verwijzing)" : ldto:checksumAlgoritme [1]
+"ldto:DekkingInTijdGegevens" --> "DekkingInTijdType (verwijzing)" : ldto:dekkingInTijdType [1]
+"ldto:Informatieobject" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
+"ldto:Informatieobject" --> "Aggregatieniveau (verwijzing)" : ldto:aggregatieniveau [1]
+"ldto:Informatieobject" --> "Classificatie (verwijzing)" : ldto:classificatie [1..*]
+"ldto:Informatieobject" --> "Locatie (verwijzing)" : ldto:dekkingInRuimte [0..*]
+"ldto:Informatieobject" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
+"ldto:Informatieobject" --> "ldto:BetrokkeneGegevens" : ldto:betrokkene [0..*]
+"ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
+"ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]
+"ldto:Locatie" ..|> "Locatie (verwijzing)"
+"schema:PostalAddress" ..|> "ldto_sh:AdresShape"
+"skos:Concept" ..|> "Actor (verwijzing)"
+"skos:Concept" ..|> "Aggregatieniveau (verwijzing)"
+"skos:Concept" ..|> "Algoritme (verwijzing)"
+"skos:Concept" ..|> "BeperkingGebruikType (verwijzing)"
+"skos:Concept" ..|> "Bestandsformaat (verwijzing)"
+"skos:Concept" ..|> "Betrokkenheid (verwijzing)"
+"skos:Concept" ..|> "Classificatie (verwijzing)"
+"skos:Concept" ..|> "DekkingInTijdType (verwijzing)"
+hide circle
+hide empty members
+@enduml
+

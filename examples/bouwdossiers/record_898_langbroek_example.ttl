@@ -15,6 +15,7 @@
 <https://data.razu.nl/id/object/nl-wbdrazu-g0352-008-1> a ldto:Informatieobject ;
     dcterms:hasFormat <https://g0352.opslag.razu.nl/nl-wbdrazu/g0352/008/000/000/nl-wbdrazu-g0352-008-1.meta.json> ;
     ldto:aggregatieniveau <https://data.razu.nl/id/aggregatieniveau/62d05f1b8d586edb7da7f257be926705> ; # Archief
+    ldto:classificatie <https://data.razu.nl/id/soort/TODO> ; # geen passende soort-classificatie voor archief-niveau (zie ook luchtfotos.ttl)
     ldto:archiefvormer <https://data.razu.nl/id/actor/9291cee91d27d3eb899db7ca97fcc826> ;   # voormalige gemeente Langbroek
     ldto:dekkingInTijd [ a ldto:DekkingInTijdGegevens ;
         rdfs:label "1811-1949" ;
