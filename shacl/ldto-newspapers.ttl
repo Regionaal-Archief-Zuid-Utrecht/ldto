@@ -47,8 +47,8 @@ ldto_sh:InformatieobjectShape
 # - bibliographical shapes, based on schema.org:
 
 # Een verwijzing naar een krant: in de data is dat óf een node getypt
-# schema:Newspaper, óf een IRI uit de publicatie-thesaurus (die zelf niet
-# getypt in de record-graaf voorkomt).
+# schema:Newspaper, óf een IRI uit de publicatie-referentielijst (die zelf
+# niet getypt in de record-graaf voorkomt).
 ldto_sh:NewspaperRefShape
     sh:name "Newspaper (verwijzing)" ;
     a sh:NodeShape ;
@@ -85,7 +85,7 @@ ldto_sh:PublicationIssueShape
     sh:property [
         sh:name "Is deel van" ;
         a sh:PropertyShape ;
-        rdfs:comment "Een publication issue hoort altijd bij een krant (IRI uit de pub-thesaurus of schema:Newspaper-node) en kan daarnaast deel zijn van een jaargang (schema:PublicationVolume)." ;
+        rdfs:comment "Een publication issue hoort altijd bij een krant (IRI uit de pub-referentielijst of schema:Newspaper-node) en kan daarnaast deel zijn van een jaargang (schema:PublicationVolume)." ;
         sh:path schema:isPartOf ;
         sh:minCount 1;
         sh:maxCount 2 ;

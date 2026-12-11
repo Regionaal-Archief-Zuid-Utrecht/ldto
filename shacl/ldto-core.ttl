@@ -566,9 +566,9 @@ ldto_sh:BestandShape
         )
     ] .
 
-# Referentie-shapes: een verwijzing naar een thesaurus-concept. In de data is
-# dat óf een getypte skos:Concept-node, óf een IRI uit de betreffende
-# thesaurus-namespace (die zelf niet getypt in de record-graaf voorkomt).
+# Referentie-shapes: een verwijzing naar een concept uit een referentielijst.
+# In de data is dat óf een getypte node, óf een IRI uit de betreffende
+# referentielijst-namespace (die zelf niet getypt in de record-graaf voorkomt).
 
 ldto_sh:AggregatieniveauRefShape
     sh:name "Aggregatieniveau (verwijzing)" ;
@@ -676,5 +676,29 @@ ldto_sh:LocatieRefShape
         [ sh:and (
             [ sh:nodeKind sh:IRI ]
             [ sh:pattern "^https://data\\.razu\\.nl/id/locatie/" ]
+        ) ]
+    ) .
+
+ldto_sh:AdresRefShape
+    sh:name "Adres (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een adres: een schema:PostalAddress-node of een IRI uit https://data.razu.nl/id/adres/." ;
+    sh:or (
+        [ sh:class schema:PostalAddress ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/adres/" ]
+        ) ]
+    ) .
+
+ldto_sh:PerceelRefShape
+    sh:name "Perceel (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een perceel: een schema:Place-node of een IRI uit https://data.razu.nl/id/perceel/." ;
+    sh:or (
+        [ sh:class schema:Place ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/perceel/" ]
         ) ]
     ) .

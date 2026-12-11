@@ -3,8 +3,10 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/ldto-razu.ttl — gegenereerd 2026-12-10 14:24 UTC
+caption Bron: shacl/ldto-razu.ttl — gegenereerd 2026-12-11 12:11 UTC
 class "Actor (verwijzing)" {
+}
+class "Adres (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {
 }
@@ -24,6 +26,8 @@ class "Locatie (verwijzing)" {
 }
 class "ObjectShape" {
   ldto:naam : xsd:string [1]
+}
+class "Perceel (verwijzing)" {
 }
 class "ldto:BeperkingGebruikGegevens" {
 }
@@ -49,10 +53,13 @@ class "ldto:IdentificatieGegevens" {
   ldto:identificatieBron : xsd:string [1]
 }
 class "ldto:Informatieobject" {
-  schema:mainEntity : IRI [0..1]
   ldto:trefwoord : xsd:string [0..*]
   ldto:omschrijving : xsd:string [0..*]
   ldto:raadpleeglocatie : [0..*]
+}
+class "ldto:TermijnGegevens" {
+  ldto:termijnEinddatum : xsd:date [0..1]
+  ldto:termijnLooptijd : xsd:duration [0..1]
 }
 class "ldto_sh:AdresShape" {
   rdfs:label : [1..*]
@@ -82,7 +89,7 @@ class "ldto_sh:BouwdossierShape" {
 class "ldto_sh:GeometryShape" {
   rdfs:label : [1..*]
   geo:asWKT : [1..*]
-  geo:crs : [1..*]
+  geo:crs : = <http://www.opengis.net/def/crs/OGC/1.3/CRS84> [1..*]
 }
 class "ldto_sh:HistorischAdresShape" {
 }
@@ -103,16 +110,6 @@ class "ldto_sh:WoonplaatsShape" {
 class "premis:File" {
   premis:originalName : xsd:string [0..1]
 }
-class "schema:PublicationIssue" {
-  schema:datePublished : xsd:date [1]
-  schema:name : xsd:string [1]
-  schema:isPartOf : IRI [1..2]
-  schema:numberOfPages : xsd:integer [1]
-}
-class "schema:PublicationVolume" {
-  schema:isPartOf : [1]
-  schema:volumeNumber : [0..1]
-}
 "ObjectShape" -up-|> "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
 "ObjectShape" -up-|> "ldto:Informatieobject"
@@ -123,6 +120,7 @@ class "schema:PublicationVolume" {
 "geo:Geometry" ..|> "ldto_sh:GeometryShape"
 "ldto:Actor" ..|> "Actor (verwijzing)"
 "ldto:BeperkingGebruikGegevens" --> "BeperkingGebruikType (verwijzing)" : ldto:beperkingGebruikType [1]
+"ldto:BeperkingGebruikGegevens" --> "ldto:TermijnGegevens" : ldto:beperkingGebruikTermijn [0..1]
 "ldto:Bestand" --> "Bestandsformaat (verwijzing)" : ldto:bestandsformaat [1]
 "ldto:Bestand" --> "ldto:ChecksumGegevens" : ldto:checksum [1..*]
 "ldto:Bestand" --> "ldto:Informatieobject" : ldto:isRepresentatieVan [1]
@@ -140,6 +138,8 @@ class "schema:PublicationVolume" {
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
 "ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]
 "ldto:Locatie" ..|> "Locatie (verwijzing)"
+"schema:Place" ..|> "Perceel (verwijzing)"
+"schema:PostalAddress" ..|> "Adres (verwijzing)"
 "schema:PostalAddress" ..|> "ldto_sh:AdresShape"
 "skos:Concept" ..|> "Actor (verwijzing)"
 "skos:Concept" ..|> "Aggregatieniveau (verwijzing)"

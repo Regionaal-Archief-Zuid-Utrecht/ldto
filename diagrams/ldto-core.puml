@@ -3,8 +3,10 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/ldto-core.ttl — gegenereerd 2026-12-10 14:33 UTC
+caption Bron: shacl/ldto-core.ttl — gegenereerd 2026-12-11 12:11 UTC
 class "Actor (verwijzing)" {
+}
+class "Adres (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {
 }
@@ -24,6 +26,8 @@ class "Locatie (verwijzing)" {
 }
 class "ObjectShape" {
   ldto:naam : xsd:string [1]
+}
+class "Perceel (verwijzing)" {
 }
 class "ldto:BeperkingGebruikGegevens" {
 }
@@ -83,6 +87,8 @@ class "premis:File" {
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
 "ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]
 "ldto:Locatie" ..|> "Locatie (verwijzing)"
+"schema:Place" ..|> "Perceel (verwijzing)"
+"schema:PostalAddress" ..|> "Adres (verwijzing)"
 "skos:Concept" ..|> "Actor (verwijzing)"
 "skos:Concept" ..|> "Aggregatieniveau (verwijzing)"
 "skos:Concept" ..|> "Algoritme (verwijzing)"

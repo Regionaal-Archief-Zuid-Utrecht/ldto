@@ -20,12 +20,10 @@ Hoewel het streven is te komen tot een stabiel model, zullen de shapes komende j
 
 ### 2.2. Formele definities van LDTO plus
 
-De uitbreidingen op LDTO worden beschreven in SHACL shapes. Voor LDTO plus zijn er twee shapefiles beschikbaar:
+De uitbreidingen op LDTO worden beschreven in SHACL shapes. De volgende shapefiles zijn beschikbaar:
 
-* [shacl/ldto-plus.ttl](shacl/ldto-plus.ttl)
-Het LDTO plus-model, in een definitie zonder verwijzingen naar door RAZU beheerde thesauri.
 * [shacl/ldto-razu.ttl](shacl/ldto-razu.ttl)
-Als voorgaande, maar strenger gedefinieerd door wel gebruik te maken van verwijzingen naar [door RAZU beheerde thesauri](https://github.com/Regionaal-Archief-Zuid-Utrecht/thesauri).
+Als core, maar strenger gedefinieerd door wel gebruik te maken van verwijzingen naar [door RAZU beheerde referentielijsten](https://github.com/Regionaal-Archief-Zuid-Utrecht/thesauri).
 * [shacl/ldto-newspapers.ttl](shacl/ldto-newspapers.ttl)
 Profiel voor de kranten-collectie; importeert `ldto-core` en verrijkt die met kranten-specifieke shapes.
 * [shacl/ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl)
@@ -106,7 +104,7 @@ De testsuite gebruikt een conventie op directory-niveau: `tests/<profiel>/valid/
 
 ### 3.3. UML-diagrammen genereren
 
-Met [scripts/draw.py](scripts/draw.py) kunnen lokaal UML-klassendiagrammen van de SHACL shapes gegenereerd worden. Het script merged de shapes eerst (de `owl:imports` in `ldto-plus.ttl` en `ldto-razu.ttl` worden opgelost naar de lokale bestanden), zet de gemergde graaf om naar een [PlantUML](https://plantuml.com)-klassediagram en rendert dat tot SVG. De diagrammen dienen als documentatie voor menselijke gebruikers en als hulpmiddel bij het aanscherpen van de shapes.
+Met [scripts/draw.py](scripts/draw.py) kunnen lokaal UML-klassendiagrammen van de SHACL shapes gegenereerd worden. Het script merged de shapes eerst (de `owl:imports` in de profielbestanden worden opgelost naar de lokale bestanden), zet de gemergde graaf om naar een [PlantUML](https://plantuml.com)-klassediagram en rendert dat tot SVG. De diagrammen dienen als documentatie voor menselijke gebruikers en als hulpmiddel bij het aanscherpen van de shapes.
 
 ```bash
 python scripts/draw.py            # alle varianten, .puml + .svg naar ./diagrams
@@ -162,8 +160,7 @@ Additionally, RAZU manages its own [thesauri](https://github.com/Regionaal-Archi
 
 #### 2.1. Formal definition of LDTO plus
 
-- [shacl/ldto-plus.ttl](shacl/ldto-plus.ttl): The LDTO Plus application profile in SHACL shapes without references to RAZU thesauri.
-- [shacl/ldto-razu.ttl](shacl/ldto-razu.ttl): The LDTO Plus application profile in SHACL shapes with references to RAZU thesauri.
+- [shacl/ldto-razu.ttl](shacl/ldto-razu.ttl): The LDTO application profile as core, but stricter via references to [RAZU-managed reference lists](https://github.com/Regionaal-Archief-Zuid-Utrecht/thesauri).
 - [shacl/ldto-newspapers.ttl](shacl/ldto-newspapers.ttl): Profile for the newspaper collection; imports `ldto-core` and enriches it with newspaper-specific shapes.
 - [shacl/ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl): Profile for the building permit records; imports `ldto-core` and enriches it with building-dossier-specific shapes.
 
@@ -243,7 +240,7 @@ The test suite uses a directory-level convention: `tests/<profile>/valid/` must 
 
 #### 4.3. Generating UML diagrams
 
-[scripts/draw.py](scripts/draw.py) generates UML class diagrams of the SHACL shapes, fully locally. The script first merges the shapes (the `owl:imports` in `ldto-plus.ttl` and `ldto-razu.ttl` are resolved to the local files), converts the merged graph to a [PlantUML](https://plantuml.com) class diagram and renders it to SVG. The diagrams serve as documentation for human users and as an aid for refining the shapes.
+[scripts/draw.py](scripts/draw.py) generates UML class diagrams of the SHACL shapes, fully locally. The script first merges the shapes (the `owl:imports` in the profile files are resolved to the local files), converts the merged graph to a [PlantUML](https://plantuml.com) class diagram and renders it to SVG. The diagrams serve as documentation for human users and as an aid for refining the shapes.
 
 ```bash
 python scripts/draw.py            # all variants, .puml + .svg into ./diagrams

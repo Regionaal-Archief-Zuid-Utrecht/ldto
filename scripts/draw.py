@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate UML diagrams from the LDTO SHACL shapes, fully locally.
 
-The shapes graph is merged locally first: owl:imports in ldto-plus.ttl and
-ldto-razu.ttl are resolved to the local files (same mapping as validate.py),
-so each variant is rendered as a single self-contained shapes file.
+The shapes graph is merged locally first: owl:imports in the profile files
+are resolved to the local files (same mapping as validate.py), so each
+variant is rendered as a single self-contained shapes file.
 
 The script converts the merged SHACL graph to a PlantUML class diagram and,
 unless the PlantUML source itself is the requested output, renders it locally.
@@ -18,7 +18,7 @@ Output files are written to the 'diagrams/' directory at the repository root.
 Usage:
     python scripts/draw.py                 # all variants, puml + svg into ./diagrams
     python scripts/draw.py core            # one variant
-    python scripts/draw.py plus razu -f png
+    python scripts/draw.py razu -f png
     python scripts/draw.py -f puml         # only write PlantUML source (no renderer needed)
 """
 
@@ -38,7 +38,7 @@ from rdflib import OWL, RDF, SH, URIRef, BNode  # noqa: E402
 
 from scripts.validate import load_shapes_with_imports  # noqa: E402
 
-VARIANTS = ["core", "plus", "razu", "newspapers", "bouwdossiers"]
+VARIANTS = ["core", "razu", "newspapers", "bouwdossiers"]
 
 PUML_HEADER = """@startuml
 set namespaceSeparator none
@@ -198,6 +198,8 @@ def collect_model(graph: "Graph"):
                     elif SH.BlankNode in kinds:
                         types = {"bnode"}
                 type_str = " or ".join(sorted(types)) if types else ""
+                for hv in graph.objects(ps, SH.hasValue):
+                    type_str = f"= {prefixed(graph, hv)}"
                 attributes[s].append(
                     f"{label} : {type_str} {card}".replace("  ", " ").strip()
                 )
