@@ -29,6 +29,10 @@ Profiel voor de kranten-collectie; importeert `ldto-core` en verrijkt die met kr
 * [shacl/ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl)
 Profiel voor bouwdossiers/bouwvergunningen; importeert `ldto-core` en verrijkt die met bouwdossier-specifieke shapes.
 
+De opbouw: `ldto-core` bevat de regels die altijd gelden, plus 'pseudoklassen' per aggregatieniveau — shapes die via een `sh:target` (SPARQL) alleen vuren op informatieobjecten van dat niveau. De profielen per collectie verrijken die pseudoklassen rechtstreeks met extra `sh:property`-regels: in een krantencollectie is bijvoorbeeld elke Serie een krant (dus verplichte `schema:mainEntity` naar een Newspaper) en elke Archiefstuk een aflevering. Het profiel ís daarmee de conditie; je valideert een dataset tegen één profiel, dat van de betreffende collectie.
+
+In de class diagrams (zie §3.3) verschijnen de pseudoklassen als «conditioneel»-boxes onder `ldto:Informatieobject`, met de conditie in cursief. Verboden eigenschappen en niet-gebruikelijke-eigenschappen (warnings) worden niet getekend, zodat het diagram het basismodel van de collectie toont.
+
 ### 2.3. Voorbeeldbestanden
 
 Voorbeelden van `LDTO plus` metadata zijn te vinden in de map `examples`. Elk voorbeeld is valide volgens het profiel van zijn collectie ([ldto-newspapers.ttl](shacl/ldto-newspapers.ttl), [ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl) of [ldto-core.ttl](shacl/ldto-core.ttl)).
@@ -68,7 +72,7 @@ Valideer een RDF-bestand tegen de LDTO SHACL shapes met:
 python scripts/validate.py path/to/file.ttl_or_directory [core|newspapers|bouwdossiers]
 ```
 
-Het tweede argument is optioneel en bepaalt welke SHACL shapes gebruikt worden (standaard: core).
+Het tweede argument is optioneel en bepaalt welke SHACL shapes gebruikt worden (standaard: core). Kies het profiel van de collectie waartoe de data behoort; een dataset wordt tegen één profiel gevalideerd.
 
 Als het eerste argument een directory is, dan zullen recursief alle onderliggende RDF-bestanden gevalideerd worden.
 
@@ -90,7 +94,7 @@ Met `--format` kan het RDF-formaat geforceerd worden. Dit is nuttig als een best
 python scripts/validate.py path/to/file.meta.json --format turtle
 ```
 
-Het script rapporteert compact: één regel per schending, gegroepeerd per knooppunt. Naast echte schendingen (`sh:Violation`) kunnen de shapes ook waarschuwingen (`sh:Warning`) geven; waarschuwingen laten de validatie niet falen.
+Het script rapporteert compact: één regel per schending, gegroepeerd per knooppunt. Naast echte schendingen (`sh:Violation`) kunnen de shapes ook waarschuwingen (`sh:Warning`) geven; waarschuwingen laten de validatie niet falen. De profielen gebruiken warnings voor zaken die niet fout zijn maar afwijken van de huidige praktijk, bijvoorbeeld een `ldto:beperkingGebruik` op een ander niveau dan gebruikelijk.
 
 ```bash
 python scripts/validate.py path/to/file.ttl newspapers --no-warnings   # verberg waarschuwingen
@@ -162,6 +166,10 @@ Additionally, RAZU manages its own [thesauri](https://github.com/Regionaal-Archi
 - [shacl/ldto-newspapers.ttl](shacl/ldto-newspapers.ttl): Profile for the newspaper collection; imports `ldto-core` and enriches it with newspaper-specific shapes.
 - [shacl/ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl): Profile for the building permit records; imports `ldto-core` and enriches it with building-dossier-specific shapes.
 
+The structure: `ldto-core` holds the rules that always apply, plus 'pseudo classes' per aggregation level — shapes that fire only on information objects of that level via a `sh:target` (SPARQL). The per-collection profiles enrich those pseudo classes directly with extra `sh:property` rules: in a newspaper collection, for example, every Series is a newspaper (requiring a `schema:mainEntity` to a Newspaper) and every Archiefstuk is an issue. The profile thus is the condition; a dataset is validated against a single profile, that of its collection.
+
+In the class diagrams (see §4.3) the pseudo classes appear as «conditioneel» boxes below `ldto:Informatieobject`, with the condition in italics. Prohibited and unusual properties (warnings) are not drawn, so the diagram shows the collection's base model.
+
 Although the aim is to arrive at a stable model, the shapes will be further expanded in the coming years as more types of material are loaded into the e-depot to meet the information needs. In the current state of affairs, the model is mainly based on experiments with the publication of the RAZU board archive and of aerial photographs digitized by the municipality of Houten. The [RAZU newspaper archive](https://viewer.razu.nl/search?q=&filters=%7B%22base%22:%7B%22archief%22:%7B%22type%22:2,%22fieldIds%22:%5B%22archief%22%5D,%22valueIds%22:%5B%22Collectie%20kranten%20RAZU%22%5D%7D%7D%7D) is the first collection published with LDTO plus.
 
 
@@ -203,7 +211,7 @@ Validate an RDF file against the LDTO SHACL shapes with:
 python scripts/validate.py path/to/file.ttl_or_directory [core|newspapers|bouwdossiers]
 ```
 
-The second argument is optional and determines which SHACL shapes are used (default: core).
+The second argument is optional and determines which SHACL shapes are used (default: core). Choose the profile of the collection the data belongs to; a dataset is validated against a single profile.
 
 If the first argument is a directory, then all underlying RDF files will be recursively validated.
 
@@ -225,7 +233,7 @@ With `--format` the RDF format can be forced. This is useful when a file does no
 python scripts/validate.py path/to/file.meta.json --format turtle
 ```
 
-The script reports compactly: one line per violation, grouped by node. Besides actual violations (`sh:Violation`), the shapes can also emit warnings (`sh:Warning`); warnings do not fail validation.
+The script reports compactly: one line per violation, grouped by node. Besides actual violations (`sh:Violation`), the shapes can also emit warnings (`sh:Warning`); warnings do not fail validation. Profiles use warnings for things that are not wrong but deviate from current practice, e.g. a `ldto:beperkingGebruik` on an unusual level.
 
 ```bash
 python scripts/validate.py path/to/file.ttl newspapers --no-warnings   # hide warnings
