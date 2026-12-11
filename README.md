@@ -22,8 +22,8 @@ Hoewel het streven is te komen tot een stabiel model, zullen de shapes komende j
 
 De uitbreidingen op LDTO worden beschreven in SHACL shapes. De volgende shapefiles zijn beschikbaar:
 
-* [shacl/ldto-razu.ttl](shacl/ldto-razu.ttl)
-Als core, maar strenger gedefinieerd door wel gebruik te maken van verwijzingen naar [door RAZU beheerde referentielijsten](https://github.com/Regionaal-Archief-Zuid-Utrecht/thesauri).
+* [shacl/ldto-core.ttl](shacl/ldto-core.ttl)
+De algemene shapes, die voor alle informatiesoorten gelden. Regels die afhangen van het aggregatieniveau staan hier als 'pseudoklassen' (Archief, Serie, Dossier, Archiefstuk, Component).
 * [shacl/ldto-newspapers.ttl](shacl/ldto-newspapers.ttl)
 Profiel voor de kranten-collectie; importeert `ldto-core` en verrijkt die met kranten-specifieke shapes.
 * [shacl/ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl)
@@ -31,7 +31,7 @@ Profiel voor bouwdossiers/bouwvergunningen; importeert `ldto-core` en verrijkt d
 
 ### 2.3. Voorbeeldbestanden
 
-Voorbeelden van `LDTO plus` metadata zijn te vinden in de map `examples`. Al deze voorbeelden zijn valide volgens de meest stricte SHACL shape [(ldto-razu.ttl)](shacl/ldto-razu.ttl).
+Voorbeelden van `LDTO plus` metadata zijn te vinden in de map `examples`. Elk voorbeeld is valide volgens het profiel van zijn collectie ([ldto-newspapers.ttl](shacl/ldto-newspapers.ttl), [ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl) of [ldto-core.ttl](shacl/ldto-core.ttl)).
 
 * [examples/kranten](examples/kranten)
 Verschillende voorbeeldbestanden zoals gebruik bij het beschrijven van de collectie gedigitaliseerde kranten van het RAZU.
@@ -39,8 +39,6 @@ Verschillende voorbeeldbestanden zoals gebruik bij het beschrijven van de collec
 Model voor bouwdossiers, een werk in uitvoering dus waarschijnlijk nog aan veranderingen onderhevig.
 * [examples/bestuursarchief.ttl](examples/bestuursarchief.ttl)
 Een in de testfase gebruikte (nog experimentele) opzet voor het beschrijven van materiaal uit het RAZU-bestuursarchief.
-* [examples/luchtfotos.ttl](examples/luchtfotos.ttl)
-Een in de testfase gebruikte (nog experimentele) opzet voor het beschrijven van gedigitaliseerde luchtfoto’s van de gemeente Houten.
 
 ## 3. Gebruik van de tools
 
@@ -67,7 +65,7 @@ pytest tests/test_shacl.py -v
 Valideer een RDF-bestand tegen de LDTO SHACL shapes met:
 
 ```bash
-python scripts/validate.py path/to/file.ttl_or_directory [core|plus|razu]
+python scripts/validate.py path/to/file.ttl_or_directory [core|newspapers|bouwdossiers]
 ```
 
 Het tweede argument is optioneel en bepaalt welke SHACL shapes gebruikt worden (standaard: core).
@@ -95,9 +93,9 @@ python scripts/validate.py path/to/file.meta.json --format turtle
 Het script rapporteert compact: één regel per schending, gegroepeerd per knooppunt. Naast echte schendingen (`sh:Violation`) kunnen de shapes ook waarschuwingen (`sh:Warning`) geven; waarschuwingen laten de validatie niet falen.
 
 ```bash
-python scripts/validate.py path/to/file.ttl razu --no-warnings   # verberg waarschuwingen
-python scripts/validate.py path/to/file.ttl razu --summary       # groepeer identieke resultaten: aantal + één voorbeeld per groep
-python scripts/validate.py path/to/file.ttl razu --verbose       # volledige pySHACL-rapportage
+python scripts/validate.py path/to/file.ttl newspapers --no-warnings   # verberg waarschuwingen
+python scripts/validate.py path/to/file.ttl newspapers --summary       # groepeer identieke resultaten: aantal + één voorbeeld per groep
+python scripts/validate.py path/to/file.ttl newspapers --verbose       # volledige pySHACL-rapportage
 ```
 
 De testsuite gebruikt een conventie op directory-niveau: `tests/<profiel>/valid/` moet valideren, `tests/<profiel>/invalid/` moet falen, en `tests/<profiel>/warning/` moet valideren én minstens één waarschuwing geven.
@@ -160,7 +158,7 @@ Additionally, RAZU manages its own [thesauri](https://github.com/Regionaal-Archi
 
 #### 2.1. Formal definition of LDTO plus
 
-- [shacl/ldto-razu.ttl](shacl/ldto-razu.ttl): The LDTO application profile as core, but stricter via references to [RAZU-managed reference lists](https://github.com/Regionaal-Archief-Zuid-Utrecht/thesauri).
+- [shacl/ldto-core.ttl](shacl/ldto-core.ttl): The general shapes, valid for all kinds of material. Rules that depend on the aggregation level are modelled as 'pseudo classes' (Archief, Serie, Dossier, Archiefstuk, Component).
 - [shacl/ldto-newspapers.ttl](shacl/ldto-newspapers.ttl): Profile for the newspaper collection; imports `ldto-core` and enriches it with newspaper-specific shapes.
 - [shacl/ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl): Profile for the building permit records; imports `ldto-core` and enriches it with building-dossier-specific shapes.
 
@@ -169,12 +167,11 @@ Although the aim is to arrive at a stable model, the shapes will be further expa
 
 ### 3. Examples
 
-Examples of RDF metadata using LDTO Plus can be found in the 'examples' folder. All these examples are valid according to the strictest SHACL shape [(ldto-razu.ttl)](shacl/ldto-razu.ttl).
+Examples of RDF metadata using LDTO Plus can be found in the 'examples' folder. Each example is valid according to the profile of its collection ([ldto-newspapers.ttl](shacl/ldto-newspapers.ttl), [ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl) or [ldto-core.ttl](shacl/ldto-core.ttl)).
 
 * [examples/kranten](examples/kranten): various example files such as use in describing the collection of digitized newspapers of the RAZU.
 * [examples/bouwdossiers](examples/bouwdossiers): model for building permits, a work in progress.
 * [examples/bestuursarchief.ttl](examples/bestuursarchief.ttl): a (still experimental) design used in the test phase to describe material from the RAZU board archive.
-* [examples/luchtfotos.ttl](examples/luchtfotos.ttl): a (still experimental) design used in the test phase to describe digitized aerial photographs of the municipality of Houten.
 
 
 ### 4. Validation tools
@@ -203,7 +200,7 @@ pytest tests/test_shacl.py -v
 Validate an RDF file against the LDTO SHACL shapes with:
 
 ```bash
-python scripts/validate.py path/to/file.ttl_or_directory [core|plus|razu]
+python scripts/validate.py path/to/file.ttl_or_directory [core|newspapers|bouwdossiers]
 ```
 
 The second argument is optional and determines which SHACL shapes are used (default: core).
@@ -231,9 +228,9 @@ python scripts/validate.py path/to/file.meta.json --format turtle
 The script reports compactly: one line per violation, grouped by node. Besides actual violations (`sh:Violation`), the shapes can also emit warnings (`sh:Warning`); warnings do not fail validation.
 
 ```bash
-python scripts/validate.py path/to/file.ttl razu --no-warnings   # hide warnings
-python scripts/validate.py path/to/file.ttl razu --summary       # group identical results: count + one example per group
-python scripts/validate.py path/to/file.ttl razu --verbose       # full pySHACL report
+python scripts/validate.py path/to/file.ttl newspapers --no-warnings   # hide warnings
+python scripts/validate.py path/to/file.ttl newspapers --summary       # group identical results: count + one example per group
+python scripts/validate.py path/to/file.ttl newspapers --verbose       # full pySHACL report
 ```
 
 The test suite uses a directory-level convention: `tests/<profile>/valid/` must conform, `tests/<profile>/invalid/` must fail, and `tests/<profile>/warning/` must conform while producing at least one warning.

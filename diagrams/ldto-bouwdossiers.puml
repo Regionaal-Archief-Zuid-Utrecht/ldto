@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/ldto-bouwdossiers.ttl — gegenereerd 2026-12-11 12:11 UTC
+caption Bron: shacl/ldto-bouwdossiers.ttl — gegenereerd 2026-12-11 14:22 UTC
 class "Actor (verwijzing)" {
 }
 class "Adres (verwijzing)" {
@@ -12,15 +12,51 @@ class "Aggregatieniveau (verwijzing)" {
 }
 class "Algoritme (verwijzing)" {
 }
+class "Archief" <<conditioneel>> {
+  <i>aggregatieniveau = Archief</i>
+}
+class "Archiefstuk" <<conditioneel>> {
+  <i>aggregatieniveau = Archiefstuk</i>
+  --
+  ldto:isOnderdeelVan : [1..*]
+  ldto:beperkingGebruik : [2..*]
+}
 class "BeperkingGebruikType (verwijzing)" {
 }
 class "Bestandsformaat (verwijzing)" {
 }
 class "Betrokkenheid (verwijzing)" {
 }
+class "Bouwdossier" <<conditioneel>> {
+  <i>aggregatieniveau = Dossier en classificatie = Bouwdossier</i>
+  --
+  ldto:dekkingInRuimte : IRI [1..*]
+  ldto:identificatie : [1..*]
+}
+class "Bouwdossierlocatie" <<conditioneel>> {
+  <i>inline locatie (blank node) van een bouwdossier</i>
+  --
+  bag:identificatie : xsd:string [0..1]
+  owl:sameAs : IRI [0..1]
+}
+class "Bronbestand" <<conditioneel>> {
+  <i>doel van ldto:URLBestand</i>
+  --
+  premis:originalName : [1..*]
+}
 class "Classificatie (verwijzing)" {
 }
+class "Component" <<conditioneel>> {
+  <i>aggregatieniveau = Component</i>
+  --
+  ldto:isOnderdeelVan : [1..*]
+}
 class "DekkingInTijdType (verwijzing)" {
+}
+class "Dossier" <<conditioneel>> {
+  <i>aggregatieniveau = Dossier</i>
+  --
+  ldto:isOnderdeelVan : [1..*]
 }
 class "Locatie (verwijzing)" {
 }
@@ -29,16 +65,40 @@ class "ObjectShape" {
 }
 class "Perceel (verwijzing)" {
 }
-class "bag:Pand" {
+class "Serie" <<conditioneel>> {
+  <i>aggregatieniveau = Serie</i>
+  --
+  ldto:isOnderdeelVan : [1..*]
+}
+class "bag:OpenbareRuimte" <<conditioneel>> {
+  <i>inline (blank node) via bag:ligtAan</i>
+  --
+  bag:naam : xsd:string [1]
+  bag:identificatie : xsd:string [0..1]
+  owl:sameAs : IRI [0..1]
+}
+class "bag:Pand" <<conditioneel>> {
+  <i>inline (blank node) via bag:maaktDeelUitVan</i>
+  --
   bag:identificatie : xsd:string [1]
   owl:sameAs : IRI [1]
 }
-class "geo:Geometry" {
+class "bag:Woonplaats" <<conditioneel>> {
+  <i>inline (blank node) via bag:ligtIn</i>
+  --
+  bag:naam : xsd:string [1]
+  bag:identificatie : xsd:string [0..1]
+  owl:sameAs : IRI [0..1]
+}
+class "geo:Geometry" <<conditioneel>> {
+  <i>inline (blank node) via geo:hasGeometry</i>
+  --
   rdfs:label : rdf:langString or xsd:string [1]
   geo:asWKT : geo:wktLiteral [1]
   geo:crs : = <http://www.opengis.net/def/crs/OGC/1.3/CRS84> [1]
 }
-class "ldto:Actor" {
+class "ldto:Actor" <<conditioneel>> {
+  <i>ldto:Actor als betrokkene bij een bouwdossier</i>
 }
 class "ldto:BeperkingGebruikGegevens" {
 }
@@ -61,13 +121,12 @@ class "ldto:DekkingInTijdGegevens" {
 class "ldto:IdentificatieGegevens" {
   ldto:identificatieKenmerk : xsd:string [1]
   ldto:identificatieBron : xsd:string [1]
+  rdfs:label : [1..*]
 }
 class "ldto:Informatieobject" {
   ldto:trefwoord : xsd:string [0..*]
   ldto:omschrijving : xsd:string [0..*]
   ldto:raadpleeglocatie : [0..*]
-}
-class "ldto:Locatie" {
 }
 class "ldto:TermijnGegevens" {
   ldto:termijnEinddatum : xsd:date [0..1]
@@ -84,10 +143,28 @@ class "pnv:PersonName" {
 class "premis:File" {
   premis:originalName : xsd:string [0..1]
 }
+class "schema:PostalAddress" <<conditioneel>> {
+  <i>adres uit de referentielijst, of inline bij een bouwdossierlocatie</i>
+  --
+  rdfs:label : [1..*]
+  bag:huisnummer : xsd:integer [0..1]
+  bag:huisletter : xsd:string [0..1]
+  bag:huisnummertoevoeging : xsd:string [0..1]
+  bag:postcode : xsd:string [0..1]
+  bag:identificatie : xsd:string [0..1]
+  owl:sameAs : IRI [0..1]
+}
+"Archief" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
+"Bouwdossier" --> "ldto:BetrokkeneGegevens" : ldto:betrokkene [0..*]
+"Bouwdossierlocatie" --> "Adres (verwijzing)" : schema:address [1]
+"Bouwdossierlocatie" --> "Perceel (verwijzing)" : geo:sfWithin [0..*]
+"Bouwdossierlocatie" --> "bag:Pand" : bag:maaktDeelUitVan [0..1]
+"Bouwdossierlocatie" --> "geo:Geometry" : geo:hasGeometry [1]
 "ObjectShape" -up-|> "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
 "ObjectShape" -up-|> "ldto:Informatieobject"
 "ObjectShape" --> "premis:File" : dcterms:hasFormat [1]
+"bag:Verblijfsobject" <|-- "Bouwdossierlocatie"
 "ldto:Actor" ..|> "Actor (verwijzing)"
 "ldto:Actor" --> "pnv:PersonName" : pnv:hasName [1]
 "ldto:BeperkingGebruikGegevens" --> "BeperkingGebruikType (verwijzing)" : ldto:beperkingGebruikType [1]
@@ -100,21 +177,25 @@ class "premis:File" {
 "ldto:BetrokkeneGegevens" --> "Betrokkenheid (verwijzing)" : ldto:betrokkeneTypeRelatie [1]
 "ldto:ChecksumGegevens" --> "Algoritme (verwijzing)" : ldto:checksumAlgoritme [1]
 "ldto:DekkingInTijdGegevens" --> "DekkingInTijdType (verwijzing)" : ldto:dekkingInTijdType [1]
-"ldto:Informatieobject" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
 "ldto:Informatieobject" --> "Aggregatieniveau (verwijzing)" : ldto:aggregatieniveau [1]
+"ldto:Informatieobject" <|-- "Archief"
+"ldto:Informatieobject" <|-- "Archiefstuk"
+"ldto:Informatieobject" <|-- "Bouwdossier"
 "ldto:Informatieobject" --> "Classificatie (verwijzing)" : ldto:classificatie [1..*]
+"ldto:Informatieobject" <|-- "Component"
+"ldto:Informatieobject" <|-- "Dossier"
 "ldto:Informatieobject" --> "Locatie (verwijzing)" : ldto:dekkingInRuimte [0..*]
+"ldto:Informatieobject" <|-- "Serie"
 "ldto:Informatieobject" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
-"ldto:Informatieobject" --> "ldto:BetrokkeneGegevens" : ldto:betrokkene [0..*]
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
 "ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]
-"ldto:Locatie" --> "Adres (verwijzing)" : schema:address [1]
+"ldto:Locatie" <|-- "Bouwdossierlocatie"
 "ldto:Locatie" ..|> "Locatie (verwijzing)"
-"ldto:Locatie" --> "Perceel (verwijzing)" : geo:sfWithin [0..*]
-"ldto:Locatie" --> "bag:Pand" : bag:maaktDeelUitVan [0..1]
-"ldto:Locatie" --> "geo:Geometry" : geo:hasGeometry [1]
+"premis:File" <|-- "Bronbestand"
 "schema:Place" ..|> "Perceel (verwijzing)"
 "schema:PostalAddress" ..|> "Adres (verwijzing)"
+"schema:PostalAddress" --> "bag:OpenbareRuimte" : bag:ligtAan [1]
+"schema:PostalAddress" --> "bag:Woonplaats" : bag:ligtIn [1]
 "skos:Concept" ..|> "Actor (verwijzing)"
 "skos:Concept" ..|> "Aggregatieniveau (verwijzing)"
 "skos:Concept" ..|> "Algoritme (verwijzing)"

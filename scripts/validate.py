@@ -18,6 +18,8 @@ IMPORT_MAP = {
     # Map ontology IRIs used in owl:imports to local SHACL files
     "https://data.razu.nl/def/ldto-shacl/core": "ldto-core.ttl",
     "https://data.razu.nl/def/ldto-shacl/plus": "ldto-core.ttl",  # plus is opgeheven; verwees naar core
+    "https://data.razu.nl/def/ldto-shacl/newspapers": "ldto-newspapers.ttl",
+    "https://data.razu.nl/def/ldto-shacl/bouwdossiers": "ldto-bouwdossiers.ttl",
 }
 
 
@@ -317,7 +319,7 @@ def summary_report(results_graph: Graph, data_graph: Graph = None, include_warni
     return "\n".join(lines)
 
 
-def validate_rdf(input_file, shapes_type='razu', check_resolvable=False, ignore_patterns=None, rdf_format=None, verbose=False, include_warnings=True, summary=False):
+def validate_rdf(input_file, shapes_type='core', check_resolvable=False, ignore_patterns=None, rdf_format=None, verbose=False, include_warnings=True, summary=False):
     # Load the data graph from the input file
     data_graph = Graph()
     data_graph.parse(input_file, format=rdf_format)

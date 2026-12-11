@@ -14,31 +14,76 @@ ldto_sh:newspapers
     owl:imports ldto_sh:core ;
     rdfs:label "LDTO newspapers SHACL shapes" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:comment "SHACL shapes voor de kranten-collectie. Importeert ldto-core en verrijkt die met kranten-specifieke shapes." .
+    rdfs:comment "SHACL shapes voor de kranten-collectie. Importeert ldto-core en verrijkt die met kranten-specifieke shapes. Alle shapes zijn afgebakend op kranten, zodat dit profiel met andere profielen gecombineerd kan worden." .
 
 # Kranten-specifieke shapes (o.a. PublicationIssue/PublicationVolume
 # structuren) komen hier.
 
-# Verrijking van InformatieobjectShape uit core: beperkingGebruik is
-# voor kranten verplicht (core laat het vrij, minCount 0).
-ldto_sh:InformatieobjectShape
+# Pseudoklassen voor kranten: informatieobjecten met een kranten-classificatie.
+# Alle regels in dit profiel zijn hierop afgebakend, zodat het met andere
+# profielen gecombineerd kan worden.
+
+ldto_sh:GeenBetrokkeneShape
+    a sh:PropertyShape ;
+    sh:path ldto:betrokkene ;
+    sh:maxCount 0 ;
+    sh:message "Betrokkene wordt bij kranten niet gebruikt."@nl .
+
+# In een krantencollectie is elke serie de titelbeschrijving van een krant.
+# Daarom geldt hier zonder verdere conditie dat een Serie classificatie Krant
+# heeft en naar de krant verwijst. Let op: in ldto-all.ttl gelden deze regels
+# dan voor elke serie in de graaf, ook van andere collecties.
+ldto_sh:SerieShape
     sh:property [
         a sh:PropertyShape ;
+        sh:path ldto:classificatie ;
+        sh:hasValue <https://data.razu.nl/id/soort/e7f8935f15730273e0b9ab9a0f74b2f8> ;
+        sh:message "Een serie in een krantencollectie heeft classificatie Krant."@nl ;
+    ] ;
+    sh:property [
+        sh:name "Hoofdonderwerp" ;
+        a sh:PropertyShape ;
         sh:path schema:mainEntity ;
-        sh:or (
-            [ sh:class schema:PublicationIssue ]
-            [ sh:node ldto_sh:NewspaperRefShape ]
-        ) ;
-        sh:minCount 0;
-        sh:maxCount 1; 
-        # sh:message ""@nl ;
+        sh:node ldto_sh:NewspaperRefShape ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Een krant heeft precies één schema:mainEntity, die naar de krant (schema:Newspaper) verwijst."@nl ;
     ] ;
     sh:property [
         a sh:PropertyShape ;
-        sh:path ldto:betrokkene ;
-        sh:maxCount 0 ;
-        sh:message "Betrokkene wordt bij kranten niet gebruikt."@nl ;
-    ] .
+        sh:path ldto:dekkingInRuimte ;
+        sh:minCount 1 ;
+        sh:message "ldto:dekkingInRuimte is verplicht voor een krant."@nl ;
+    ] ;
+    sh:property ldto_sh:GeenBetrokkeneShape .
+
+# Een aflevering van een krant (in de voorbeelden op aggregatieniveau
+# Archiefstuk), classificatie <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260>.
+ldto_sh:KrantenafleveringShape
+    sh:name "Krantenaflevering" ;
+    sh:description "classificatie = Krantenaflevering" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this a <https://data.razu.nl/def/ldto/Informatieobject> ;
+                      <https://data.razu.nl/def/ldto/classificatie> <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> .
+            }
+        """ ;
+    ] ;
+    sh:class ldto:Informatieobject ;
+    sh:property [
+        sh:name "Hoofdonderwerp" ;
+        a sh:PropertyShape ;
+        sh:path schema:mainEntity ;
+        sh:class schema:PublicationIssue ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Een krantenaflevering heeft precies één schema:mainEntity, die naar een schema:PublicationIssue verwijst."@nl ;
+    ] ;
+    sh:property ldto_sh:GeenBetrokkeneShape .
 
 
 ####

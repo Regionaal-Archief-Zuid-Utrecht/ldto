@@ -20,7 +20,7 @@ TESTS_ROOT = Path(__file__).parent
 def iter_data_files(expectation: str):
     """Yield (data_file, shapes_type) pairs for tests/<shapes_type>/<expectation>/.
 
-    - <shapes_type>  -> name of the SHACL profile (e.g. core, plus, razu)
+    - <shapes_type>  -> name of the SHACL profile (e.g. core, newspapers, all)
     - <expectation>  -> 'valid', 'invalid' or 'warning'
     """
     for shapes_dir in TESTS_ROOT.iterdir():
@@ -117,9 +117,15 @@ def test_warning_files(data_file: Path, shapes_type: str):
 
 EXAMPLES_DIR = PROJECT_ROOT / "examples"
 
+# Examples are validated against the profile of their collection.
+EXAMPLE_PROFILES = {
+    "kranten": "newspapers",
+    "bouwdossiers": "bouwdossiers",
+}
 
-def test_examples_conform_to_razu_profile():
-    """All example files must conform to the 'razu' profile."""
+
+def test_examples_conform_to_their_profile():
+    """Example files must conform to the profile of their collection."""
     assert EXAMPLES_DIR.is_dir(), f"Examples directory not found: {EXAMPLES_DIR}"
 
     for example_file in EXAMPLES_DIR.rglob("*"):
@@ -128,8 +134,9 @@ def test_examples_conform_to_razu_profile():
         if not any(str(example_file).endswith(ext) for ext in ALLOWED_EXTENSIONS):
             continue
 
-        status = validate_rdf(str(example_file), "razu")
+        profile = EXAMPLE_PROFILES.get(example_file.parent.name, "core")
+        status = validate_rdf(str(example_file), profile)
         assert status == 0, (
-            f"Expected example {example_file} to conform to 'razu' profile, "
+            f"Expected example {example_file} to conform to '{profile}' profile, "
             f"but validate.py returned status {status}."
         )

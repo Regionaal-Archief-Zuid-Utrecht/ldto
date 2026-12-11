@@ -171,15 +171,6 @@ ldto_sh:InformatieobjectShape
     # ] ;
 
     sh:property [
-        sh:name "Archiefvormer" ;
-        sh:description "De organisatie die verantwoordelijk is voor het opmaken en/of ontvangen van het informatieobject." ;
-        a sh:PropertyShape ;
-        sh:path ldto:archiefvormer ; 
-        sh:minCount 0 ; 
-        rdfs:comment "Verplicht voor archiefwettelijk materiaal" ;
-        sh:node ldto_sh:ActorRefShape
-    ] ;
-    sh:property [
         sh:name "Beperking gebruik" ;
         sh:description "Een beperking die gesteld is aan het gebruik van het informatieobject." ;
         a sh:PropertyShape ;
@@ -187,14 +178,6 @@ ldto_sh:InformatieobjectShape
         sh:minCount 0 ;
         rdfs:comment "Verplicht voor alle informatieobjecten die naar bronbestanden verwijzen." ;
         sh:class ldto:BeperkingGebruikGegevens
-    ] ;
-    sh:property [
-        sh:name "Betrokkene" ;
-        sh:description "Persoon of organisatie die relevant is binnen de context van het ontstaan en gebruik van dit informatieobject , anders dan de archiefvormer." ;
-        a sh:PropertyShape ;
-        sh:path ldto:betrokkene ;
-        sh:minCount 0 ;
-        sh:class ldto:BetrokkeneGegevens
     ] .
 
 ldto_sh:BestandShape
@@ -334,6 +317,13 @@ ldto_sh:IdentificatieGegevensShape
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:datatype xsd:string
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        rdfs:comment "Een rdfs:label is niet verplicht maar wel gewenst: geef het kenmerk context voor de gebruiker, bijvoorbeeld 'Inventarisnr. 325'." ;
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
     ] .
 
 ldto_sh:DekkingInTijdGegevensShape
@@ -419,28 +409,6 @@ ldto_sh:DekkingInTijdGegevensShape
 #     ] .
 
 
-ldto_sh:BetrokkeneGegevensShape
-    sh:name "BetrokkeneGegevens" ;
-    a sh:NodeShape ;
-    sh:targetClass ldto:BetrokkeneGegevens ;
-    sh:property [
-        sh:name "Type relatie" ;
-        sh:description "Typering van de betrokkenheid van de actor bij het informatieobject." ;
-        a sh:PropertyShape ;
-        sh:path ldto:betrokkeneTypeRelatie ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:node ldto_sh:BetrokkenheidRefShape
-    ] ;
-    sh:property [
-        sh:name "Actor" ;
-        sh:description "De persoon of organisatie die betrokken is bij het informatieobject." ;
-        a sh:PropertyShape ;
-        sh:path ldto:betrokkeneActor ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:node ldto_sh:ActorRefShape
-    ] .
 
 ldto_sh:ChecksumGegevensShape
     sh:name "ChecksumGegevens" ;
@@ -566,9 +534,161 @@ ldto_sh:BestandShape
         )
     ] .
 
+# Pseudoklasse voor het bestand waar ldto:URLBestand naar verwijst: dat heeft,
+# anders dan een premis:File in het algemeen (zoals het metadatabestand van
+# dcterms:hasFormat), altijd een oorspronkelijke bestandsnaam.
+ldto_sh:BronbestandShape
+    sh:name "Bronbestand" ;
+    sh:description "doel van ldto:URLBestand" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?bestand a <https://data.razu.nl/def/ldto/Bestand> ;
+                         <https://data.razu.nl/def/ldto/URLBestand> ?this .
+                ?this a <http://www.loc.gov/premis/rdf/v3/File> .
+            }
+        """ ;
+    ] ;
+    sh:class premis:File ;
+    sh:property [
+        sh:name "Oorspronkelijke bestandsnaam" ;
+        a sh:PropertyShape ;
+        sh:path premis:originalName ;
+        sh:nodeKind sh:Literal ;
+        sh:minCount 1 ;
+        sh:message "De resource waar ldto:URLBestand naar verwijst moet een premis:originalName met stringwaarde hebben." ;
+    ] .
+
+
+# Pseudoklassen per aggregatieniveau: een informatieobject valt, afhankelijk
+# van de waarde van ldto:aggregatieniveau, in precies één van deze shapes.
+# De regels die van het aggregatieniveau afhangen staan hier als gewone
+# property shapes, in aanvulling op ldto_sh:InformatieobjectShape.
+
+ldto_sh:IsOnderdeelVanVerplichtShape
+    a sh:PropertyShape ;
+    sh:path ldto:isOnderdeelVan ;
+    sh:minCount 1 ;
+    sh:message "ldto:isOnderdeelVan is verplicht, behalve als ldto:aggregatieniveau 'archief' is" .
+
+ldto_sh:GeenArchiefvormerShape
+    a sh:PropertyShape ;
+    sh:path ldto:archiefvormer ;
+    sh:maxCount 0 ;
+    sh:severity sh:Warning ;
+    sh:message "ldto:archiefvormer hoort alleen op een informatieobject met ldto:aggregatieniveau 'archief' (<https://data.razu.nl/id/aggregatieniveau/62d05f1b8d586edb7da7f257be926705>)." .
+
+ldto_sh:ArchiefShape
+    sh:name "Archief" ;
+    sh:description "aggregatieniveau = Archief" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this a <https://data.razu.nl/def/ldto/Informatieobject> ;
+                      <https://data.razu.nl/def/ldto/aggregatieniveau> <https://data.razu.nl/id/aggregatieniveau/62d05f1b8d586edb7da7f257be926705> .
+            }
+        """ ;
+    ] ;
+    sh:class ldto:Informatieobject ;
+    sh:property [
+        sh:name "Archiefvormer" ;
+        sh:description "De organisatie die verantwoordelijk is voor het opmaken en/of ontvangen van het informatieobject." ;
+        a sh:PropertyShape ;
+        sh:path ldto:archiefvormer ;
+        sh:minCount 0 ;
+        rdfs:comment "Verplicht voor archiefwettelijk materiaal. Alleen van toepassing op aggregatieniveau 'archief'; op de andere niveaus hoort de eigenschap niet voor te komen." ;
+        sh:node ldto_sh:ActorRefShape
+    ] .
+
+ldto_sh:SerieShape
+    sh:name "Serie" ;
+    sh:description "aggregatieniveau = Serie" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this a <https://data.razu.nl/def/ldto/Informatieobject> ;
+                      <https://data.razu.nl/def/ldto/aggregatieniveau> <https://data.razu.nl/id/aggregatieniveau/cd4b9482eadd1fea35dbf01c9a05b093> .
+            }
+        """ ;
+    ] ;
+    sh:class ldto:Informatieobject ;
+    sh:property ldto_sh:IsOnderdeelVanVerplichtShape ;
+    sh:property ldto_sh:GeenArchiefvormerShape .
+
+ldto_sh:DossierShape
+    sh:name "Dossier" ;
+    sh:description "aggregatieniveau = Dossier" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this a <https://data.razu.nl/def/ldto/Informatieobject> ;
+                      <https://data.razu.nl/def/ldto/aggregatieniveau> <https://data.razu.nl/id/aggregatieniveau/f1a7b0e450eb0d62469cf223e5727b04> .
+            }
+        """ ;
+    ] ;
+    sh:class ldto:Informatieobject ;
+    sh:property ldto_sh:IsOnderdeelVanVerplichtShape ;
+    sh:property ldto_sh:GeenArchiefvormerShape .
+
+ldto_sh:ArchiefstukShape
+    sh:name "Archiefstuk" ;
+    sh:description "aggregatieniveau = Archiefstuk" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this a <https://data.razu.nl/def/ldto/Informatieobject> ;
+                      <https://data.razu.nl/def/ldto/aggregatieniveau> <https://data.razu.nl/id/aggregatieniveau/96f7399fb1c5d3b7d2acdc48dac3d71e> .
+            }
+        """ ;
+    ] ;
+    sh:class ldto:Informatieobject ;
+    sh:property ldto_sh:IsOnderdeelVanVerplichtShape ;
+    sh:property ldto_sh:GeenArchiefvormerShape ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:beperkingGebruik ;
+        sh:minCount 2 ;
+        sh:message "Voor aggregatieniveau 'archiefstuk' moeten er minstens 2 ldto:beperkingGebruik zijn." ;
+    ] .
+
+ldto_sh:ComponentShape
+    sh:name "Component" ;
+    sh:description "aggregatieniveau = Component" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this a <https://data.razu.nl/def/ldto/Informatieobject> ;
+                      <https://data.razu.nl/def/ldto/aggregatieniveau> <https://data.razu.nl/id/aggregatieniveau/2cb05e4bb7830be982f0922fed86b4cd> .
+            }
+        """ ;
+    ] ;
+    sh:class ldto:Informatieobject ;
+    sh:property ldto_sh:IsOnderdeelVanVerplichtShape ;
+    sh:property ldto_sh:GeenArchiefvormerShape .
+
+
 # Referentie-shapes: een verwijzing naar een concept uit een referentielijst.
 # In de data is dat óf een getypte node, óf een IRI uit de betreffende
 # referentielijst-namespace (die zelf niet getypt in de record-graaf voorkomt).
+# Dit is niet zozeer voor validatie toegevoegd maar vooral voor maken van rijkere class diagrams.
 
 ldto_sh:AggregatieniveauRefShape
     sh:name "Aggregatieniveau (verwijzing)" ;
@@ -643,17 +763,6 @@ ldto_sh:DekkingInTijdTypeRefShape
         ) ]
     ) .
 
-ldto_sh:BetrokkenheidRefShape
-    sh:name "Betrokkenheid (verwijzing)" ;
-    a sh:NodeShape ;
-    rdfs:comment "Verwijzing naar een type betrokkenheid: een skos:Concept-node of een IRI uit https://data.razu.nl/id/betrokkenheid/." ;
-    sh:or (
-        [ sh:class skos:Concept ]
-        [ sh:and (
-            [ sh:nodeKind sh:IRI ]
-            [ sh:pattern "^https://data\\.razu\\.nl/id/betrokkenheid/" ]
-        ) ]
-    ) .
 
 ldto_sh:AlgoritmeRefShape
     sh:name "Algoritme (verwijzing)" ;
@@ -679,26 +788,3 @@ ldto_sh:LocatieRefShape
         ) ]
     ) .
 
-ldto_sh:AdresRefShape
-    sh:name "Adres (verwijzing)" ;
-    a sh:NodeShape ;
-    rdfs:comment "Verwijzing naar een adres: een schema:PostalAddress-node of een IRI uit https://data.razu.nl/id/adres/." ;
-    sh:or (
-        [ sh:class schema:PostalAddress ]
-        [ sh:and (
-            [ sh:nodeKind sh:IRI ]
-            [ sh:pattern "^https://data\\.razu\\.nl/id/adres/" ]
-        ) ]
-    ) .
-
-ldto_sh:PerceelRefShape
-    sh:name "Perceel (verwijzing)" ;
-    a sh:NodeShape ;
-    rdfs:comment "Verwijzing naar een perceel: een schema:Place-node of een IRI uit https://data.razu.nl/id/perceel/." ;
-    sh:or (
-        [ sh:class schema:Place ]
-        [ sh:and (
-            [ sh:nodeKind sh:IRI ]
-            [ sh:pattern "^https://data\\.razu\\.nl/id/perceel/" ]
-        ) ]
-    ) .

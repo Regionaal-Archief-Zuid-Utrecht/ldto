@@ -17,78 +17,687 @@ ldto_sh:bouwdossiers
     owl:imports ldto_sh:core ;
     rdfs:label "LDTO bouwdossiers SHACL shapes" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:comment "SHACL shapes voor bouwdossiers/bouwvergunningen. Importeert ldto-core en verrijkt die met bouwdossier-specifieke shapes." .
+    rdfs:comment "SHACL shapes voor bouwdossiers/bouwvergunningen. Importeert ldto-core en verrijkt die met bouwdossier-specifieke shapes. Alle shapes zijn afgebakend op bouwdossiers, zodat dit profiel met andere profielen gecombineerd kan worden." .
 
-# Bouwdossier-specifieke shapes en verrijkingen van core-shapes komen hier.
+# Bouwdossier-specifieke shapes. De shapes met een sh:target gelden alleen
+# voor (onderdelen van) bouwdossiers; in de diagrammen zijn dat de
+# «conditioneel»-boxes.
 
-# - locaties met geometrie (GeoSPARQL):
+# - het bouwdossier zelf:
 
-# Een ldto:Locatie-bnode bij bouwdossiers heeft altijd precies één
-# geo:hasGeometry naar een geo:Geometry-bnode.
-ldto_sh:LocatieShape
-    sh:name "Locatie" ;
+ldto_sh:BouwdossierShape
+    sh:name "Bouwdossier" ;
+    sh:description "aggregatieniveau = Dossier en classificatie = Bouwdossier" ;
     a sh:NodeShape ;
-    sh:targetClass ldto:Locatie ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this a <https://data.razu.nl/def/ldto/Informatieobject> ;
+                      <https://data.razu.nl/def/ldto/aggregatieniveau> <https://data.razu.nl/id/aggregatieniveau/f1a7b0e450eb0d62469cf223e5727b04> ;
+                      <https://data.razu.nl/def/ldto/classificatie> <https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c> .
+            }
+            """ ;
+    ] ;
+    sh:class ldto:Informatieobject ;
     sh:property [
-        sh:name "Geometrie" ;
-        a sh:PropertyShape ;
-        sh:path geo:hasGeometry ;
-        sh:class geo:Geometry ;
+        sh:path ldto:dekkingInRuimte ;
         sh:minCount 1 ;
-        sh:maxCount 1
+        sh:nodeKind sh:BlankNodeOrIRI ;
+        rdfs:comment "Een IRI-verwijzing naar een elders beschreven locatie volstaat; een inline locatie (blank node) wordt gevalideerd door ldto_sh:BouwdossierLocatieShape." ;
     ] ;
     sh:property [
-        sh:name "Adres" ;
-        a sh:PropertyShape ;
-        sh:path schema:address ;
-        sh:node ldto_sh:AdresRefShape ;
+        sh:path ldto:identificatie ;
         sh:minCount 1 ;
-        sh:maxCount 1
-    ] ;
-    sh:property [
-        sh:name "Ligt binnen" ;
-        a sh:PropertyShape ;
-        rdfs:comment "De locatie ligt binnen één of meer percelen uit de percelen-referentielijst." ;
-        sh:path geo:sfWithin ;
-        sh:node ldto_sh:PerceelRefShape ;
-        sh:minCount 0
-    ] ;
-    sh:property [
-        sh:name "Maakt deel uit van" ;
-        a sh:PropertyShape ;
-        sh:path bag:maaktDeelUitVan ;
-        sh:class bag:Pand ;
-        sh:minCount 0 ;
-        sh:maxCount 1
+        rdfs:comment "Een bouwdossier heeft minimaal één ldto:identificatie (bijvoorbeeld het inventarisnummer)." ;
     ] .
 
+# Een bouwdossier kan betrokkenen hebben (bijvoorbeeld de aanvrager van de
+# vergunning). De gegevensgroep staat op dossierniveau.
+ldto_sh:BouwdossierShape
+    sh:property [
+        sh:name "Betrokkene" ;
+        sh:description "Persoon of organisatie die relevant is binnen de context van het ontstaan en gebruik van dit informatieobject, anders dan de archiefvormer." ;
+        a sh:PropertyShape ;
+        sh:path ldto:betrokkene ;
+        sh:minCount 0 ;
+        sh:class ldto:BetrokkeneGegevens
+    ] .
+
+
+# Een inline (blank node) locatie van een bouwdossier: de locatiegegevens staan
+# dan in dezelfde graaf. Als ldto:dekkingInRuimte een IRI is, volstaat de
+# verwijzing zelf.
+ldto_sh:BouwdossierLocatieShape
+    sh:name "Bouwdossierlocatie" ;
+    sh:description "inline locatie (blank node) van een bouwdossier" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?io a <https://data.razu.nl/def/ldto/Informatieobject> ;
+                    <https://data.razu.nl/def/ldto/aggregatieniveau> <https://data.razu.nl/id/aggregatieniveau/f1a7b0e450eb0d62469cf223e5727b04> ;
+                    <https://data.razu.nl/def/ldto/classificatie> <https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c> ;
+                    <https://data.razu.nl/def/ldto/dekkingInRuimte> ?this .
+                FILTER(isBlank(?this))
+            }
+        """ ;
+    ] ;
+    sh:and (
+        [ sh:class ldto:Locatie ]
+        [ sh:class bag:Verblijfsobject ]
+    ) ;
+    sh:property [
+        sh:path schema:address ;
+        rdfs:comment "Adres moet in ieder geval een plaats (ligtIn) en straat (ligtAan) hebben. Een IRI-verwijzing volstaat; een inline adres (blank node) wordt gevalideerd door ldto_sh:AdresShape." ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node ldto_sh:AdresRefShape ;
+    ] ;
+    sh:property [
+        sh:path schema:address ;
+        sh:severity sh:Warning ;
+        sh:message "Een adres-URI hoort het patroon https://data.razu.nl/id/adres/{16-cijferige nummeraanduiding} of https://data.razu.nl/id/adres/hist-{12 hex} te volgen." ;
+        sh:or (
+            [ sh:nodeKind sh:BlankNode ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/adres/(\\d{16}|hist-[0-9a-f]{12})$" ]
+        ) ;
+    ] ;
+    sh:property [
+        sh:path bag:maaktDeelUitVan ;
+        rdfs:comment "Optionele eigenschap om een Pand in de BAG te linken. Een IRI-verwijzing volstaat; een inline Pand (blank node) wordt gevalideerd door ldto_sh:PandShape." ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        sh:or (
+            [ sh:class bag:Pand ]
+            [ sh:nodeKind sh:IRI ]
+        ) ;
+    ] ;
+    sh:property [
+        sh:path bag:identificatie ;
+        rdfs:comment "Optionele BAG-identificatie van het Verblijfsobject." ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        sh:pattern "^\\S+$" ;
+    ] ;
+    sh:property [
+        sh:path owl:sameAs ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Als bag:identificatie is ingevuld, moet er ook een owl:sameAs zijn." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id .
+                FILTER NOT EXISTS {
+                    ?this <http://www.w3.org/2002/07/owl#sameAs> ?same .
+                    FILTER (isIRI(?same))
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "owl:sameAs moet gelijk zijn aan http://bag.basisregistraties.overheid.nl/bag/id/verblijfsobject/{bag:identificatie}." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id ;
+                      <http://www.w3.org/2002/07/owl#sameAs> ?same .
+                FILTER (isIRI(?same))
+                BIND(IRI(CONCAT("http://bag.basisregistraties.overheid.nl/bag/id/verblijfsobject/", STR(?id))) AS ?expected)
+                FILTER (?same != ?expected)
+            }
+        """ ;
+    ] ;
+    sh:property [
+        sh:path geo:hasGeometry ;
+        rdfs:comment "Een IRI-verwijzing volstaat; een inline geometrie (blank node) wordt gevalideerd door ldto_sh:GeometryShape." ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:or (
+            [ sh:class geo:Geometry ]
+            [ sh:nodeKind sh:IRI ]
+        ) ;
+    ] ;
+    sh:property [
+        rdfs:comment "Als we metadata over 'percelen' hebben, voegen we die toe met RAZU-URI's. Die URI's volgen een vast patroon, bijvoorbeeld <https://data.razu.nl/id/perceel/ctn00/c/7>" ;
+        sh:path geo:sfWithin ;
+        sh:minCount 0 ;
+        sh:nodeKind sh:IRI ;
+        sh:node ldto_sh:PerceelRefShape ;
+        sh:pattern "^https://data\\.razu\\.nl/id/perceel/[a-z]+\\d+/[a-z]{1,2}/\\d+$" ;
+        sh:message "geo:sfWithin moet een RAZU-perceel-URI zijn, bijvoorbeeld https://data.razu.nl/id/perceel/ctn00/c/7" ;
+    ] .
+
+
+# Verwijzingen naar de referentielijsten adres en perceel:
+
+ldto_sh:AdresRefShape
+    sh:name "Adres (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een adres uit de referentielijst: een schema:PostalAddress-node of een IRI uit https://data.razu.nl/id/adres/." ;
+    sh:or (
+        [ sh:class schema:PostalAddress ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/adres/" ]
+        ) ]
+    ) .
+
+ldto_sh:PerceelRefShape
+    sh:name "Perceel (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een perceel uit de referentielijst: een schema:Place-node of een IRI uit https://data.razu.nl/id/perceel/." ;
+    sh:or (
+        [ sh:class schema:Place ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/perceel/" ]
+        ) ]
+    ) .
+
+# Een adres met de volledige adresbeschrijving: inline (blank node) bij de
+# locatie van een bouwdossier, of in de adres-referentielijst (dan is de
+# URI voldoende verwijzing). Zie examples/bouwdossiers/README.md.
+# Let op: ldto_sh:HistorischAdresShape gebruikt dezelfde target-query; houd ze synchroon.
+ldto_sh:AdresShape
+    sh:name "Adres" ;
+    sh:description "adres uit de referentielijst, of inline bij een bouwdossierlocatie" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                {
+                    ?this a <http://schema.org/PostalAddress> .
+                } UNION {
+                    ?io a <https://data.razu.nl/def/ldto/Informatieobject> ;
+                        <https://data.razu.nl/def/ldto/aggregatieniveau> <https://data.razu.nl/id/aggregatieniveau/f1a7b0e450eb0d62469cf223e5727b04> ;
+                        <https://data.razu.nl/def/ldto/classificatie> <https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c> ;
+                        <https://data.razu.nl/def/ldto/dekkingInRuimte> ?loc .
+                    ?loc <http://schema.org/address> ?this .
+                    FILTER(isBlank(?this))
+                }
+            }
+        """ ;
+    ] ;
+    sh:class schema:PostalAddress ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        rdfs:comment "Bijvoorbeeld 'Caspargauw 8, 3945PH Cothen'" ;
+    ] ;
+    sh:property [
+        sh:path bag:huisnummer ;
+        sh:datatype xsd:integer ;
+        sh:pattern "^[0-9]+$" ;
+        sh:message "Huisnummer moet een geheel getal zijn" ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path bag:huisletter ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        sh:pattern "^[a-z]$" ;
+        sh:message "Huisletter moet een kleine letter zijn" ;
+    ] ;
+    sh:property [
+        sh:path bag:huisnummertoevoeging ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path bag:huisnummertoevoeging ;
+        sh:maxLength 4 ;
+        sh:severity sh:Warning ;
+        sh:message "Huisnummertoevoeging is volgens de BAG maximaal 4 tekens" ;
+        rdfs:comment "Warning in plaats van violation: historische archiefdata kan langere toevoegingen bevatten die in hun tijd wel correct waren." ;
+    ] ;
+    sh:property [
+        sh:path bag:postcode ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        sh:pattern "^[1-9][0-9]{3}[A-Z]{2}$" ;
+        sh:message "Postcode moet voldoen aan het formaat 1234AB" ;
+    ] ;
+    sh:property [
+        sh:path bag:identificatie ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        sh:pattern "^\\S+$" ;
+    ] ;
+    sh:property [
+        sh:path owl:sameAs ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path bag:ligtAan ;
+        rdfs:comment "Verplichte eigenschap die de straat waarop het adres ligt linkt. Een IRI-verwijzing volstaat; een inline OpenbareRuimte (blank node) wordt gevalideerd door ldto_sh:OpenbareRuimteShape." ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:or (
+            [ sh:class bag:OpenbareRuimte ]
+            [ sh:nodeKind sh:IRI ]
+        ) ;
+    ] ;
+    sh:property [
+        sh:path bag:ligtIn ;
+        rdfs:comment "Verplichte eigenschap die de woonplaats waarop het adres ligt linkt. Een IRI-verwijzing volstaat; een inline Woonplaats (blank node) wordt gevalideerd door ldto_sh:WoonplaatsShape." ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:or (
+            [ sh:class bag:Woonplaats ]
+            [ sh:nodeKind sh:IRI ]
+        ) ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Als bag:identificatie is ingevuld, moet er ook een owl:sameAs zijn." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id .
+                FILTER NOT EXISTS {
+                    ?this <http://www.w3.org/2002/07/owl#sameAs> ?same .
+                    FILTER (isIRI(?same))
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "owl:sameAs moet gelijk zijn aan http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/{bag:identificatie}." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id ;
+                      <http://www.w3.org/2002/07/owl#sameAs> ?same .
+                FILTER (isIRI(?same))
+                BIND(IRI(CONCAT("http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/", STR(?id))) AS ?expected)
+                FILTER (?same != ?expected)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Een adres met bag:identificatie is een actueel BAG-adres en moet ook a bag:Nummeraanduiding zijn." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id .
+                FILTER NOT EXISTS {
+                    ?this a <http://bag.basisregistraties.overheid.nl/def/bag#Nummeraanduiding> .
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "De URI van een actueel adres moet https://data.razu.nl/id/adres/{bag:identificatie} zijn." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id .
+                FILTER (isIRI(?this))
+                FILTER (STRSTARTS(STR(?this), "https://data.razu.nl/id/adres/"))
+                BIND(IRI(CONCAT("https://data.razu.nl/id/adres/", STR(?id))) AS ?expected)
+                FILTER (?this != ?expected)
+            }
+        """ ;
+    ] .
+
+
+# Een (historisch) adres zonder bag:identificatie hoort een rdfs:comment te
+# hebben, bijvoorbeeld 'Historisch adres, niet in huidige BAG'.
+# Let op: de target-query is identiek aan die van ldto_sh:AdresShape; houd ze synchroon.
+ldto_sh:HistorischAdresShape
+    sh:name "Historisch adres" ;
+    a sh:NodeShape ;
+    sh:severity sh:Warning ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                {
+                    ?this a <http://schema.org/PostalAddress> .
+                } UNION {
+                    ?io a <https://data.razu.nl/def/ldto/Informatieobject> ;
+                        <https://data.razu.nl/def/ldto/aggregatieniveau> <https://data.razu.nl/id/aggregatieniveau/f1a7b0e450eb0d62469cf223e5727b04> ;
+                        <https://data.razu.nl/def/ldto/classificatie> <https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c> ;
+                        <https://data.razu.nl/def/ldto/dekkingInRuimte> ?loc .
+                    ?loc <http://schema.org/address> ?this .
+                    FILTER(isBlank(?this))
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Een (historisch) adres zonder bag:identificatie hoort een rdfs:comment te hebben, bijvoorbeeld 'Historisch adres, niet in huidige BAG'." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                FILTER NOT EXISTS {
+                    ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id .
+                }
+                FILTER NOT EXISTS {
+                    ?this <http://www.w3.org/2000/01/rdf-schema#comment> ?c .
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "bag:Nummeraanduiding hoort alleen gebruikt te worden als er ook een bag:identificatie is." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this a <http://bag.basisregistraties.overheid.nl/def/bag#Nummeraanduiding> .
+                FILTER NOT EXISTS {
+                    ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id .
+                }
+            }
+        """ ;
+    ] .
+
+
+# Een inline (blank node) OpenbareRuimte: de BAG-gegevens staan dan in dezelfde
+# graaf. Als bag:ligtAan een IRI is, volstaat de verwijzing zelf.
+ldto_sh:OpenbareRuimteShape
+    sh:name "OpenbareRuimte" ;
+    sh:description "inline (blank node) via bag:ligtAan" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?node <http://bag.basisregistraties.overheid.nl/def/bag#ligtAan> ?this .
+                FILTER(isBlank(?this))
+            }
+        """ ;
+    ] ;
+    sh:class bag:OpenbareRuimte ;
+    sh:property [
+        sh:path bag:naam ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:pattern "^\\S+( \\S+)*$" ;
+    ] ;
+    sh:property [
+        sh:path bag:identificatie ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        sh:pattern "^\\S+$" ;
+    ] ;
+    sh:property [
+        sh:path owl:sameAs ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Als bag:identificatie is ingevuld, moet er ook een owl:sameAs zijn." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id .
+                FILTER NOT EXISTS {
+                    ?this <http://www.w3.org/2002/07/owl#sameAs> ?same .
+                    FILTER (isIRI(?same))
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "owl:sameAs moet gelijk zijn aan http://bag.basisregistraties.overheid.nl/bag/id/openbare-ruimte/{bag:identificatie}." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id ;
+                      <http://www.w3.org/2002/07/owl#sameAs> ?same .
+                FILTER (isIRI(?same))
+                BIND(IRI(CONCAT("http://bag.basisregistraties.overheid.nl/bag/id/openbare-ruimte/", STR(?id))) AS ?expected)
+                FILTER (?same != ?expected)
+            }
+        """ ;
+    ] .
+
+
+# Een inline (blank node) Woonplaats: de BAG-gegevens staan dan in dezelfde
+# graaf. Als bag:ligtIn een IRI is, volstaat de verwijzing zelf.
+ldto_sh:WoonplaatsShape
+    sh:name "Woonplaats" ;
+    sh:description "inline (blank node) via bag:ligtIn" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?node <http://bag.basisregistraties.overheid.nl/def/bag#ligtIn> ?this .
+                FILTER(isBlank(?this))
+            }
+        """ ;
+    ] ;
+    sh:class bag:Woonplaats ;
+    sh:property [
+        sh:path bag:naam ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:pattern "^\\S+( \\S+)*$" ;
+    ] ;
+    sh:property [
+        sh:path bag:identificatie ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        sh:pattern "^\\S+$" ;
+    ] ;
+    sh:property [
+        sh:path owl:sameAs ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Als bag:identificatie is ingevuld, moet er ook een owl:sameAs zijn." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id .
+                FILTER NOT EXISTS {
+                    ?this <http://www.w3.org/2002/07/owl#sameAs> ?same .
+                    FILTER (isIRI(?same))
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "owl:sameAs moet gelijk zijn aan http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/{bag:identificatie}." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id ;
+                      <http://www.w3.org/2002/07/owl#sameAs> ?same .
+                FILTER (isIRI(?same))
+                BIND(IRI(CONCAT("http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/", STR(?id))) AS ?expected)
+                FILTER (?same != ?expected)
+            }
+        """ ;
+    ] .
+
+
+# Een inline (blank node) Pand: de BAG-gegevens staan dan in dezelfde graaf.
+# Als bag:maaktDeelUitVan een IRI is, volstaat de verwijzing zelf.
 ldto_sh:PandShape
     sh:name "Pand" ;
+    sh:description "inline (blank node) via bag:maaktDeelUitVan" ;
     a sh:NodeShape ;
-    sh:targetClass bag:Pand ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?node <http://bag.basisregistraties.overheid.nl/def/bag#maaktDeelUitVan> ?this .
+                FILTER(isBlank(?this))
+            }
+        """ ;
+    ] ;
+    sh:class bag:Pand ;
     sh:property [
-        a sh:PropertyShape ;
         sh:path bag:identificatie ;
         sh:datatype xsd:string ;
         sh:minCount 1 ;
-        sh:maxCount 1
+        sh:maxCount 1 ;
+        sh:pattern "^\\S+$" ;
     ] ;
     sh:property [
-        a sh:PropertyShape ;
         sh:path owl:sameAs ;
         sh:nodeKind sh:IRI ;
         sh:minCount 1 ;
-        sh:maxCount 1
+        sh:maxCount 1 ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "owl:sameAs moet gelijk zijn aan http://bag.basisregistraties.overheid.nl/bag/id/pand/{bag:identificatie}." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id ;
+                      <http://www.w3.org/2002/07/owl#sameAs> ?same .
+                FILTER (isIRI(?same))
+                BIND(IRI(CONCAT("http://bag.basisregistraties.overheid.nl/bag/id/pand/", STR(?id))) AS ?expected)
+                FILTER (?same != ?expected)
+            }
+        """ ;
     ] .
+
+
+# Een inline (blank node) geometrie: de gegevens staan dan in dezelfde graaf.
+# Als geo:hasGeometry een IRI is, volstaat de verwijzing zelf.
+ldto_sh:GeometryShape
+    sh:name "Geometry" ;
+    sh:description "inline (blank node) via geo:hasGeometry" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?node <http://www.opengis.net/ont/geosparql#hasGeometry> ?this .
+                FILTER(isBlank(?this))
+            }
+        """ ;
+    ] ;
+    sh:class geo:Geometry ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:or (
+            [ sh:datatype xsd:string ]
+            [ sh:datatype rdf:langString ]
+        ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        rdfs:comment "Bijvoorbeeld 'Representatief punt'" ;
+    ] ;
+    sh:property [
+        sh:path geo:asWKT ;
+        sh:datatype geo:wktLiteral ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path geo:crs ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:hasValue <http://www.opengis.net/def/crs/OGC/1.3/CRS84> ;
+    ] .
+
+# - betrokkenen en hun namen:
+
+ldto_sh:BetrokkeneGegevensShape
+    sh:name "BetrokkeneGegevens" ;
+    a sh:NodeShape ;
+    sh:targetClass ldto:BetrokkeneGegevens ;
+    sh:property [
+        sh:name "Type relatie" ;
+        sh:description "Typering van de betrokkenheid van de actor bij het informatieobject." ;
+        a sh:PropertyShape ;
+        sh:path ldto:betrokkeneTypeRelatie ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node ldto_sh:BetrokkenheidRefShape
+    ] ;
+    sh:property [
+        sh:name "Actor" ;
+        sh:description "De persoon of organisatie die betrokken is bij het informatieobject." ;
+        a sh:PropertyShape ;
+        sh:path ldto:betrokkeneActor ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node ldto_sh:ActorRefShape
+    ] .
+
+ldto_sh:BetrokkenheidRefShape
+    sh:name "Betrokkenheid (verwijzing)" ;
+    a sh:NodeShape ;
+    rdfs:comment "Verwijzing naar een type betrokkenheid: een skos:Concept-node of een IRI uit https://data.razu.nl/id/betrokkenheid/." ;
+    sh:or (
+        [ sh:class skos:Concept ]
+        [ sh:and (
+            [ sh:nodeKind sh:IRI ]
+            [ sh:pattern "^https://data\\.razu\\.nl/id/betrokkenheid/" ]
+        ) ]
+    ) .
 
 # - personen:
 
-# Een ldto:Actor-bnode bij bouwdossiers heeft altijd één pnv:hasName naar een
+# Een ldto:Actor die als betrokkene bij een bouwdossier is beschreven (zoals
+# de aanvrager van een vergunning) heeft altijd één pnv:hasName naar een
 # pnv:PersonName.
-ldto_sh:ActorShape
-    sh:name "Actor" ;
+ldto_sh:BouwdossierActorShape
+    sh:name "Betrokkene actor" ;
+    sh:description "ldto:Actor als betrokkene bij een bouwdossier" ;
     a sh:NodeShape ;
-    sh:targetClass ldto:Actor ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?io <https://data.razu.nl/def/ldto/classificatie> <https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c> ;
+                    <https://data.razu.nl/def/ldto/betrokkene> ?betrokkene .
+                ?betrokkene <https://data.razu.nl/def/ldto/betrokkeneActor> ?this .
+                ?this a <https://data.razu.nl/def/ldto/Actor> .
+            }
+        """ ;
+    ] ;
+    sh:class ldto:Actor ;
     sh:property [
         sh:name "Naam" ;
         a sh:PropertyShape ;
@@ -145,34 +754,5 @@ ldto_sh:PersonNameShape
         sh:path pnv:surnamePrefix ;
         sh:datatype xsd:string ;
         sh:minCount 0 ;
-        sh:maxCount 1
-    ] .
-
-ldto_sh:GeometryShape
-    sh:name "Geometry" ;
-    a sh:NodeShape ;
-    sh:targetClass geo:Geometry ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:path rdfs:label ;
-        sh:or (
-            [ sh:datatype xsd:string ]
-            [ sh:datatype rdf:langString ]
-        ) ;
-        sh:minCount 1 ;
-        sh:maxCount 1
-    ] ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:path geo:asWKT ;
-        sh:datatype geo:wktLiteral ;
-        sh:minCount 1 ;
-        sh:maxCount 1
-    ] ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:path geo:crs ;
-        sh:hasValue <http://www.opengis.net/def/crs/OGC/1.3/CRS84> ;
-        sh:minCount 1 ;
         sh:maxCount 1
     ] .

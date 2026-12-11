@@ -3,31 +3,54 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/ldto-core.ttl — gegenereerd 2026-12-11 12:11 UTC
+caption Bron: shacl/ldto-core.ttl — gegenereerd 2026-12-11 14:22 UTC
 class "Actor (verwijzing)" {
-}
-class "Adres (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {
 }
 class "Algoritme (verwijzing)" {
 }
+class "Archief" <<conditioneel>> {
+  <i>aggregatieniveau = Archief</i>
+}
+class "Archiefstuk" <<conditioneel>> {
+  <i>aggregatieniveau = Archiefstuk</i>
+  --
+  ldto:isOnderdeelVan : [1..*]
+  ldto:beperkingGebruik : [2..*]
+}
 class "BeperkingGebruikType (verwijzing)" {
 }
 class "Bestandsformaat (verwijzing)" {
 }
-class "Betrokkenheid (verwijzing)" {
+class "Bronbestand" <<conditioneel>> {
+  <i>doel van ldto:URLBestand</i>
+  --
+  premis:originalName : [1..*]
 }
 class "Classificatie (verwijzing)" {
 }
+class "Component" <<conditioneel>> {
+  <i>aggregatieniveau = Component</i>
+  --
+  ldto:isOnderdeelVan : [1..*]
+}
 class "DekkingInTijdType (verwijzing)" {
+}
+class "Dossier" <<conditioneel>> {
+  <i>aggregatieniveau = Dossier</i>
+  --
+  ldto:isOnderdeelVan : [1..*]
 }
 class "Locatie (verwijzing)" {
 }
 class "ObjectShape" {
   ldto:naam : xsd:string [1]
 }
-class "Perceel (verwijzing)" {
+class "Serie" <<conditioneel>> {
+  <i>aggregatieniveau = Serie</i>
+  --
+  ldto:isOnderdeelVan : [1..*]
 }
 class "ldto:BeperkingGebruikGegevens" {
 }
@@ -36,8 +59,6 @@ class "ldto:Bestand" {
   schema:position : xsd:integer [0..1]
   schema:width : xsd:integer [0..1]
   schema:height : xsd:integer [0..1]
-}
-class "ldto:BetrokkeneGegevens" {
 }
 class "ldto:ChecksumGegevens" {
   ldto:checksumWaarde : xsd:string [1]
@@ -50,6 +71,7 @@ class "ldto:DekkingInTijdGegevens" {
 class "ldto:IdentificatieGegevens" {
   ldto:identificatieKenmerk : xsd:string [1]
   ldto:identificatieBron : xsd:string [1]
+  rdfs:label : [1..*]
 }
 class "ldto:Informatieobject" {
   ldto:trefwoord : xsd:string [0..*]
@@ -63,6 +85,7 @@ class "ldto:TermijnGegevens" {
 class "premis:File" {
   premis:originalName : xsd:string [0..1]
 }
+"Archief" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
 "ObjectShape" -up-|> "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
 "ObjectShape" -up-|> "ldto:Informatieobject"
@@ -74,27 +97,26 @@ class "premis:File" {
 "ldto:Bestand" --> "ldto:ChecksumGegevens" : ldto:checksum [1..*]
 "ldto:Bestand" --> "ldto:Informatieobject" : ldto:isRepresentatieVan [1]
 "ldto:Bestand" --> "premis:File" : ldto:URLBestand [1]
-"ldto:BetrokkeneGegevens" --> "Actor (verwijzing)" : ldto:betrokkeneActor [1]
-"ldto:BetrokkeneGegevens" --> "Betrokkenheid (verwijzing)" : ldto:betrokkeneTypeRelatie [1]
 "ldto:ChecksumGegevens" --> "Algoritme (verwijzing)" : ldto:checksumAlgoritme [1]
 "ldto:DekkingInTijdGegevens" --> "DekkingInTijdType (verwijzing)" : ldto:dekkingInTijdType [1]
-"ldto:Informatieobject" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
 "ldto:Informatieobject" --> "Aggregatieniveau (verwijzing)" : ldto:aggregatieniveau [1]
+"ldto:Informatieobject" <|-- "Archief"
+"ldto:Informatieobject" <|-- "Archiefstuk"
 "ldto:Informatieobject" --> "Classificatie (verwijzing)" : ldto:classificatie [1..*]
+"ldto:Informatieobject" <|-- "Component"
+"ldto:Informatieobject" <|-- "Dossier"
 "ldto:Informatieobject" --> "Locatie (verwijzing)" : ldto:dekkingInRuimte [0..*]
+"ldto:Informatieobject" <|-- "Serie"
 "ldto:Informatieobject" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
-"ldto:Informatieobject" --> "ldto:BetrokkeneGegevens" : ldto:betrokkene [0..*]
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
 "ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]
 "ldto:Locatie" ..|> "Locatie (verwijzing)"
-"schema:Place" ..|> "Perceel (verwijzing)"
-"schema:PostalAddress" ..|> "Adres (verwijzing)"
+"premis:File" <|-- "Bronbestand"
 "skos:Concept" ..|> "Actor (verwijzing)"
 "skos:Concept" ..|> "Aggregatieniveau (verwijzing)"
 "skos:Concept" ..|> "Algoritme (verwijzing)"
 "skos:Concept" ..|> "BeperkingGebruikType (verwijzing)"
 "skos:Concept" ..|> "Bestandsformaat (verwijzing)"
-"skos:Concept" ..|> "Betrokkenheid (verwijzing)"
 "skos:Concept" ..|> "Classificatie (verwijzing)"
 "skos:Concept" ..|> "DekkingInTijdType (verwijzing)"
 hide circle

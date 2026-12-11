@@ -18,11 +18,12 @@ Output files are written to the 'diagrams/' directory at the repository root.
 Usage:
     python scripts/draw.py                 # all variants, puml + svg into ./diagrams
     python scripts/draw.py core            # one variant
-    python scripts/draw.py razu -f png
+    python scripts/draw.py core -f png
     python scripts/draw.py -f puml         # only write PlantUML source (no renderer needed)
 """
 
 import argparse
+from collections import Counter
 import os
 import shutil
 import subprocess
@@ -38,7 +39,7 @@ from rdflib import OWL, RDF, SH, URIRef, BNode  # noqa: E402
 
 from scripts.validate import load_shapes_with_imports  # noqa: E402
 
-VARIANTS = ["core", "razu", "newspapers", "bouwdossiers"]
+VARIANTS = ["core", "newspapers", "bouwdossiers"]
 
 PUML_HEADER = """@startuml
 set namespaceSeparator none
@@ -78,18 +79,19 @@ def path_label(graph: "Graph", path) -> str:
     """Label for a sh:path (handles plain IRIs and list paths)."""
     if isinstance(path, URIRef):
         return prefixed(graph, path)
-    # complex paths (lists, inverse): render the parts
-    return "?".join(localname(m) for m in graph.items(path)) or str(path)
+    # sequence paths: render the steps
+    return "/".join(prefixed(graph, m) for m in graph.items(path)) or str(path)
 
 
 def member_terms(graph: "Graph", node, pred):
-    """All terms reachable via pred, descending into sh:or lists."""
+    """All terms reachable via pred, descending into sh:or and sh:and lists."""
     seen = []
     for t in graph.objects(node, pred):
         seen.append(t)
-    for or_list in graph.objects(node, SH["or"]):
-        for member in graph.items(or_list):
-            seen.extend(member_terms(graph, member, pred))
+    for logical in (SH["or"], SH["and"]):
+        for members in graph.objects(node, logical):
+            for member in graph.items(members):
+                seen.extend(member_terms(graph, member, pred))
     return seen
 
 
@@ -103,27 +105,57 @@ def class_to_box(graph: "Graph", cls, shape_boxes: dict):
 
 
 def collect_model(graph: "Graph"):
-    """Walk the shapes graph and return (boxes, attributes, links).
+    """Walk the shapes graph and return (boxes, attributes, links, conditions).
 
     - boxes:     shape -> display name (a box per named sh:NodeShape)
     - attributes: shape -> list of "name : type [card]" strings
     - links:     list of (src_name, dst_name, label, style) tuples
+    - conditions: box name -> condition text, for 'pseudo classes': shapes
+                 whose focus nodes are selected by a sh:target (e.g. all
+                 Informatieobjects with a given aggregatieniveau)
     """
     shapes = set(graph.subjects(RDF.type, SH.NodeShape)) | set(
         graph.subjects(RDF.type, SH["NodeShape"])
     )
     shapes = {s for s in shapes if isinstance(s, URIRef)}
 
+    # A conditional shape (sh:target, no sh:targetClass) that is the only one
+    # describing its sh:class stands for that class in the diagram; otherwise
+    # it becomes a pseudo class of its own, specializing the class.
+    conditional = {
+        s for s in shapes
+        if (s, SH.target, None) in graph and graph.value(s, SH.targetClass) is None
+    }
+    target_classes = set(graph.objects(None, SH.targetClass))
+    own_class = {}
+    for s in conditional:
+        classes = list(graph.objects(s, SH["class"]))
+        if len(classes) == 1 and classes[0] not in target_classes:
+            own_class[s] = classes[0]
+    claims = Counter(own_class.values())
+
     boxes = {}
     for s in shapes:
         tc = graph.value(s, SH.targetClass)
         name = graph.value(s, SH.name)
+        if tc is None and claims.get(own_class.get(s)) == 1:
+            tc = own_class[s]
         if tc is not None:
             boxes[s] = prefixed(graph, tc)
         elif name is not None:
             boxes[s] = str(name)
         else:
             boxes[s] = prefixed(graph, s)
+
+    # Meerdere conditionele shapes kunnen dezelfde box claimen (bijv. een
+    # profiel dat een core-pseudoklasse met een extra conditie verscherpt):
+    # hun conditie-teksten worden dan samengevoegd.
+    conditions = {}
+    for s in conditional:
+        parts = conditions.setdefault(boxes[s], set())
+        d = str(graph.value(s, SH.description) or "")
+        if d:
+            parts.add(d)
 
     attributes = {s: [] for s in shapes}
     links = []
@@ -138,10 +170,13 @@ def collect_model(graph: "Graph"):
                 links.append((boxes[target], src, "", "-up-|>"))
 
         # NodeShape-level sh:class / sh:and / sh:or class references -> 'is a'.
+        # For a pseudo class it is the other way around: its focus nodes are
+        # a subset of that class, so it specializes the class.
         for cls in member_terms(graph, s, SH["class"]):
             dst = class_to_box(graph, cls, boxes)
             if dst != src:
-                links.append((dst, src, "", "..|>"))
+                style = "<|--" if src in conditions else "..|>"
+                links.append((dst, src, "", style))
 
         # Merge property shapes sharing a path: profiles tighten core
         # constraints by adding shapes on the same path; SHACL ANDs them, so
@@ -160,8 +195,8 @@ def collect_model(graph: "Graph"):
             lo = max(mins) if mins else 0
             hi = min(maxs) if maxs else None
             if hi == 0:
-                # Prohibited in this profile: don't draw the path, and drop
-                # its class targets later if nothing else links to them.
+                # Prohibited here: don't draw the path, and drop its class
+                # targets later if nothing else links to them.
                 for ps in pss:
                     for cls in member_terms(graph, ps, SH["class"]):
                         prohibited.add(class_to_box(graph, cls, boxes))
@@ -208,13 +243,19 @@ def collect_model(graph: "Graph"):
     linked = {n for l in links for n in (l[0], l[1])}
     for name in prohibited - linked:
         boxes = {s: n for s, n in boxes.items() if n != name}
+    # Drop conditional shapes that have nothing to show: no attributes and
+    # no links (their rules are SPARQL constraints only).
+    linked = {n for l in links for n in (l[0], l[1])}
+    shown = {boxes[s] for s in boxes if attributes[s]} | linked
+    boxes = {s: n for s, n in boxes.items() if n in shown or s not in conditional}
+    conditions = {n: c for n, c in conditions.items() if n in boxes.values()}
     attributes = {s: a for s, a in attributes.items() if s in boxes}
 
-    return boxes, attributes, links
+    return boxes, attributes, links, conditions
 
 
 def generate_puml(graph: "Graph", source: str) -> str:
-    boxes, attributes, links = collect_model(graph)
+    boxes, attributes, links, conditions = collect_model(graph)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
     lines = [PUML_HEADER]
@@ -224,8 +265,16 @@ def generate_puml(graph: "Graph", source: str) -> str:
     for s, attrs in attributes.items():
         merged_attrs.setdefault(boxes[s], []).extend(attrs)
     for name in sorted(set(boxes.values())):
-        lines.append(f'class "{name}" {{')
-        for attr in merged_attrs.get(name, []):
+        attrs = merged_attrs.get(name, [])
+        if name in conditions:
+            lines.append(f'class "{name}" <<conditioneel>> {{')
+            if conditions[name]:
+                lines.append(f'  <i>{" en ".join(sorted(conditions[name]))}</i>')
+                if attrs:
+                    lines.append("  --")
+        else:
+            lines.append(f'class "{name}" {{')
+        for attr in attrs:
             lines.append(f"  {attr}")
         lines.append("}")
 
