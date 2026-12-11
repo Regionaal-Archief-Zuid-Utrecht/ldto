@@ -147,7 +147,7 @@ ldto_sh:InformatieobjectShape
             [ sh:class ldto:Informatieobject ]
             [ sh:nodeKind sh:IRI ]
     )
-    ] ;
+    ] .
 
     # Om praktische redenen verwijzen we van deel naar geheel (isOnderdeelVan) ipv omgekeerd (bevatOnderdeel).
     # sh:property [
@@ -169,16 +169,6 @@ ldto_sh:InformatieobjectShape
     #     sh:minCount 0 ;
     #     sh:class ldto:Bestand
     # ] ;
-
-    sh:property [
-        sh:name "Beperking gebruik" ;
-        sh:description "Een beperking die gesteld is aan het gebruik van het informatieobject." ;
-        a sh:PropertyShape ;
-        sh:path ldto:beperkingGebruik ;
-        sh:minCount 0 ;
-        rdfs:comment "Verplicht voor alle informatieobjecten die naar bronbestanden verwijzen." ;
-        sh:class ldto:BeperkingGebruikGegevens
-    ] .
 
 ldto_sh:BestandShape
     sh:name "Bestand" ;
@@ -278,16 +268,6 @@ ldto_sh:TermijnGegevensShape
         sh:datatype xsd:duration ;
         sh:minCount 0 ;
         sh:maxCount 1
-    ] .
-
-ldto_sh:BeperkingGebruikConstraint
-    a sh:NodeShape ;
-    sh:targetClass ldto:Informatieobject ;
-    rdfs:comment "Voor archiefstukken apart situatie tav openbaarheid en auteursrecht aangeven." ;
-    sh:property [
-        sh:path ldto:beperkingGebruik ;
-        sh:minCount 0 ;
-        sh:class ldto:BeperkingGebruikGegevens 
     ] .
 
 ###
@@ -563,6 +543,17 @@ ldto_sh:BronbestandShape
     ] .
 
 
+# Voor archiefstukken apart de situatie tav openbaarheid en auteursrecht
+# aangeven (zie de [2..*]-eis op ldto_sh:ArchiefstukShape).
+ldto_sh:BeperkingGebruikProp
+    sh:name "Beperking gebruik" ;
+    sh:description "Een beperking die gesteld is aan het gebruik van het informatieobject." ;
+    a sh:PropertyShape ;
+    sh:path ldto:beperkingGebruik ;
+    sh:minCount 0 ;
+    rdfs:comment "Verplicht voor alle informatieobjecten die naar bronbestanden verwijzen." ;
+    sh:class ldto:BeperkingGebruikGegevens .
+
 # Pseudoklassen per aggregatieniveau: een informatieobject valt, afhankelijk
 # van de waarde van ldto:aggregatieniveau, in precies één van deze shapes.
 # De regels die van het aggregatieniveau afhangen staan hier als gewone
@@ -604,7 +595,8 @@ ldto_sh:ArchiefShape
         sh:minCount 0 ;
         rdfs:comment "Verplicht voor archiefwettelijk materiaal. Alleen van toepassing op aggregatieniveau 'archief'; op de andere niveaus hoort de eigenschap niet voor te komen." ;
         sh:node ldto_sh:ActorRefShape
-    ] .
+    ] ;
+    sh:property ldto_sh:BeperkingGebruikProp .
 
 ldto_sh:SerieShape
     sh:name "Serie" ;
@@ -622,7 +614,8 @@ ldto_sh:SerieShape
     ] ;
     sh:class ldto:Informatieobject ;
     sh:property ldto_sh:IsOnderdeelVanVerplichtShape ;
-    sh:property ldto_sh:GeenArchiefvormerShape .
+    sh:property ldto_sh:GeenArchiefvormerShape ;
+    sh:property ldto_sh:BeperkingGebruikProp .
 
 ldto_sh:DossierShape
     sh:name "Dossier" ;
@@ -640,7 +633,8 @@ ldto_sh:DossierShape
     ] ;
     sh:class ldto:Informatieobject ;
     sh:property ldto_sh:IsOnderdeelVanVerplichtShape ;
-    sh:property ldto_sh:GeenArchiefvormerShape .
+    sh:property ldto_sh:GeenArchiefvormerShape ;
+    sh:property ldto_sh:BeperkingGebruikProp .
 
 ldto_sh:ArchiefstukShape
     sh:name "Archiefstuk" ;
@@ -659,6 +653,7 @@ ldto_sh:ArchiefstukShape
     sh:class ldto:Informatieobject ;
     sh:property ldto_sh:IsOnderdeelVanVerplichtShape ;
     sh:property ldto_sh:GeenArchiefvormerShape ;
+    sh:property ldto_sh:BeperkingGebruikProp ;
     sh:property [
         a sh:PropertyShape ;
         sh:path ldto:beperkingGebruik ;
@@ -682,7 +677,8 @@ ldto_sh:ComponentShape
     ] ;
     sh:class ldto:Informatieobject ;
     sh:property ldto_sh:IsOnderdeelVanVerplichtShape ;
-    sh:property ldto_sh:GeenArchiefvormerShape .
+    sh:property ldto_sh:GeenArchiefvormerShape ;
+    sh:property ldto_sh:BeperkingGebruikProp .
 
 
 # Referentie-shapes: een verwijzing naar een concept uit een referentielijst.

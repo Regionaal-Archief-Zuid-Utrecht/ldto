@@ -126,6 +126,17 @@ def collect_model(graph: "Graph"):
         s for s in shapes
         if (s, SH.target, None) in graph and graph.value(s, SH.targetClass) is None
     }
+    # A conditional shape that forbids the class it specializes can never be
+    # populated (e.g. "no dossiers in a newspaper collection"): omit its box.
+    forbidden = {
+        s for s in conditional
+        if {
+            cls
+            for neg in graph.objects(s, SH["not"])
+            for cls in member_terms(graph, neg, SH["class"])
+        } & set(member_terms(graph, s, SH["class"]))
+    }
+    conditional -= forbidden
     target_classes = set(graph.objects(None, SH.targetClass))
     own_class = {}
     for s in conditional:
@@ -136,6 +147,8 @@ def collect_model(graph: "Graph"):
 
     boxes = {}
     for s in shapes:
+        if s in forbidden:
+            continue
         tc = graph.value(s, SH.targetClass)
         name = graph.value(s, SH.name)
         if tc is None and claims.get(own_class.get(s)) == 1:
@@ -162,6 +175,8 @@ def collect_model(graph: "Graph"):
     prohibited = set()  # box names only reachable via prohibited paths
 
     for s in sorted(shapes, key=lambda x: str(x)):
+        if s not in boxes:
+            continue
         src = boxes[s]
 
         # NodeShape-level sh:node on another named shape -> generalization.

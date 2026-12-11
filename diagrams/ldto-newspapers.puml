@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/ldto-newspapers.ttl — gegenereerd 2026-12-11 14:22 UTC
+caption Bron: shacl/ldto-newspapers.ttl — gegenereerd 2026-12-11 14:55 UTC
 class "Actor (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {
@@ -16,8 +16,8 @@ class "Archief" <<conditioneel>> {
 class "Archiefstuk" <<conditioneel>> {
   <i>aggregatieniveau = Archiefstuk</i>
   --
+  ldto:classificatie : = <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> [0..*]
   ldto:isOnderdeelVan : [1..*]
-  ldto:beperkingGebruik : [2..*]
 }
 class "BeperkingGebruikType (verwijzing)" {
 }
@@ -36,14 +36,6 @@ class "Component" <<conditioneel>> {
   ldto:isOnderdeelVan : [1..*]
 }
 class "DekkingInTijdType (verwijzing)" {
-}
-class "Dossier" <<conditioneel>> {
-  <i>aggregatieniveau = Dossier</i>
-  --
-  ldto:isOnderdeelVan : [1..*]
-}
-class "Krantenaflevering" <<conditioneel>> {
-  <i>classificatie = Krantenaflevering</i>
 }
 class "Locatie (verwijzing)" {
 }
@@ -101,7 +93,8 @@ class "schema:PublicationVolume" {
   schema:volumeNumber : [0..1]
 }
 "Archief" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
-"Krantenaflevering" --> "schema:PublicationIssue" : schema:mainEntity [1]
+"Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2..*]
+"Archiefstuk" --> "schema:PublicationIssue" : schema:mainEntity [1]
 "ObjectShape" -up-|> "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
 "ObjectShape" -up-|> "ldto:Informatieobject"
@@ -121,11 +114,8 @@ class "schema:PublicationVolume" {
 "ldto:Informatieobject" <|-- "Archiefstuk"
 "ldto:Informatieobject" --> "Classificatie (verwijzing)" : ldto:classificatie [1..*]
 "ldto:Informatieobject" <|-- "Component"
-"ldto:Informatieobject" <|-- "Dossier"
-"ldto:Informatieobject" <|-- "Krantenaflevering"
 "ldto:Informatieobject" --> "Locatie (verwijzing)" : ldto:dekkingInRuimte [0..*]
 "ldto:Informatieobject" <|-- "Serie"
-"ldto:Informatieobject" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
 "ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]
 "ldto:Locatie" ..|> "Locatie (verwijzing)"

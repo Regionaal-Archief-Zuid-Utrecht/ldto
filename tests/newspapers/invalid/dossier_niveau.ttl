@@ -1,0 +1,10 @@
+# Een krantencollectie heeft geen dossierniveau: dit object claimt
+# aggregatieniveau Dossier en moet daarom falen (naast andere fouten).
+@prefix ldto: <https://data.razu.nl/def/ldto/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-dossier>
+    a ldto:Informatieobject ;
+    rdfs:label "Ongewenst dossierniveau"@nl ;
+    ldto:aggregatieniveau <https://data.razu.nl/id/aggregatieniveau/f1a7b0e450eb0d62469cf223e5727b04> ;
+    ldto:classificatie <https://data.razu.nl/id/soort/e7f8935f15730273e0b9ab9a0f74b2f8> .

@@ -57,23 +57,18 @@ ldto_sh:SerieShape
     ] ;
     sh:property ldto_sh:GeenBetrokkeneShape .
 
-# Een aflevering van een krant (in de voorbeelden op aggregatieniveau
-# Archiefstuk), classificatie <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260>.
-ldto_sh:KrantenafleveringShape
-    sh:name "Krantenaflevering" ;
-    sh:description "classificatie = Krantenaflevering" ;
-    a sh:NodeShape ;
-    sh:target [
-        a sh:SPARQLTarget ;
-        sh:select """
-            SELECT ?this
-            WHERE {
-                ?this a <https://data.razu.nl/def/ldto/Informatieobject> ;
-                      <https://data.razu.nl/def/ldto/classificatie> <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> .
-            }
-        """ ;
+# In een krantencollectie is elk archiefstuk een aflevering van een krant.
+# Daarom geldt hier zonder verdere conditie dat een Archiefstuk classificatie
+# Krantenaflevering heeft en naar een schema:PublicationIssue verwijst.
+# Let op: in combinatie met andere profielen gelden deze regels voor elk
+# archiefstuk in de graaf, ook van andere collecties.
+ldto_sh:ArchiefstukShape
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:classificatie ;
+        sh:hasValue <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> ;
+        sh:message "Een archiefstuk in een krantencollectie heeft classificatie Krantenaflevering."@nl ;
     ] ;
-    sh:class ldto:Informatieobject ;
     sh:property [
         sh:name "Hoofdonderwerp" ;
         a sh:PropertyShape ;
@@ -85,9 +80,43 @@ ldto_sh:KrantenafleveringShape
     ] ;
     sh:property ldto_sh:GeenBetrokkeneShape .
 
-
 ####
 # New shapes
+
+# Beperkingen op het gebruik hangen in een krantencollectie alleen aan de
+# aflevering (Archiefstuk), niet aan collectie, titel of component.
+ldto_sh:ArchiefShape
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:beperkingGebruik ;
+        sh:maxCount 0 ;
+        sh:severity sh:Warning ;
+        sh:message "beperkingGebruik hoort in een krantencollectie alleen bij de aflevering (Archiefstuk)."@nl ;
+    ] .
+
+ldto_sh:SerieShape
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:beperkingGebruik ;
+        sh:maxCount 0 ;
+        sh:severity sh:Warning ;
+        sh:message "beperkingGebruik hoort in een krantencollectie alleen bij de aflevering (Archiefstuk)."@nl ;
+    ] .
+
+ldto_sh:ComponentShape
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:beperkingGebruik ;
+        sh:maxCount 0 ;
+        sh:severity sh:Warning ;
+        sh:message "beperkingGebruik hoort in een krantencollectie alleen bij de aflevering (Archiefstuk)."@nl ;
+    ] .
+
+# Een krantencollectie kent geen dossierniveau: Archief - Serie (krant) -
+# Archiefstuk (aflevering). Elk dossier in de graaf is dus een fout.
+ldto_sh:DossierShape
+    sh:not [ sh:class ldto:Informatieobject ] ;
+    sh:message "Een krantencollectie heeft geen dossierniveau."@nl .
 
 # - bibliographical shapes, based on schema.org:
 

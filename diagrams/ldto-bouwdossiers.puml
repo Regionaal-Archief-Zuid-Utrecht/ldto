@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/ldto-bouwdossiers.ttl — gegenereerd 2026-12-11 14:22 UTC
+caption Bron: shacl/ldto-bouwdossiers.ttl — gegenereerd 2026-12-11 14:55 UTC
 class "Actor (verwijzing)" {
 }
 class "Adres (verwijzing)" {
@@ -19,7 +19,6 @@ class "Archiefstuk" <<conditioneel>> {
   <i>aggregatieniveau = Archiefstuk</i>
   --
   ldto:isOnderdeelVan : [1..*]
-  ldto:beperkingGebruik : [2..*]
 }
 class "BeperkingGebruikType (verwijzing)" {
 }
@@ -155,15 +154,20 @@ class "schema:PostalAddress" <<conditioneel>> {
   owl:sameAs : IRI [0..1]
 }
 "Archief" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
+"Archief" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
+"Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2..*]
 "Bouwdossier" --> "ldto:BetrokkeneGegevens" : ldto:betrokkene [0..*]
 "Bouwdossierlocatie" --> "Adres (verwijzing)" : schema:address [1]
 "Bouwdossierlocatie" --> "Perceel (verwijzing)" : geo:sfWithin [0..*]
 "Bouwdossierlocatie" --> "bag:Pand" : bag:maaktDeelUitVan [0..1]
 "Bouwdossierlocatie" --> "geo:Geometry" : geo:hasGeometry [1]
+"Component" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
+"Dossier" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "ObjectShape" -up-|> "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
 "ObjectShape" -up-|> "ldto:Informatieobject"
 "ObjectShape" --> "premis:File" : dcterms:hasFormat [1]
+"Serie" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "bag:Verblijfsobject" <|-- "Bouwdossierlocatie"
 "ldto:Actor" ..|> "Actor (verwijzing)"
 "ldto:Actor" --> "pnv:PersonName" : pnv:hasName [1]
@@ -186,7 +190,6 @@ class "schema:PostalAddress" <<conditioneel>> {
 "ldto:Informatieobject" <|-- "Dossier"
 "ldto:Informatieobject" --> "Locatie (verwijzing)" : ldto:dekkingInRuimte [0..*]
 "ldto:Informatieobject" <|-- "Serie"
-"ldto:Informatieobject" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
 "ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]
 "ldto:Locatie" <|-- "Bouwdossierlocatie"

@@ -1,0 +1,29 @@
+# In een krantencollectie hangt beperkingGebruik in de praktijk alleen aan de
+# aflevering (Archiefstuk). Op de titel (Serie) is het geen harde fout maar
+# wel ongebruikelijk: conform met een waarschuwing.
+@prefix ldto: <https://data.razu.nl/def/ldto/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema: <http://schema.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689>
+    a ldto:Informatieobject ;
+    rdfs:label "Krant met beperking op serie-niveau"@nl ;
+    dcterms:hasFormat [ a <http://www.loc.gov/premis/rdf/v3/File> ] ;
+    ldto:aggregatieniveau <https://data.razu.nl/id/aggregatieniveau/cd4b9482eadd1fea35dbf01c9a05b093> ;
+    ldto:classificatie <https://data.razu.nl/id/soort/e7f8935f15730273e0b9ab9a0f74b2f8> ;
+    ldto:isOnderdeelVan <https://data.razu.nl/id/object/nl-wbdrazu-k50907905> ;
+    ldto:naam "De Utrechtsche Courant" ;
+    ldto:dekkingInTijd [
+        a ldto:DekkingInTijdGegevens ;
+        ldto:dekkingInTijdBeginDatum "1890-01-01"^^xsd:date ;
+        ldto:dekkingInTijdEindDatum "1899-12-31"^^xsd:date ;
+        ldto:dekkingInTijdType <https://data.razu.nl/id/dekkingintijdtype/24f59b9806eb9f5d04e5a2a9ae01955e>
+    ] ;
+    ldto:dekkingInRuimte <https://data.razu.nl/id/locatie/c03189135b5f13ea1da74bd972d8f57a> ;
+    schema:mainEntity <https://data.razu.nl/id/pub/20f3b25d5ba948748dcc88b9d7aabc31> ;
+    ldto:beperkingGebruik [
+        a ldto:BeperkingGebruikGegevens ;
+        ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/2a747f5ab4430d474995c8fcd877c7ef>
+    ] .

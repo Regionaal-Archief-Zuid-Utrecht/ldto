@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/ldto-core.ttl — gegenereerd 2026-12-11 14:22 UTC
+caption Bron: shacl/ldto-core.ttl — gegenereerd 2026-12-11 14:55 UTC
 class "Actor (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {
@@ -17,7 +17,6 @@ class "Archiefstuk" <<conditioneel>> {
   <i>aggregatieniveau = Archiefstuk</i>
   --
   ldto:isOnderdeelVan : [1..*]
-  ldto:beperkingGebruik : [2..*]
 }
 class "BeperkingGebruikType (verwijzing)" {
 }
@@ -86,10 +85,15 @@ class "premis:File" {
   premis:originalName : xsd:string [0..1]
 }
 "Archief" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
+"Archief" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
+"Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2..*]
+"Component" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
+"Dossier" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "ObjectShape" -up-|> "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
 "ObjectShape" -up-|> "ldto:Informatieobject"
 "ObjectShape" --> "premis:File" : dcterms:hasFormat [1]
+"Serie" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "ldto:Actor" ..|> "Actor (verwijzing)"
 "ldto:BeperkingGebruikGegevens" --> "BeperkingGebruikType (verwijzing)" : ldto:beperkingGebruikType [1]
 "ldto:BeperkingGebruikGegevens" --> "ldto:TermijnGegevens" : ldto:beperkingGebruikTermijn [0..1]
@@ -107,7 +111,6 @@ class "premis:File" {
 "ldto:Informatieobject" <|-- "Dossier"
 "ldto:Informatieobject" --> "Locatie (verwijzing)" : ldto:dekkingInRuimte [0..*]
 "ldto:Informatieobject" <|-- "Serie"
-"ldto:Informatieobject" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
 "ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]
 "ldto:Locatie" ..|> "Locatie (verwijzing)"
