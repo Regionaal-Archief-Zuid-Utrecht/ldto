@@ -13,10 +13,11 @@ Rendering backends are tried in this order:
     2. a local PlantUML: PLANTUML_JAR env var, `plantuml` on PATH, or
        tools/plantuml.jar in this repository.
 
-Output files are written to the 'diagrams/' directory at the repository root.
+PlantUML sources are written to 'uml/'; rendered images go to 'docs/',
+which can be published via GitHub Pages.
 
 Usage:
-    python scripts/draw.py                 # all variants, puml + svg into ./diagrams
+    python scripts/draw.py                 # all variants, puml into ./uml, svg into ./docs
     python scripts/draw.py core            # one variant
     python scripts/draw.py core -f png
     python scripts/draw.py -f puml         # only write PlantUML source (no renderer needed)
@@ -297,6 +298,31 @@ def generate_puml(graph: "Graph", source: str) -> str:
         suffix = f" : {label}" if label else ""
         lines.append(f'"{src}" {style} "{dst}"{suffix}')
 
+    # Legenda als aparte package met echte pijlen (PlantUML-legend kan geen
+    # relaties tekenen). Overervings-pijlen worden als --|> geschreven zodat
+    # ze links-naar-rechts lezen als "kind is een ouder"; alle driehoek-
+    # pijlen in het diagram betekenen 'is een'.
+    legend = {
+        "-->": ('"A"', '"B"', "-->", "eigenschap of relatie"),
+        "tri": ('"Subtype"', '"Supertype"', "--|>", "'is een'"),
+        "..|>": ('"Type"', '"«Verwijzing»"', "..|>", "is een geldige vorm van"),
+    }
+    used = {l[3] for l in links}
+    items = [
+        legend["-->"] if "-->" in used else None,
+        legend["tri"] if used & {"<|--", "-up-|>"} else None,
+        legend["..|>"] if "..|>" in used else None,
+    ]
+    items = [i for i in items if i]
+    if items:
+        lines.append('package "Legenda" <<frame>> {')
+        for i, (src, dst, style, text) in enumerate(items):
+            lines.append(f'    class {src} as leg{i}a')
+            lines.append(f'    class {dst} as leg{i}b')
+        lines.append("}")
+        for i, (src, dst, style, text) in enumerate(items):
+            lines.append(f"leg{i}a {style} leg{i}b : {text}")
+
     lines.append(PUML_FOOTER)
     return "\n".join(lines) + "\n"
 
@@ -382,14 +408,21 @@ def main():
         "-o",
         "--output-dir",
         type=Path,
-        default=PROJECT_ROOT / "diagrams",
-        help="Output directory (default: ./diagrams)",
+        default=PROJECT_ROOT / "uml",
+        help="Output directory for PlantUML sources (default: ./uml)",
+    )
+    parser.add_argument(
+        "--svg-dir",
+        type=Path,
+        default=PROJECT_ROOT / "docs",
+        help="Output directory for rendered images (default: ./docs)",
     )
     args = parser.parse_args()
     if not args.variants:
         args.variants = VARIANTS
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    args.svg_dir.mkdir(parents=True, exist_ok=True)
 
     render_fn = None
     if args.format != "TXT":
@@ -414,6 +447,7 @@ def main():
             print(f"Wrote {puml_path}")
             if args.format != "TXT":
                 out = render(render_fn, puml_path, args.format)
+                out = Path(shutil.move(str(out), args.svg_dir / out.name))
                 print(f"Wrote {out}")
         except subprocess.CalledProcessError as e:
             print(

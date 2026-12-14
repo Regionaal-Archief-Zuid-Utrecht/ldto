@@ -37,6 +37,7 @@ ldto_sh:SerieShape
     sh:property [
         a sh:PropertyShape ;
         sh:path ldto:classificatie ;
+        sh:minCount 1 ;
         sh:hasValue <https://data.razu.nl/id/soort/e7f8935f15730273e0b9ab9a0f74b2f8> ;
         sh:message "Een serie in een krantencollectie heeft classificatie Krant."@nl ;
     ] ;
@@ -66,6 +67,7 @@ ldto_sh:ArchiefstukShape
     sh:property [
         a sh:PropertyShape ;
         sh:path ldto:classificatie ;
+        sh:minCount 1 ;
         sh:hasValue <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> ;
         sh:message "Een archiefstuk in een krantencollectie heeft classificatie Krantenaflevering."@nl ;
     ] ;

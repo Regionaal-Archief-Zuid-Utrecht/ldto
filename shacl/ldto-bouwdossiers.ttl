@@ -19,50 +19,38 @@ ldto_sh:bouwdossiers
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
     rdfs:comment "SHACL shapes voor bouwdossiers/bouwvergunningen. Importeert ldto-core en verrijkt die met bouwdossier-specifieke shapes. Alle shapes zijn afgebakend op bouwdossiers, zodat dit profiel met andere profielen gecombineerd kan worden." .
 
-# Bouwdossier-specifieke shapes. De shapes met een sh:target gelden alleen
-# voor (onderdelen van) bouwdossiers; in de diagrammen zijn dat de
-# «conditioneel»-boxes.
-
-# - het bouwdossier zelf:
-
-ldto_sh:BouwdossierShape
-    sh:name "Bouwdossier" ;
-    sh:description "aggregatieniveau = Dossier en classificatie = Bouwdossier" ;
-    a sh:NodeShape ;
-    sh:target [
-        a sh:SPARQLTarget ;
-        sh:select """
-            SELECT ?this
-            WHERE {
-                ?this a <https://data.razu.nl/def/ldto/Informatieobject> ;
-                      <https://data.razu.nl/def/ldto/aggregatieniveau> <https://data.razu.nl/id/aggregatieniveau/f1a7b0e450eb0d62469cf223e5727b04> ;
-                      <https://data.razu.nl/def/ldto/classificatie> <https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c> .
-            }
-            """ ;
-    ] ;
-    sh:class ldto:Informatieobject ;
+# In een bouwdossiercollectie is elk dossier een bouwdossier. Daarom geldt
+# hier zonder verdere conditie dat een Dossier classificatie Bouwdossier
+# heeft. Let op: in combinatie met andere profielen gelden deze regels voor
+# elk dossier in de graaf, ook van andere collecties.
+ldto_sh:DossierShape
     sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:classificatie ;
+        sh:minCount 1 ;
+        sh:hasValue <https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c> ;
+        sh:message "Een dossier in een bouwdossiercollectie heeft classificatie Bouwdossier."@nl ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
         sh:path ldto:dekkingInRuimte ;
         sh:minCount 1 ;
         sh:nodeKind sh:BlankNodeOrIRI ;
         rdfs:comment "Een IRI-verwijzing naar een elders beschreven locatie volstaat; een inline locatie (blank node) wordt gevalideerd door ldto_sh:BouwdossierLocatieShape." ;
     ] ;
     sh:property [
+        a sh:PropertyShape ;
         sh:path ldto:identificatie ;
         sh:minCount 1 ;
         rdfs:comment "Een bouwdossier heeft minimaal één ldto:identificatie (bijvoorbeeld het inventarisnummer)." ;
-    ] .
-
-# Een bouwdossier kan betrokkenen hebben (bijvoorbeeld de aanvrager van de
-# vergunning). De gegevensgroep staat op dossierniveau.
-ldto_sh:BouwdossierShape
+    ] ;
     sh:property [
         sh:name "Betrokkene" ;
         sh:description "Persoon of organisatie die relevant is binnen de context van het ontstaan en gebruik van dit informatieobject, anders dan de archiefvormer." ;
         a sh:PropertyShape ;
         sh:path ldto:betrokkene ;
         sh:minCount 0 ;
-        sh:class ldto:BetrokkeneGegevens
+        sh:class ldto:BetrokkeneGegevens ;
     ] .
 
 
@@ -442,6 +430,16 @@ ldto_sh:OpenbareRuimteShape
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:pattern "^\\S+( \\S+)*$" ;
+    ] ;
+    sh:property [
+        sh:path bag:ligtIn ;
+        rdfs:comment "Verplichte eigenschap die de woonplaats linkt waarin de openbare ruimte ligt. Een IRI-verwijzing volstaat; een inline Woonplaats (blank node) wordt gevalideerd door ldto_sh:WoonplaatsShape." ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:or (
+            [ sh:class bag:Woonplaats ]
+            [ sh:nodeKind sh:IRI ]
+        ) ;
     ] ;
     sh:property [
         sh:path bag:identificatie ;

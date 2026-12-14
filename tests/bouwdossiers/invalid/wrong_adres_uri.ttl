@@ -54,5 +54,6 @@ razu:g0352-403-2
     rdfs:label "Caspargauw 8, 3945PH Cothen" ;
     bag:identificatie "0321200000005558" ;
     owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/0321200000005558> ;
-    bag:ligtAan [ a bag:OpenbareRuimte ; bag:naam "Caspargauw" ] ;
+    bag:ligtAan [ a bag:OpenbareRuimte ;
+    bag:ligtIn <https://data.razu.nl/id/locatie/f5ef414df02e8a28bb60055ff6e1c151> ; bag:naam "Caspargauw" ] ;
     bag:ligtIn <https://data.razu.nl/id/locatie/f5ef414df02e8a28bb60055ff6e1c151> .

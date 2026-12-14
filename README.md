@@ -109,14 +109,14 @@ De testsuite gebruikt een conventie op directory-niveau: `tests/<profiel>/valid/
 Met [scripts/draw.py](scripts/draw.py) kunnen lokaal UML-klassendiagrammen van de SHACL shapes gegenereerd worden. Het script merged de shapes eerst (de `owl:imports` in de profielbestanden worden opgelost naar de lokale bestanden), zet de gemergde graaf om naar een [PlantUML](https://plantuml.com)-klassediagram en rendert dat tot SVG. De diagrammen dienen als documentatie voor menselijke gebruikers en als hulpmiddel bij het aanscherpen van de shapes.
 
 ```bash
-python scripts/draw.py            # alle varianten, .puml + .svg naar ./diagrams
+python scripts/draw.py            # alle varianten, .puml naar ./uml, .svg naar ./docs
 python scripts/draw.py core       # één variant
 python scripts/draw.py -f TXT     # alleen PlantUML-broncode (geen renderer nodig)
 ```
 
 Voor de rendering (SVG/PNG) gebruikt het script bij voorkeur de [plantuml/plantuml](https://hub.docker.com/r/plantuml/plantuml) Docker-image (`docker pull plantuml/plantuml`; aan te passen via `PLANTUML_DOCKER_IMAGE`). Zonder Docker wordt een lokale PlantUML gezocht via de omgevingsvariabele `PLANTUML_JAR`, `plantuml` op `PATH`, of `tools/plantuml.jar`.
 
-De gegenereerde bestanden staan in [diagrams](diagrams).
+De PlantUML-bronnen staan in [uml](uml), de gerenderde SVG's in [docs](docs) — die map kan via GitHub Pages gepubliceerd worden.
 
 -----------------------------------------------------------------------------------------
 
@@ -248,11 +248,11 @@ The test suite uses a directory-level convention: `tests/<profile>/valid/` must 
 [scripts/draw.py](scripts/draw.py) generates UML class diagrams of the SHACL shapes, fully locally. The script first merges the shapes (the `owl:imports` in the profile files are resolved to the local files), converts the merged graph to a [PlantUML](https://plantuml.com) class diagram and renders it to SVG. The diagrams serve as documentation for human users and as an aid for refining the shapes.
 
 ```bash
-python scripts/draw.py            # all variants, .puml + .svg into ./diagrams
+python scripts/draw.py            # all variants, .puml into ./uml, .svg into ./docs
 python scripts/draw.py core       # one variant
 python scripts/draw.py -f TXT     # PlantUML source only (no renderer needed)
 ```
 
 For rendering (SVG/PNG) the script prefers the [plantuml/plantuml](https://hub.docker.com/r/plantuml/plantuml) Docker image (`docker pull plantuml/plantuml`; override via `PLANTUML_DOCKER_IMAGE`). Without Docker, a local PlantUML is located via the `PLANTUML_JAR` environment variable, a `plantuml` executable on `PATH`, or `tools/plantuml.jar`.
 
-Generated files are placed in [diagrams](diagrams).
+The PlantUML sources are placed in [uml](uml), the rendered SVGs in [docs](docs) — a directory that can be published via GitHub Pages.

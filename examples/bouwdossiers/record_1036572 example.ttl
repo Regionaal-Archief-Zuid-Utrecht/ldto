@@ -120,7 +120,8 @@ razu:nl-wbdrazu-g0352-403-2    #
             owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/0321200000005558> ;
             bag:ligtAan [
                 rdfs:label "Caspargauw" ;
-                a bag:OpenbareRuimte ; # always, also when we can't find the OpenbareRuimte in the BAG
+                a bag:OpenbareRuimte ;
+                bag:ligtIn <https://data.razu.nl/id/locatie/f43ef3ffcb8654ff73a672a05b88b404> ; # always, also when we can't find the OpenbareRuimte in the BAG
                 bag:naam "Caspargauw" ; # only required field here, we get it from the source metadata
                 bag:identificatie "0352300000000247" ; # sqlite3 bag.sqlite "select o.bagID from OpenbareRuimte o JOIN WPL w ON o.ligtIn = w.identificatie WHERE o.naam='Caspargauw' AND w.naam='Cothen'"
                 owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/openbare-ruimte/0352300000000247>

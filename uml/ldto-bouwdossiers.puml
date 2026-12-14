@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/ldto-bouwdossiers.ttl — gegenereerd 2026-12-11 14:55 UTC
+caption Bron: shacl/ldto-bouwdossiers.ttl — gegenereerd 2026-12-14 12:45 UTC
 class "Actor (verwijzing)" {
 }
 class "Adres (verwijzing)" {
@@ -25,12 +25,6 @@ class "BeperkingGebruikType (verwijzing)" {
 class "Bestandsformaat (verwijzing)" {
 }
 class "Betrokkenheid (verwijzing)" {
-}
-class "Bouwdossier" <<conditioneel>> {
-  <i>aggregatieniveau = Dossier en classificatie = Bouwdossier</i>
-  --
-  ldto:dekkingInRuimte : IRI [1..*]
-  ldto:identificatie : [1..*]
 }
 class "Bouwdossierlocatie" <<conditioneel>> {
   <i>inline locatie (blank node) van een bouwdossier</i>
@@ -55,6 +49,9 @@ class "DekkingInTijdType (verwijzing)" {
 class "Dossier" <<conditioneel>> {
   <i>aggregatieniveau = Dossier</i>
   --
+  ldto:classificatie : = <https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c> [1..*]
+  ldto:dekkingInRuimte : IRI [1..*]
+  ldto:identificatie : [1..*]
   ldto:isOnderdeelVan : [1..*]
 }
 class "Locatie (verwijzing)" {
@@ -156,18 +153,19 @@ class "schema:PostalAddress" <<conditioneel>> {
 "Archief" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
 "Archief" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2..*]
-"Bouwdossier" --> "ldto:BetrokkeneGegevens" : ldto:betrokkene [0..*]
 "Bouwdossierlocatie" --> "Adres (verwijzing)" : schema:address [1]
 "Bouwdossierlocatie" --> "Perceel (verwijzing)" : geo:sfWithin [0..*]
 "Bouwdossierlocatie" --> "bag:Pand" : bag:maaktDeelUitVan [0..1]
 "Bouwdossierlocatie" --> "geo:Geometry" : geo:hasGeometry [1]
 "Component" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "Dossier" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
+"Dossier" --> "ldto:BetrokkeneGegevens" : ldto:betrokkene [0..*]
 "ObjectShape" -up-|> "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
 "ObjectShape" -up-|> "ldto:Informatieobject"
 "ObjectShape" --> "premis:File" : dcterms:hasFormat [1]
 "Serie" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
+"bag:OpenbareRuimte" --> "bag:Woonplaats" : bag:ligtIn [1]
 "bag:Verblijfsobject" <|-- "Bouwdossierlocatie"
 "ldto:Actor" ..|> "Actor (verwijzing)"
 "ldto:Actor" --> "pnv:PersonName" : pnv:hasName [1]
@@ -184,7 +182,6 @@ class "schema:PostalAddress" <<conditioneel>> {
 "ldto:Informatieobject" --> "Aggregatieniveau (verwijzing)" : ldto:aggregatieniveau [1]
 "ldto:Informatieobject" <|-- "Archief"
 "ldto:Informatieobject" <|-- "Archiefstuk"
-"ldto:Informatieobject" <|-- "Bouwdossier"
 "ldto:Informatieobject" --> "Classificatie (verwijzing)" : ldto:classificatie [1..*]
 "ldto:Informatieobject" <|-- "Component"
 "ldto:Informatieobject" <|-- "Dossier"
@@ -207,6 +204,17 @@ class "schema:PostalAddress" <<conditioneel>> {
 "skos:Concept" ..|> "Betrokkenheid (verwijzing)"
 "skos:Concept" ..|> "Classificatie (verwijzing)"
 "skos:Concept" ..|> "DekkingInTijdType (verwijzing)"
+package "Legenda" <<frame>> {
+    class "A" as leg0a
+    class "B" as leg0b
+    class "Subtype" as leg1a
+    class "Supertype" as leg1b
+    class "Type" as leg2a
+    class "«Verwijzing»" as leg2b
+}
+leg0a --> leg0b : eigenschap of relatie
+leg1a --|> leg1b : 'is een'
+leg2a ..|> leg2b : is een geldige vorm van
 hide circle
 hide empty members
 @enduml

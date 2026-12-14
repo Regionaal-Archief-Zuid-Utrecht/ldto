@@ -44,6 +44,7 @@ razu:g0352-403-2
             bag:huisnummer 8 ;
             bag:ligtAan [
                 a bag:OpenbareRuimte ;
+                bag:ligtIn <https://data.razu.nl/id/locatie/f5ef414df02e8a28bb60055ff6e1c151> ;
                 bag:naam "Caspargauw" ;
             ] ;
             bag:ligtIn <https://data.razu.nl/id/locatie/f5ef414df02e8a28bb60055ff6e1c151> ;
