@@ -61,7 +61,9 @@ def test_building_address_boundary():
     assert "bag:ligtIn" not in compact
     assert expanded.count("bag:ligtIn") == 2
     assert '"Component"' not in expanded
-    assert '"ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan' in compact
+    for parent in ("Archief", "Serie"):
+        assert f'"Dossier" --> "{parent}" : ldto:isOnderdeelVan [1] (alternatief, totaal)' in compact
+    assert '"Archiefstuk" --> "Dossier" : ldto:isOnderdeelVan [1]' in compact
 
 
 def test_profile_does_not_borrow_integral_rules():

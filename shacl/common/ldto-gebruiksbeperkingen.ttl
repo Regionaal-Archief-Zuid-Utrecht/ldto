@@ -1,0 +1,31 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix ldto:    <https://data.razu.nl/def/ldto/> .
+@prefix ldto_sh: <https://data.razu.nl/def/ldto-shacl/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix recht:   <https://data.razu.nl/id/beperkinggebruiktype/> .
+
+ldto_sh:gebruiksbeperkingen a owl:Ontology .
+
+ldto_sh:BeperkingGebruikTypeRefShape
+    sh:class skos:Concept ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue recht:eec50697074c187a5e279dbd44252ad1 ] .
+
+# Tel per beperking, niet per uniek type. Andere SKOS-groepen tellen niet mee.
+ldto_sh:AuteursrechtShape sh:property [
+    sh:path ( ldto:beperkingGebruikType [ sh:inversePath skos:member ] ) ;
+    sh:qualifiedValueShape [
+        sh:class skos:Collection ;
+        sh:in ( recht:3e82de530014486e637ea9257088ccea ) ;
+    ] ;
+    sh:qualifiedMinCount 1 ;
+] .
+
+ldto_sh:OpenbaarheidShape sh:property [
+    sh:path ( ldto:beperkingGebruikType [ sh:inversePath skos:member ] ) ;
+    sh:qualifiedValueShape [
+        sh:class skos:Collection ;
+        sh:in ( recht:45d3fea5c7895348590a22f5134fd2d7 ) ;
+    ] ;
+    sh:qualifiedMinCount 1 ;
+] .

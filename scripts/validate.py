@@ -32,6 +32,9 @@ IMPORT_MAP = {
     # (paths relative to SHACL_DIR, which may contain subdirectories)
     "https://data.razu.nl/def/ldto-shacl/core": "ldto-core.ttl",
     "https://data.razu.nl/def/ldto-shacl/geometrie": "common/ldto-geometrie.ttl",
+    "https://data.razu.nl/def/ldto-shacl/voorkeurslabel": "common/ldto-voorkeurslabel.ttl",
+    "https://data.razu.nl/def/ldto-shacl/gebruiksbeperkingen": "common/ldto-gebruiksbeperkingen.ttl",
+    "https://data.razu.nl/def/ldto-shacl/bouwdossiers-koppelingen": "collections/bouwdossiers/koppelingen.ttl",
     "https://data.razu.nl/def/ldto-shacl/thesauri-locatie-basis": "thesauri/ldto-thesauri-locatie-basis.ttl",
     "https://data.razu.nl/def/ldto-shacl/plus": "ldto-core.ttl",  # plus is opgeheven; verwees naar core
     "https://data.razu.nl/def/ldto-shacl/newspapers": "ldto-newspapers.ttl",
@@ -41,8 +44,11 @@ IMPORT_MAP = {
     "https://data.razu.nl/def/ldto-shacl/newspapers-referenties": "collections/newspapers/koppelingen.ttl",
     "https://data.razu.nl/def/ldto-shacl/thesauri-plaats": "thesauri/ldto-thesauri-plaats.ttl",
     "https://data.razu.nl/def/ldto-shacl/bouwdossiers": "ldto-bouwdossiers.ttl",
+    "https://data.razu.nl/def/ldto-shacl/bouwdossiers-collectie": "ldto-bouwdossiers-collectie.ttl",
+    "https://data.razu.nl/def/ldto-shacl/bouwdossiers-relaties": "collections/bouwdossiers/relaties.ttl",
     "https://data.razu.nl/def/ldto-shacl/thesauri": "thesauri/ldto-thesauri.ttl",
     "https://data.razu.nl/def/ldto-shacl/thesauri-begrippen": "thesauri/ldto-thesauri-begrippen.ttl",
+    "https://data.razu.nl/def/ldto-shacl/thesauri-betrokkenheid": "thesauri/ldto-thesauri-betrokkenheid.ttl",
     "https://data.razu.nl/def/ldto-shacl/thesauri-pub": "thesauri/ldto-thesauri-pub.ttl",
     "https://data.razu.nl/def/ldto-shacl/thesauri-adres": "thesauri/ldto-thesauri-adres.ttl",
     "https://data.razu.nl/def/ldto-shacl/thesauri-locatie": "thesauri/ldto-thesauri-locatie.ttl",
@@ -427,6 +433,11 @@ def validate_graph(data_graph, input_file, shapes_type, shapes_graph, check_reso
         resolvable_ok = True
         if check_resolvable:
             external_uris = get_external_uris(data_graph)
+            if shapes_type.startswith("bouwdossiers"):
+                # Private name references are not public HTTP validation targets.
+                external_uris.difference_update(
+                    str(name) for name in data_graph.objects(None, URIRef("https://w3id.org/pnv#hasName"))
+                )
             failed_uris = []
             for uri in sorted(external_uris):
                 if ignore_patterns and any(pattern in uri for pattern in ignore_patterns):

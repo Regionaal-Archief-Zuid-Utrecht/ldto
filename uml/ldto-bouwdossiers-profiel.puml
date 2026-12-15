@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Profiel — bron: shacl/ldto-bouwdossiers.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 13:38:05 UTC
+caption Profiel — bron: shacl/ldto-bouwdossiers.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 14:33:10 UTC
 class "Actor (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {
@@ -16,13 +16,18 @@ class "Archief" <<conditioneel>> {
 class "Archiefstuk" <<conditioneel>> {
   <i>aggregatieniveau = Archiefstuk</i>
   --
-  ldto:isOnderdeelVan : IRI [1..*]
+  ldto:isOnderdeelVan : IRI [1]
 }
 class "BeperkingGebruikType (verwijzing)" {
 }
 class "Bestandsformaat (verwijzing)" {
 }
-class "Betrokkenheid (verwijzing)" {
+class "Betrokken actor" {
+}
+class "Betrokken organisatie" {
+  skos:prefLabel : rdf:langString [1..*]
+}
+class "Betrokken persoon" {
 }
 class "Bouwdossierlocatie" {
   bag:identificatie : xsd:string [0..1]
@@ -43,7 +48,7 @@ class "Dossier" <<conditioneel>> {
   --
   ldto:classificatie : = <https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c> [1..*]
   ldto:identificatie : [1..*]
-  ldto:isOnderdeelVan : IRI [1..*]
+  ldto:isOnderdeelVan : IRI [1]
 }
 class "ObjectShape" {
   ldto:naam : xsd:string [1]
@@ -53,7 +58,7 @@ class "Perceel (verwijzing)" {
 class "Serie" <<conditioneel>> {
   <i>aggregatieniveau = Serie</i>
   --
-  ldto:isOnderdeelVan : IRI [1..*]
+  ldto:isOnderdeelVan : IRI [1]
 }
 class "bag:Pand" <<conditioneel>> {
   <i>inline (blank node) via bag:maaktDeelUitVan</i>
@@ -68,9 +73,6 @@ class "geo:Geometry" <<conditioneel>> {
   geo:crs : = <http://www.opengis.net/def/crs/OGC/1.3/CRS84> [1]
   rdfs:label : rdf:langString or xsd:string [1]
 }
-class "ldto:Actor" <<conditioneel>> {
-  <i>ldto:Actor als betrokkene bij een bouwdossier</i>
-}
 class "ldto:BeperkingGebruikGegevens" {
 }
 class "ldto:Bestand" {
@@ -80,6 +82,7 @@ class "ldto:Bestand" {
   schema:width : xsd:integer [0..1]
 }
 class "ldto:BetrokkeneGegevens" {
+  ldto:betrokkeneTypeRelatie : IRI [1]
 }
 class "ldto:ChecksumGegevens" {
   ldto:checksumDatum : xsd:dateTime [1]
@@ -116,7 +119,10 @@ class "premis:File" {
 }
 "Archief" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
 "Archief" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
-"Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
+"Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2..*]
+"Betrokken actor" <|-- "Betrokken organisatie"
+"Betrokken actor" <|-- "Betrokken persoon"
+"Betrokken persoon" --> "pnv:PersonName" : pnv:hasName [1] (blank node of IRI)
 "Bouwdossierlocatie" --> "Perceel (verwijzing)" : geo:sfWithin [0..*]
 "Bouwdossierlocatie" --> "bag:Pand" : bag:maaktDeelUitVan [0..1]
 "Bouwdossierlocatie" --> "geo:Geometry" : geo:hasGeometry [1]
@@ -130,15 +136,15 @@ class "premis:File" {
 "Serie" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "bag:Verblijfsobject" <|-- "Bouwdossierlocatie"
 "ldto:Actor" ..|> "Actor (verwijzing)"
-"ldto:Actor" --> "pnv:PersonName" : pnv:hasName [1]
+"ldto:Actor" <|-- "Betrokken actor"
 "ldto:BeperkingGebruikGegevens" --> "BeperkingGebruikType (verwijzing)" : ldto:beperkingGebruikType [1]
 "ldto:BeperkingGebruikGegevens" --> "ldto:TermijnGegevens" : ldto:beperkingGebruikTermijn [0..1]
 "ldto:Bestand" --> "Bestandsformaat (verwijzing)" : ldto:bestandsformaat [1]
 "ldto:Bestand" --> "ldto:ChecksumGegevens" : ldto:checksum [1..*]
 "ldto:Bestand" --> "ldto:Informatieobject" : ldto:isRepresentatieVan [1]
 "ldto:Bestand" --> "premis:File" : ldto:URLBestand [1]
-"ldto:BetrokkeneGegevens" --> "Actor (verwijzing)" : ldto:betrokkeneActor [1]
-"ldto:BetrokkeneGegevens" --> "Betrokkenheid (verwijzing)" : ldto:betrokkeneTypeRelatie [1]
+"ldto:BetrokkeneGegevens" --> "Betrokken organisatie" : ldto:betrokkeneActor [1] (alternatief, totaal)
+"ldto:BetrokkeneGegevens" --> "Betrokken persoon" : ldto:betrokkeneActor [1] (alternatief, totaal)
 "ldto:ChecksumGegevens" --> "Algoritme (verwijzing)" : ldto:checksumAlgoritme [1]
 "ldto:DekkingInTijdGegevens" --> "DekkingInTijdType (verwijzing)" : ldto:dekkingInTijdType [1]
 "ldto:Informatieobject" --> "Aggregatieniveau (verwijzing)" : ldto:aggregatieniveau [1]
@@ -148,16 +154,16 @@ class "premis:File" {
 "ldto:Informatieobject" <|-- "Dossier"
 "ldto:Informatieobject" <|-- "Serie"
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
-"ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]
 "ldto:Locatie" <|-- "Bouwdossierlocatie"
 "premis:File" <|-- "Bronbestand"
+"schema:Organization" <|-- "Betrokken organisatie"
 "schema:Place" ..|> "Perceel (verwijzing)"
 "skos:Concept" ..|> "Actor (verwijzing)"
 "skos:Concept" ..|> "Aggregatieniveau (verwijzing)"
 "skos:Concept" ..|> "Algoritme (verwijzing)"
 "skos:Concept" ..|> "BeperkingGebruikType (verwijzing)"
 "skos:Concept" ..|> "Bestandsformaat (verwijzing)"
-"skos:Concept" ..|> "Betrokkenheid (verwijzing)"
+"skos:Concept" <|-- "Betrokken organisatie"
 "skos:Concept" ..|> "Classificatie (verwijzing)"
 "skos:Concept" ..|> "DekkingInTijdType (verwijzing)"
 package "Legenda" <<frame>> {

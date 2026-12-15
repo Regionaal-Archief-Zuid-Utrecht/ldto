@@ -24,7 +24,11 @@ def test_documentation_current(pages):
 
 
 def test_links_and_anchors(pages):
-    for path, content in pages.items():
+    # Check both directions between the hand-written guides and generated pages.
+    guides = {ROOT / name: (ROOT / name).read_text(encoding="utf-8")
+              for name in ("README.md", "def/README.md", "ARCHITECTUUR.md")}
+    documents = {**guides, **pages}
+    for path, content in documents.items():
         for href in re.findall(r"\]\(([^)]+)\)", content):
             if href.startswith(("http:", "https:")):
                 continue
@@ -32,8 +36,10 @@ def test_links_and_anchors(pages):
             destination = (path.parent / target).resolve() if target else path
             assert destination.exists(), (path.name, href)
             if anchor:
-                page = pages[destination]
-                assert f'id="{anchor}"' in page or f"## {anchor.capitalize()}\n" in page, href
+                page = documents.get(destination) or destination.read_text(encoding="utf-8")
+                headings = {re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+                            for title in re.findall(r"^#+ (.+)$", page, re.MULTILINE)}
+                assert f'id="{anchor}"' in page or anchor in headings, href
 
 
 def test_published_diagram_links(pages):
@@ -74,9 +80,11 @@ def test_only_generation_time_is_ignored(tmp_path):
     assert not draw.current(path, marker + "2026-02-01 12:20:59 UTC\nAndere eis")
 
 
-def test_dossier_has_no_collection_phase(pages):
+def test_dossier_collection_phase(pages):
     page = pages[document.DOCS / "bouwdossiers/README.md"]
-    assert "### B · Collectie" not in page
+    assert "### B · Collectie" in page and "bouwdossiers-collectie" in page
+    assert "`ldto:beperkingGebruik` | A, C | [2..*]" in page
+    assert "[Archief](#archiefshape) of [Serie](#serieshape)" in page
     assert "`schema:address` | A, C | [1] | [schema:PostalAddress]" in page
     assert "../thesauri/adressen/README.md#adresshape" in page
 

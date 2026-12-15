@@ -75,6 +75,23 @@ def test_bag_data_is_not_a_newspaper_requirement(tmp_path):
     assert validate.main(args) == 1
 
 
+def test_private_personname_is_not_requested(monkeypatch):
+    graph = Graph().parse(ROOT / "examples/bouwdossiers/record_898_langbroek_example.ttl")
+    pnv = Namespace("https://w3id.org/pnv#")
+    private = Namespace("https://data.razu.nl/id/persoonsnaam/").voorbeeld
+    graph.set((next(graph.subjects(pnv.hasName)), pnv.hasName, private))
+    checked = []
+
+    def record_request(uri):
+        checked.append(uri)
+        return True, ""
+
+    monkeypatch.setattr(validate, "check_resolvability", record_request)
+    shapes = validate.load_shapes_with_imports("bouwdossiers")
+    assert validate.validate_graph(graph, "test", "bouwdossiers", shapes, check_resolvable=True) == 0
+    assert checked and str(private) not in checked
+
+
 def test_reused_blank_node_labels_do_not_mix_records(tmp_path):
     # Each document describes its own volume. Merging _:b0 would give it two numbers.
     for i in (1, 2):
@@ -120,9 +137,11 @@ def test_integral_uses_only_managed_membership(tmp_path):
 def test_reference_files_are_combined_before_validation():
     examples = ROOT / "examples"
     assert validate.main([
-        str(examples / "bouwdossiers"), "bouwdossiers-integraal",
+        str(examples / "bouwdossiers"), "bouwdossiers", "--stages",
         "--references", str(examples / "thesauri" / "adressen.ttl"),
         "--references", str(examples / "thesauri" / "locaties.ttl"),
+        "--thesauri", str(examples / "thesauri" / "beperkinggebruiktype.ttl"),
+        "--thesauri", str(examples / "thesauri" / "betrokkenheid.ttl"),
     ]) == 0
 
 

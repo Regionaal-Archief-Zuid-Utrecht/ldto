@@ -1,0 +1,33 @@
+# Selectie voor de bouwdossiers uit RAZU thesauri, versie f0d5240.
+@prefix recht: <https://data.razu.nl/id/beperkinggebruiktype/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+recht:eec50697074c187a5e279dbd44252ad1 a skos:ConceptScheme ;
+    dcterms:hasFormat <https://context.data.razu.nl/beperkinggebruiktype.json> ;
+    skos:description "Typering mogelijke beperkingen in het gebruik van, of de toegang tot, een informatieobject."@nl ;
+    skos:prefLabel "Typering mogelijke beperkingen gebruik"@nl .
+
+recht:3e82de530014486e637ea9257088ccea a skos:Collection ;
+    skos:prefLabel "Auteursrecht"@nl ;
+    skos:member recht:3f71885c8fdcf4390a055fcb65af0232, recht:c9ff6ea52d650cc82c5c04dd054aeb1f .
+
+recht:45d3fea5c7895348590a22f5134fd2d7 a skos:Collection ;
+    skos:prefLabel "Openbaarheid"@nl ;
+    skos:member recht:7c06ee72d9cbd6a8ab71f6d409c34a20, recht:f5fb6f6efcdb8c2392af00c73b918412 .
+
+recht:3f71885c8fdcf4390a055fcb65af0232 a skos:Concept ;
+    skos:prefLabel "Beperkt gebruik - Rechten onbekend"@nl ;
+    skos:inScheme recht:eec50697074c187a5e279dbd44252ad1 .
+
+recht:c9ff6ea52d650cc82c5c04dd054aeb1f a skos:Concept ;
+    skos:prefLabel "Geen toestemming nodig"@nl ;
+    skos:inScheme recht:eec50697074c187a5e279dbd44252ad1 .
+
+recht:7c06ee72d9cbd6a8ab71f6d409c34a20 a skos:Concept ;
+    skos:prefLabel "Geen openbaarheidsbeperkingen"@nl ;
+    skos:inScheme recht:eec50697074c187a5e279dbd44252ad1 .
+
+recht:f5fb6f6efcdb8c2392af00c73b918412 a skos:Concept ;
+    skos:prefLabel "Eerbiediging persoonlijke levenssfeer"@nl ;
+    skos:inScheme recht:eec50697074c187a5e279dbd44252ad1 .

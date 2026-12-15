@@ -1,6 +1,6 @@
 # Kranten
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-15 13:45:29 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-15 14:51:13 UTC. Wijzig de bron, niet dit bestand.
 
 [Alle modellen en werkwijze](../README.md) · [Voorbeeld](../../examples/kranten/README.md) · [Diagram openen](model.svg)
 
@@ -13,6 +13,7 @@
 - [Validatieregels](#validatieregels)
 - [Archief](#archiefshape)
 - [Archiefstuk](#archiefstukshape)
+- [Beheerd begrip](#conceptshape)
 - [Bronbestand](#bronbestandshape)
 - [Locatie (thesaurus)](#locatieshape)
 - [ObjectShape](#objectshape)
@@ -31,7 +32,6 @@
 - [schema:Place](#plaatsshape)
 - [schema:PublicationIssue](#publicationissueshape)
 - [schema:PublicationVolume](#publicationvolumeshape)
-- [skos:Concept](#conceptshape)
 - [skos:ConceptScheme](#conceptschemeshape)
 - [Actor (verwijzing)](#actorrefshape)
 - [Aggregatieniveau (verwijzing)](#aggregatieniveaurefshape)
@@ -88,9 +88,9 @@ Profiel: [`newspapers-integraal`](../../shacl/integraal/ldto-newspapers-integraa
 | [Archiefstuk](#archiefstukshape) · `ldto:beperkingGebruik` | [Eis](../../shacl/collections/newspapers/koppelingen.ttl) | Een aflevering heeft precies één archiefwettelijke beperking. |
 | [Archiefstuk](#archiefstukshape) · `ldto:beperkingGebruik` | [Eis](../../shacl/collections/newspapers/koppelingen.ttl) | Een aflevering heeft precies één auteursrechtelijke beperking. |
 | [Archiefstuk](#archiefstukshape) · `ldto:beperkingGebruik` | [Eis](../../shacl/collections/newspapers/koppelingen.ttl) | Het beperkingstype is via skos:member rechtstreeks lid van precies één van de collecties Auteursrecht en Openbaarheid. |
+| [Beheerd begrip](#conceptshape) · `skos:prefLabel` | [Eis](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) | Een begrip heeft minstens één Nederlandstalige skos:prefLabel. |
 | [Locatie (thesaurus)](#locatieshape) · `schema:name` | [Eis](../../shacl/thesauri/ldto-thesauri-locatie-basis.ttl) | Een locatie heeft een naam met taalcode, minstens in het Nederlands. |
 | [ldto:Bestand](#bestandshape) | [Eis](../../shacl/collections/newspapers/koppelingen.ttl) | De extensie van het paginabestand past niet bij skos:notation van het bestandsformaat. |
-| [skos:Concept](#conceptshape) · `skos:prefLabel` | [Eis](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) | Een begrip heeft minstens één Nederlandstalige skos:prefLabel. |
 
 ## Entiteiten en verwijzingen
 
@@ -135,6 +135,27 @@ Vereiste typen (A · Bestand): `ldto:Informatieobject`.
 | Dekking in ruimte<br>`ldto:dekkingInRuimte` | A | **Verboden** | — | Alleen een Serie heeft een verspreidingsgebied. |
 | Is onderdeel van<br>`ldto:isOnderdeelVan` | A, B | [1] | [Serie](#serieshape) en IRI | De direct bovenliggende aggregatie waar dit informatieobject onderdeel van is. |
 
+<a id="conceptshape"></a>
+
+### Beheerd begrip
+
+Beheerd begrip met eigen URI en thesauruslidmaatschap.
+
+[`ConceptShape`](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) · [Thesauri: gedeelde SKOS-regels](../thesauri/begrippen/README.md#conceptshape) · IRI
+
+Vereiste typen (C · Integraal): `skos:Concept`.
+
+Patroon `^https://data\.razu\.nl/id/[^/]+/[^/]+$`
+
+| Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
+| --- | --- | --- | --- | --- |
+| `skos:altLabel` | C | [0..*] | `rdf:langString` of `xsd:string` | — |
+| `skos:description` | C | [0..*] | `rdf:langString` of `xsd:string` | — |
+| `skos:exactMatch` | C | [0..*] | IRI | — |
+| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | — |
+| `skos:note` | C | [0..*] | `rdf:langString` of `xsd:string` | — |
+| `skos:prefLabel` | C | [1..*] | `rdf:langString` | [1..*] met taalcode `nl` |
+
 <a id="bronbestandshape"></a>
 
 ### Bronbestand
@@ -159,7 +180,7 @@ Fysieke of online plaats in de ruimte.
 
 [`LocatieShape`](../../shacl/thesauri/ldto-thesauri-locatie-basis.ttl) · [Locatiethesaurus: plaatsen, regio’s en woonplaatsen](../thesauri/locaties/README.md#locatieshape)
 
-Ook van toepassing: [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape).
 
 Vereiste typen (C · Integraal): `ldto:Locatie`, `skos:Concept`.
 
@@ -221,12 +242,17 @@ Vereiste typen (A · Bestand): `ldto:Informatieobject`.
 
 ### ldto:Actor
 
-entry in de actor-begrippenlijst
+Beheerde actor met een eigen URI in de actorthesaurus.
 
 [`ActorSchemeEntryShape`](../../shacl/thesauri/ldto-thesauri-actor.ttl) · [Actorthesaurus](../thesauri/actoren/README.md#actorschemeentryshape)
 
+Ook van toepassing: [Beheerd begrip](#conceptshape).
+
 Vereiste typen (C · Integraal): `ldto:Actor`.
 
+| Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
+| --- | --- | --- | --- | --- |
+| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [actor/bd486712…](https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e) |
 
 <a id="beperkinggebruikgegevensshape"></a>
 
@@ -345,7 +371,7 @@ Alles bestanden in de opslag zijn een Premis File.
 
 [`NewspaperShape`](../../shacl/thesauri/ldto-thesauri-pub.ttl) · [Publicatiethesaurus](../thesauri/publicaties/README.md#newspapershape)
 
-Ook van toepassing: [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape).
 
 Vereiste typen (C · Integraal): `skos:Concept`.
 
@@ -362,7 +388,7 @@ begrip in de locatiethesaurus
 
 [`PlaatsShape`](../../shacl/thesauri/ldto-thesauri-plaats.ttl) · [Locatiethesaurus: plaatsen, regio’s en woonplaatsen](../thesauri/locaties/README.md#plaatsshape)
 
-Ook van toepassing: [Locatie (thesaurus)](#locatieshape), [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape), [Locatie (thesaurus)](#locatieshape).
 
 Vereiste typen (C · Integraal): `schema:Place`.
 
@@ -401,23 +427,6 @@ Optionele jaargang binnen de aflevering, met het jaargangnummer zoals vermeld in
 | `schema:isPartOf` | A, C | [1] | [schema:Newspaper](#newspapershape) | Verwijzing: [Newspaper (verwijzing)](#newspaperrefshape) |
 | Nummer jaargang<br>`schema:volumeNumber` | A | [1] | Literal | — |
 
-<a id="conceptshape"></a>
-
-### skos:Concept
-
-[`ConceptShape`](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) · [Thesauri: gedeelde SKOS-regels](../thesauri/begrippen/README.md#conceptshape) · IRI
-
-Patroon `^https://data\.razu\.nl/id/[^/]+/[^/]+$`
-
-| Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
-| --- | --- | --- | --- | --- |
-| `skos:altLabel` | C | [0..*] | `rdf:langString` of `xsd:string` | — |
-| `skos:description` | C | [0..*] | `rdf:langString` of `xsd:string` | — |
-| `skos:exactMatch` | C | [0..*] | IRI | — |
-| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | — |
-| `skos:note` | C | [0..*] | `rdf:langString` of `xsd:string` | — |
-| `skos:prefLabel` | C | [1..*] | `rdf:langString` | [1..*] met taalcode `nl` |
-
 <a id="conceptschemeshape"></a>
 
 ### skos:ConceptScheme
@@ -440,15 +449,13 @@ Verwijzing naar een actor (archiefvormer, betrokkene): een ldto:Actor- of skos:C
 
 [`ActorRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
 
-Ook van toepassing: [skos:Concept](#conceptshape).
-
 Vereiste typen (C · Integraal): `ldto:Actor`, `skos:Concept`.
 
-Alternatieven (A · Bestand): [ldto:Actor](#actorschemeentryshape) of [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/actor/`.
+Alternatieven (A · Bestand): [ldto:Actor](#actorschemeentryshape) of `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/actor/`.
 
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
-| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [actor/bd486712…](https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e) |
+| `skos:inScheme` | C | [1..*] | — | vereist: [actor/bd486712…](https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e) |
 
 <a id="aggregatieniveaurefshape"></a>
 
@@ -458,15 +465,13 @@ Verwijzing naar een aggregatieniveau: een skos:Concept-node of een IRI uit https
 
 [`AggregatieniveauRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
 
-Ook van toepassing: [skos:Concept](#conceptshape).
-
 Vereiste typen (C · Integraal): `skos:Concept`.
 
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/aggregatieniveau/`.
+Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/aggregatieniveau/`.
 
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
-| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [aggregatieniveau/37b10081…](https://data.razu.nl/id/aggregatieniveau/37b10081ed00e0e430c071ed04c99aee) |
+| `skos:inScheme` | C | [1..*] | — | vereist: [aggregatieniveau/37b10081…](https://data.razu.nl/id/aggregatieniveau/37b10081ed00e0e430c071ed04c99aee) |
 
 <a id="algoritmerefshape"></a>
 
@@ -476,15 +481,13 @@ Verwijzing naar een checksum-algoritme: een skos:Concept-node of een IRI uit htt
 
 [`AlgoritmeRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
 
-Ook van toepassing: [skos:Concept](#conceptshape).
-
 Vereiste typen (C · Integraal): `skos:Concept`.
 
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/algoritme/`.
+Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/algoritme/`.
 
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
-| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [algoritme/15eda032…](https://data.razu.nl/id/algoritme/15eda032483eb222b6992b55bc0e50ea) |
+| `skos:inScheme` | C | [1..*] | — | vereist: [algoritme/15eda032…](https://data.razu.nl/id/algoritme/15eda032483eb222b6992b55bc0e50ea) |
 
 <a id="beperkinggebruiktyperefshape"></a>
 
@@ -492,17 +495,15 @@ Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `
 
 Verwijzing naar een beperkingGebruikType: een skos:Concept-node of een IRI uit https://data.razu.nl/id/beperkinggebruiktype/.
 
-[`BeperkingGebruikTypeRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
-
-Ook van toepassing: [skos:Concept](#conceptshape).
+[`BeperkingGebruikTypeRefShape`](../../shacl/ldto-core.ttl) · [ldto-gebruiksbeperkingen.ttl](../../shacl/common/ldto-gebruiksbeperkingen.ttl)
 
 Vereiste typen (C · Integraal): `skos:Concept`.
 
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/beperkinggebruiktype/`.
+Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/beperkinggebruiktype/`.
 
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
-| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [beperkinggebruiktype/eec50697…](https://data.razu.nl/id/beperkinggebruiktype/eec50697074c187a5e279dbd44252ad1) |
+| `skos:inScheme` | C | [1..*] | — | vereist: [beperkinggebruiktype/eec50697…](https://data.razu.nl/id/beperkinggebruiktype/eec50697074c187a5e279dbd44252ad1) |
 
 <a id="bestandsformaatrefshape"></a>
 
@@ -512,15 +513,13 @@ Verwijzing naar een bestandsformaat: een skos:Concept-node of een IRI uit https:
 
 [`BestandsformaatRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
 
-Ook van toepassing: [skos:Concept](#conceptshape).
-
 Vereiste typen (C · Integraal): `skos:Concept`.
 
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/bestandsformaat/`.
+Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/bestandsformaat/`.
 
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
-| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [bestandsformaat/21b73c5c…](https://data.razu.nl/id/bestandsformaat/21b73c5c25b191625d98b2b9bd5826ba) |
+| `skos:inScheme` | C | [1..*] | — | vereist: [bestandsformaat/21b73c5c…](https://data.razu.nl/id/bestandsformaat/21b73c5c25b191625d98b2b9bd5826ba) |
 
 <a id="classificatierefshape"></a>
 
@@ -530,15 +529,13 @@ Verwijzing naar een classificatie ('soort'): een skos:Concept-node of een IRI ui
 
 [`ClassificatieRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
 
-Ook van toepassing: [skos:Concept](#conceptshape).
-
 Vereiste typen (C · Integraal): `skos:Concept`.
 
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/soort/`.
+Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/soort/`.
 
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
-| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [soort/bbc3a670…](https://data.razu.nl/id/soort/bbc3a6702c26cc0f1ca33eb5e80c9d4a) |
+| `skos:inScheme` | C | [1..*] | — | vereist: [soort/bbc3a670…](https://data.razu.nl/id/soort/bbc3a6702c26cc0f1ca33eb5e80c9d4a) |
 
 <a id="dekkingintijdtyperefshape"></a>
 
@@ -548,15 +545,13 @@ Verwijzing naar een dekkingInTijdType: een skos:Concept-node of een IRI uit http
 
 [`DekkingInTijdTypeRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
 
-Ook van toepassing: [skos:Concept](#conceptshape).
-
 Vereiste typen (C · Integraal): `skos:Concept`.
 
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/dekkingintijdtype/`.
+Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/dekkingintijdtype/`.
 
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
-| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [dekkingintijdtype/21002589…](https://data.razu.nl/id/dekkingintijdtype/21002589a45f08117d01f556b9defa6e) |
+| `skos:inScheme` | C | [1..*] | — | vereist: [dekkingintijdtype/21002589…](https://data.razu.nl/id/dekkingintijdtype/21002589a45f08117d01f556b9defa6e) |
 
 <a id="locatierefshape"></a>
 
@@ -575,7 +570,7 @@ Alternatieven (A · Bestand): `ldto:Locatie` of IRI met patroon `^https://data\.
 
 [`NewspaperRefShape`](../../shacl/collections/newspapers/model.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl) · IRI
 
-Ook van toepassing: [schema:Newspaper](#newspapershape), [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape), [schema:Newspaper](#newspapershape).
 
 Vereiste typen (C · Integraal): `schema:Newspaper`.
 

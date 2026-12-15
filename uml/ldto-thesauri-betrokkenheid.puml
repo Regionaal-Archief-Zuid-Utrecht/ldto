@@ -1,0 +1,41 @@
+@startuml
+set namespaceSeparator none
+skinparam classFontSize 14
+skinparam ArrowColor #Maroon
+
+caption Profiel — bron: shacl/thesauri/ldto-thesauri-betrokkenheid.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 14:33:09 UTC
+class "Aard betrokkenheid" <<conditioneel>> {
+  <i>De rol van een actor bij een informatieobject, bijvoorbeeld Aanvrager of Architect.</i>
+  --
+  skos:inScheme : = rol:8e5fc8818e2acb55185b9330d81a3b53 [1]
+}
+class "Beheerd begrip" <<conditioneel>> {
+  <i>Beheerd begrip met eigen URI en thesauruslidmaatschap.</i>
+  --
+  skos:altLabel : rdf:langString or xsd:string [0..*]
+  skos:description : rdf:langString or xsd:string [0..*]
+  skos:exactMatch : IRI [0..*]
+  skos:note : rdf:langString or xsd:string [0..*]
+  skos:prefLabel : rdf:langString [1..*]
+}
+class "skos:ConceptScheme" {
+  dcterms:hasFormat : IRI [1]
+  skos:description : rdf:langString or xsd:string [1..*]
+  skos:prefLabel : rdf:langString or xsd:string [1..*]
+}
+"Beheerd begrip" <|-- "Aard betrokkenheid"
+"Beheerd begrip" --> "skos:ConceptScheme" : skos:inScheme [1]
+"skos:Concept" <|-- "Aard betrokkenheid"
+"skos:Concept" <|-- "Beheerd begrip"
+package "Legenda" <<frame>> {
+    class "A" as leg0a
+    class "B" as leg0b
+    class "Subtype" as leg1a
+    class "Supertype" as leg1b
+}
+leg0a --> leg0b : eigenschap of relatie
+leg1a --|> leg1b : 'is een'
+hide circle
+hide empty members
+@enduml
+

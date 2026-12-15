@@ -6,6 +6,7 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix pnv:  <https://w3id.org/pnv#> .
 @prefix schema:  <http://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> . 
 @prefix bag: <http://bag.basisregistraties.overheid.nl/def/bag#> .   # But the incomplete (and incorrect ?) 'labs' LD enviroment for the BAG (https://data.labs.kadaster.nl/bag/lv/) as LD uses https://
 @prefix geo:   <http://www.opengis.net/ont/geosparql#>.
@@ -13,8 +14,6 @@
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
 @prefix ldto: <https://data.razu.nl/def/ldto/> .
 @prefix razu:   <https://data.example.org/id/doc/> .             
-@prefix po: <https://data.razu.nl/id/persoonsvermelding/> . # Thesaurus for person observations (pico)
-@prefix pn: <https://data.razu.nl/id/persoonsnaam/> .       # Thesaurus for person names
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix premis: <http://www.loc.gov/premis/rdf/v3/> .
 
@@ -59,21 +58,15 @@ razu:nl-wbdrazu-g0352-403-2    #
         # ]
     # ] ,
 
-    # For this very record, we don't have any betrokkene information in the export:
-    # This gave no results: sqlite3 maisexp.sqlite3 "SELECT * FROM bd JOIN piv ON bd.BD_ID = piv.BD_ID " | grep 1036572
-    # Is it correct this info is not in the export?
-    # ldto:betrokkene [ 
-    #     a ldto:BetrokkeneGegevens ;
-    #     ldto:betrokkeneTypeRelatie <https://data.razu.nl/id/betrokkenheid/80535b4e36061f628427ba168cc4bd5c> ; # "Aanvrager"
-    #     ldto:betrokkeneActor po:po1 
-    # ] ;
-    # Same for sqlite3 maisexp.sqlite3 "SELECT * FROM bd JOIN rpiv ON bd.BD_ID = rpiv.BD_ID " | grep 1036572
-    #ldto:betrokkene [
-    #    a ldto:BetrokkeneGegevens ;
-    #    ldto:betrokkeneTypeRelatie <https://data.razu.nl/id/betrokkenheid/4bb5da084da7cbef67d5f21bcb933af7> ; # "Architect" (need to add "Aannemer" too)
-    #    ldto:betrokkeneActor po:po2 
-    #] ;
-
+    # Fictief voorbeeld: de oorspronkelijke export vermeldt geen aannemer.
+    ldto:betrokkene [
+        a ldto:BetrokkeneGegevens ;
+        ldto:betrokkeneTypeRelatie <https://data.razu.nl/id/betrokkenheid/c752f8009b4c2e10236842c51cae7f97> ; # Aannemer
+        ldto:betrokkeneActor [
+            a ldto:Actor, schema:Organization, skos:Concept ;
+            skos:prefLabel "Voorbeeldbouw B.V."@nl
+        ]
+    ] ;
 
     # NOTE: to be more in line with bag and provide room for a bag:Pand, the fairly abstract bag:_AdresseerbaarObject was removed below,
     # and as a 'set up' node to Pand the bag:Verblijfsobject was added (which might be even useful in itself).
@@ -145,8 +138,7 @@ razu:nl-wbdrazu-g0352-403-3    #
     ldto:beperkingGebruik [
         a ldto:BeperkingGebruikGegevens ;
         rdfs:comment "Beperkingen ten aanzien van de openbaarheid van dit archiefstuk"@nl ;
-        ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/f5fb6f6efcdb8c2392af00c73b918412> ; # eerbiediging persoonlijke levenssfeer / avg
-        # TermijnEinddatum should be added. It is either provided with the metadata or can be calculated: for AVG dekkingInTijd + 82 years
+        ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/f5fb6f6efcdb8c2392af00c73b918412> ; # Openbaarheid: eerbiediging persoonlijke levenssfeer
         # ldto:beperkingGebruikTermijn [
         #      a ldto:TermijnGegevens;
         #      ldto:termijnEinddatum "2037-01-01"^^xsd:date 
@@ -154,7 +146,7 @@ razu:nl-wbdrazu-g0352-403-3    #
     ] , [ 
         a ldto:BeperkingGebruikGegevens ;
         rdfs:comment "Auteursrechtelijke beperkingen met betrekking tot dit archiefstuk"@nl ;
-        ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/c9ff6ea52d650cc82c5c04dd054aeb1f> ; # geen auteursrechtlijke beperkingen / cco0
+        ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/c9ff6ea52d650cc82c5c04dd054aeb1f> ; # Auteursrecht: geen toestemming nodig
     ] .
 
 razu:nl-wbdrazu-g0352-403-4

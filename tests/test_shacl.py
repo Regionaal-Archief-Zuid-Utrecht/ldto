@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 import pyshacl
-from rdflib import Graph, Literal, Namespace, URIRef
+from rdflib import BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import RDF, SH, SKOS
 
 # Ensure project root (containing the 'scripts' module) is on sys.path
@@ -148,6 +148,9 @@ def test_examples_conform_to_their_profile():
 LOCATIES = EXAMPLES_DIR / "thesauri" / "locaties.ttl"
 PILOT = EXAMPLES_DIR / "kranten" / "pilot"
 ADRESSEN = EXAMPLES_DIR / "thesauri" / "adressen.ttl"
+BEPERKINGEN = EXAMPLES_DIR / "thesauri" / "beperkinggebruiktype.ttl"
+BETROKKENHEID = EXAMPLES_DIR / "thesauri" / "betrokkenheid.ttl"
+PNV = Namespace("https://w3id.org/pnv#")
 SCHEMA = Namespace("http://schema.org/")
 BAG = Namespace("http://bag.basisregistraties.overheid.nl/def/bag#")
 GEO = Namespace("http://www.opengis.net/ont/geosparql#")
@@ -165,11 +168,199 @@ def conforms_to(graph, profile):
 @pytest.mark.parametrize("record", sorted((EXAMPLES_DIR / "bouwdossiers").glob("*.ttl")))
 def test_bouwdossier_integraal(record):
     data = Graph().parse(record)
+    if record.name == "example.ttl":
+        assert conforms_to(data, "bouwdossiers")
+        assert not conforms_to(data, "bouwdossiers-collectie")
+        data.parse(record.with_name("record_1036572 example.ttl"))
+    assert conforms_to(data, "bouwdossiers-collectie")
     assert not conforms_to(data, "bouwdossiers-integraal")
     data.parse(ADRESSEN)
     assert not conforms_to(data, "bouwdossiers-integraal")
     data.parse(LOCATIES)
+    assert not conforms_to(data, "bouwdossiers-integraal")
+    data.parse(BEPERKINGEN)
+    if (None, LDTO.betrokkene, None) in data:
+        assert not conforms_to(data, "bouwdossiers-integraal")
+        data.parse(BETROKKENHEID)
     assert conforms_to(data, "bouwdossiers-integraal")
+
+
+@pytest.fixture
+def bouwdata():
+    return Graph().parse(EXAMPLES_DIR / "bouwdossiers" / "record_1036572 example.ttl")
+
+
+@pytest.fixture
+def langbroek():
+    return Graph().parse(EXAMPLES_DIR / "bouwdossiers" / "record_898_langbroek_example.ttl")
+
+
+@pytest.mark.parametrize("defect", ["concept", "organization", "label", "person", "name", "scheme"])
+def test_bouwdossier_company(defect):
+    data = Graph().parse(EXAMPLES_DIR / "bouwdossiers" / "example.ttl")
+    company = next(data.objects(None, LDTO.betrokkeneActor))
+    if defect == "concept":
+        data.remove((company, RDF.type, SKOS.Concept))
+    elif defect == "organization":
+        data.remove((company, RDF.type, SCHEMA.Organization))
+    elif defect == "label":
+        data.remove((company, SKOS.prefLabel, None))
+    elif defect == "person":
+        data.add((company, RDF.type, URIRef("https://personsincontext.org/model#PersonObservation")))
+    elif defect == "name":
+        data.add((company, PNV.hasName, URIRef("https://data.razu.nl/id/persoonsnaam/voorbeeld")))
+    else:
+        data.add((company, SKOS.inScheme, URIRef("https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e")))
+    assert not conforms_to(data, "bouwdossiers")
+
+
+def test_actor_thesaurus_does_not_accept_a_local_company():
+    data = Graph().parse(PILOT / "thesauri.ttl")
+    assert conforms_to(data, "thesauri-actor")
+    entry = next(data.subjects(RDF.type, LDTO.Actor))
+    local = BNode()
+    for p, o in list(data.predicate_objects(entry)):
+        data.add((local, p, o))
+    assert not conforms_to(data, "thesauri-actor")
+    data.remove((local, None, None))
+    data.remove((entry, SKOS.inScheme, None))
+    assert not conforms_to(data, "thesauri-actor")
+
+
+def test_private_name_and_unrestricted_role(langbroek):
+    relation, actor = next(langbroek.subject_objects(LDTO.betrokkeneActor))
+    langbroek.remove((langbroek.value(actor, PNV.hasName), None, None))
+    langbroek.set((actor, PNV.hasName, URIRef("https://data.razu.nl/id/persoonsnaam/voorbeeld")))
+    roles = Graph().parse(BETROKKENHEID)
+    maker = roles.value(predicate=SKOS.prefLabel, object=Literal("Maker", lang="nl"))
+    langbroek.set((relation, LDTO.betrokkeneTypeRelatie, maker))
+    assert conforms_to(langbroek, "bouwdossiers")
+    langbroek.parse(ADRESSEN).parse(LOCATIES).parse(BEPERKINGEN)
+    assert conforms_to(langbroek + roles, "bouwdossiers-integraal")
+    roles.set((maker, SKOS.inScheme, next(langbroek.subjects(RDF.type, SKOS.ConceptScheme))))
+    assert not conforms_to(langbroek + roles, "bouwdossiers-integraal")
+
+
+@pytest.mark.parametrize("defect", ["piece", "actor_iri", "missing_type", "missing_name",
+                                   "untyped_name", "literal_name", "invalid_inline", "wrong_role", "two_roles"])
+def test_bouwdossier_participation_local(langbroek, defect):
+    dossier, relation = next(langbroek.subject_objects(LDTO.betrokkene))
+    actor = langbroek.value(relation, LDTO.betrokkeneActor)
+    name = langbroek.value(actor, PNV.hasName)
+    if defect == "piece":
+        piece = next(langbroek.subjects(LDTO.isOnderdeelVan, dossier))
+        langbroek.add((piece, LDTO.betrokkene, relation))
+    elif defect == "actor_iri":
+        uri = URIRef("https://data.razu.nl/id/actor/voorbeeld")
+        for p, o in list(langbroek.predicate_objects(actor)):
+            langbroek.add((uri, p, o))
+        langbroek.set((relation, LDTO.betrokkeneActor, uri))
+    elif defect == "missing_type":
+        langbroek.remove((actor, RDF.type, LDTO.Actor))
+    elif defect == "missing_name":
+        langbroek.remove((actor, PNV.hasName, None))
+    elif defect == "untyped_name":
+        langbroek.remove((name, RDF.type, PNV.PersonName))
+    elif defect == "literal_name":
+        langbroek.set((actor, PNV.hasName, Literal("voorbeeld")))
+    elif defect == "invalid_inline":
+        langbroek.remove((name, PNV.literalName, None))
+    elif defect == "wrong_role":
+        langbroek.set((relation, LDTO.betrokkeneTypeRelatie, URIRef("https://data.razu.nl/id/actor/rol")))
+    else:
+        langbroek.add((relation, LDTO.betrokkeneTypeRelatie, URIRef("https://data.razu.nl/id/betrokkenheid/rol")))
+    assert not conforms_to(langbroek, "bouwdossiers")
+
+
+def test_bouwdossier_restrictions_cannot_be_inherited(bouwdata):
+    piece, restriction = next(bouwdata.subject_objects(LDTO.beperkingGebruik))
+    dossier = bouwdata.value(piece, LDTO.isOnderdeelVan)
+    bouwdata.remove((piece, LDTO.beperkingGebruik, restriction))
+    bouwdata.add((dossier, LDTO.beperkingGebruik, restriction))
+    assert not conforms_to(bouwdata, "bouwdossiers")
+
+
+@pytest.mark.parametrize("category", ["Auteursrecht", "Openbaarheid"])
+def test_bouwdossier_requires_both_categories_per_piece(bouwdata, category):
+    types = Graph().parse(BEPERKINGEN)
+    group = types.value(predicate=SKOS.prefLabel, object=Literal(category, lang="nl"))
+    first, second = types.objects(group, SKOS.member)
+    piece = next(bouwdata.subjects(LDTO.beperkingGebruik))
+    a, b = bouwdata.objects(piece, LDTO.beperkingGebruik)
+    bouwdata.set((a, LDTO.beperkingGebruikType, first))
+    bouwdata.set((b, LDTO.beperkingGebruikType, second))
+    assert conforms_to(bouwdata, "bouwdossiers-collectie")
+    data = bouwdata.parse(ADRESSEN).parse(LOCATIES) + types
+    assert not conforms_to(data, "bouwdossiers-integraal")
+    other = next(s for s in types.subjects(RDF.type, SKOS.Collection) if s != group)
+    data.add((other, SKOS.member, first))
+    assert not conforms_to(data, "bouwdossiers-integraal")
+
+
+def test_bouwdossier_accepts_additional_restriction(bouwdata):
+    piece = next(bouwdata.subjects(LDTO.beperkingGebruik))
+    types = Graph().parse(BEPERKINGEN)
+    unused = next(t for t in types.objects(None, SKOS.member)
+                  if t not in bouwdata.objects(piece, LDTO.beperkingGebruik / LDTO.beperkingGebruikType))
+    extra = BNode()
+    bouwdata.add((piece, LDTO.beperkingGebruik, extra))
+    bouwdata.add((extra, RDF.type, LDTO.BeperkingGebruikGegevens))
+    bouwdata.add((extra, LDTO.beperkingGebruikType, unused))
+    assert conforms_to(bouwdata.parse(ADRESSEN).parse(LOCATIES) + types, "bouwdossiers-integraal")
+
+
+def test_bouwdossier_optional_series(bouwdata):
+    data = bouwdata
+    dossier, archive = next((s, o) for s, o in data.subject_objects(LDTO.isOnderdeelVan)
+                            if not data.value(o, LDTO.isOnderdeelVan))
+    series = URIRef("https://data.example.org/id/doc/serie")
+    for p, o in list(data.predicate_objects(archive)):
+        if p not in (LDTO.archiefvormer, LDTO.aggregatieniveau):
+            data.add((series, p, o))
+    data.add((series, LDTO.aggregatieniveau, URIRef(
+        "https://data.razu.nl/id/aggregatieniveau/cd4b9482eadd1fea35dbf01c9a05b093")))
+    data.add((series, LDTO.isOnderdeelVan, archive))
+    data.add((dossier, LDTO.isOnderdeelVan, series))
+    assert not conforms_to(data, "bouwdossiers")  # Two parents
+    data.remove((dossier, LDTO.isOnderdeelVan, archive))
+    assert conforms_to(data, "bouwdossiers-collectie")
+    data.parse(ADRESSEN).parse(LOCATIES).parse(BEPERKINGEN)
+    assert conforms_to(data, "bouwdossiers-integraal")
+    data.set((series, LDTO.isOnderdeelVan, dossier))
+    assert not conforms_to(data, "bouwdossiers-collectie")
+
+
+@pytest.mark.parametrize("skip", ["dossier", "archiefstuk"])
+def test_bouwdossier_required_levels(bouwdata, skip):
+    file, piece = next(bouwdata.subject_objects(LDTO.isRepresentatieVan))
+    dossier = bouwdata.value(piece, LDTO.isOnderdeelVan)
+    if skip == "dossier":
+        bouwdata.set((piece, LDTO.isOnderdeelVan, bouwdata.value(dossier, LDTO.isOnderdeelVan)))
+    else:
+        bouwdata.set((file, LDTO.isRepresentatieVan, dossier))
+    assert conforms_to(bouwdata, "bouwdossiers")
+    assert not conforms_to(bouwdata, "bouwdossiers-collectie")
+
+
+def test_bouwdossier_place_cannot_replace_address(bouwdata):
+    data = bouwdata
+    obj = next(data.subjects(RDF.type, BAG.Verblijfsobject))
+    address = data.value(obj, SCHEMA.address)
+    entries = Graph().parse(ADRESSEN).parse(LOCATIES).parse(BEPERKINGEN)
+    place = entries.value(address, BAG.ligtIn)
+    assert (place, RDF.type, SCHEMA.Place) in entries
+
+    # A rejects a location URI even if the target is a valid place.
+    data.set((obj, SCHEMA.address, place))
+    assert not conforms_to(data, "bouwdossiers")
+
+    # A valid address URI is not proof that its target describes an address.
+    data.set((obj, SCHEMA.address, address))
+    assert conforms_to(data, "bouwdossiers")
+    entries.remove((address, None, None))
+    for predicate, value in list(entries.predicate_objects(place)):
+        entries.add((address, predicate, value))
+    assert not conforms_to(data + entries, "bouwdossiers-integraal")
 
 
 def test_component_only_allowed_in_core():

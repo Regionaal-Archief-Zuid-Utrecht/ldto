@@ -7,6 +7,7 @@ ldto_sh:thesauri
     a owl:Ontology ;
     owl:imports
         ldto_sh:thesauri-begrippen ,
+        ldto_sh:thesauri-betrokkenheid ,
         ldto_sh:thesauri-pub ,
         ldto_sh:thesauri-adres ,
         ldto_sh:thesauri-locatie ,

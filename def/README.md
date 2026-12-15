@@ -1,26 +1,42 @@
-## Directory index
+# Van MDTO naar LDTO
 
-- **ldto.ttl**: The formal declaration of the core LDTO ontology.
-- **ldto.html**: HTML view of the ontology following [LODE](https://essepuntato.it/lode/) [here](https://regionaal-archief-zuid-utrecht.github.io/ldto/def/ldto.html)
-- **LDTO-MDTO-mapping.xlsx**: Mapping between LDTO and MDTO properties, detailing the differences and the rationale behind LDTO choices.
+[Start](../README.md) · [Architectuur](../ARCHITECTUUR.md) · [Ontologie in Turtle](ldto.ttl) · [Klassendiagram](../docs/core/model.svg)
 
-## Further MDTO-LDTO mapping explainations
+[MDTO](https://www.nationaalarchief.nl/archiveren/mdto) is de standaard van het
+Nationaal Archief voor het vastleggen en uitwisselen van metagegevens.
+Het RAZU gebruikt de daarvan afgeleide LDTO-ontologie voor duurzame opslag
+en toegang in een RDF-graaf. De [ontologie](ldto.ttl) definieert de klassen
+en eigenschappen. Waar een LDTO-term inhoudelijk nauw aansluit bij een
+MDTO-term, legt `skos:closeMatch` die relatie vast. De [SHACL-profielen](../shacl/)
+bepalen hoe we de termen in een collectie toepassen.
 
-One of the main changes in LDTO is the use of entities URIs instead of using the mdto:GegevensGroep class. This nested structure of MDTO, which finds at the end string datatypes, is well designed for XML but results overly complicated in RDF: linked data has a graph structure and thrives when other resources on the web identified via URI are linked together. For this reason, RAZU manages thesauri of entities (actors, locations, etc.) and for which itmints URIs that can link to further descriptions of the entity. Moreover, following the linked data open word principle, when possible, we link to other data sources that describe the same entity (ex: geonames for places or wikidata).
+## Waarom een URI voor het aggregatieniveau?
 
-for example, this is how the information "an Information Object has aggregation level 'some aggregation level controlled terminology' is formalized in MDTO:
+In MDTO beschrijft een gegevensgroep het gebruikte begrip en de bron ervan.
+In LDTO verwijst het informatieobject rechtstreeks naar de URI van dat begrip.
+De Nederlandse naam en de relatie met de thesaurus staan bij het begrip zelf.
+Daardoor kunnen verschillende collecties hetzelfde begrip gebruiken zonder
+de beschrijving steeds te herhalen.
 
-![MDTO aggregatieniveau](MDTO-viz.png)
+**[Bekijk het uitgewerkte voorbeeld: De Amerongsche Courant](../docs/core/README.md#aggregatieniveau).**
+Het diagram laat zien waarom de verwijzing naar het niveau *Serie* iets
+anders is dan de verwijzing naar het bovenliggende archief. De generator
+leest de ontologie, de kernregels en de RDF-gegevens van de krantenpilot.
 
-whereas in LDTO, we can link to a URI in a RAZU thesauri and formalize it like this:
+Niet alles krijgt een eigen URI. Een [betrokken organisatie in een bouwdossier](../docs/bouwdossiers/README.md#bouwdossierorganisatieshape)
+kan lokaal als blank node beschreven zijn. Een [beheerde actor](../docs/thesauri/actoren/README.md)
+heeft juist een eigen URI en hoort bij de actorthesaurus.
 
-![LDTO aggregatieniveau](LDTO-viz.png)
+## Onderhoud
 
+Wijzig definities en verwijzingen naar MDTO in [ldto.ttl](ldto.ttl).
+De [modeldocumentatie](../docs/README.md) combineert deze definities met de
+regels uit SHACL. Volg na een wijziging de
+[instructies voor modelbeheer](../README.md#modelbeheer).
 
-## How to update the html version when ldto.ttl is modified:
+## English
 
-1. install pylode: `pip install pylode`
-2. If you are using language tags, you need to modify the code to take that into account since pylode does not support multilinguality.
-2. in this directory, run: `python3 -m pylode.cli ldto.ttl -o ldto.html`
-
-
+The [ontology](ldto.ttl) defines LDTO terms and relates them to MDTO using
+`skos:closeMatch`. The [worked example](../docs/core/README.md#aggregatieniveau)
+shows how a record links to a controlled term rather than repeating its
+description. See the [collection profiles](../docs/README.md) for validation rules.

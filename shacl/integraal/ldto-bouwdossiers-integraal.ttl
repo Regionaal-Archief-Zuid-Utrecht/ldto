@@ -8,14 +8,16 @@
 ldto_sh:bouwdossiers-integraal
     a owl:Ontology ;
     owl:imports
-        ldto_sh:bouwdossiers ,
+        ldto_sh:bouwdossiers-collectie ,
+        ldto_sh:bouwdossiers-koppelingen ,
         ldto_sh:thesauri-begrippen ,
+        ldto_sh:thesauri-betrokkenheid ,
         ldto_sh:thesauri-adres ,
         ldto_sh:thesauri-locatie ,
         ldto_sh:thesauri-actor ;
     rdfs:label "LDTO bouwdossiers + thesauri SHACL shapes (integraal)" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:comment "Integraalprofiel voor bouwdossier-exports die naast de records ook de thesaurusbegrippen bevatten. Combineert het bouwdossiersprofiel met de thesauri-modules die bouwdossiers gebruiken: begrippen, adressen/BAG, locaties en actoren. De publicatie-module hoort niet bij bouwdossiers." .
+    rdfs:comment "Het collectieprofiel met de thesaurusregels voor begrippen, betrokkenheid, adressen, locaties en actoren. De besloten persoonsnamenthesaurus blijft buiten de openbare validatie."@nl .
 
 ldto_sh:VerblijfsobjectAdresShape sh:node ldto_sh:AdresShape .
 ldto_sh:AdresPlaatsShape sh:node ldto_sh:PlaatsShape .

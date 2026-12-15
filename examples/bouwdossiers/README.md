@@ -55,18 +55,90 @@ def adres_uri(woonplaats, straat, huisnummer, huisletter="", toevoeging=""):
     return f"https://data.razu.nl/id/adres/hist-{hashlib.md5(sleutel.encode()).hexdigest()[:12]}"
 ```
 
+## Betrokkenen bij een Dossier
+
+`ldto:betrokkene` komt alleen op het Dossier voor. Geen enkele rol is verplicht.
+Elke vermelding heeft één rol uit de [thesaurus Betrokkenheid](../thesauri/betrokkenheid.ttl)
+en één actor als blank node. De rol is geen eigenschap van de naam.
+
+### Organisatie
+
+Een bedrijf heeft dezelfde typen en hetzelfde Nederlandse voorkeurslabel als
+een organisatie in de actorthesaurus. De lokale vermelding heeft geen eigen
+URI en geen `skos:inScheme`. Ze bevat geen `pico:PersonObservation` of
+`pnv:hasName`. De rol bepaalt niet of de actor een persoon of een bedrijf is.
+
+In [example.ttl](example.ttl) is **Voorbeeldbouw B.V.** toegevoegd als
+fictieve aannemer. De [bronvariant](record_1036572%20example.ttl) bevat
+geen betrokkenen. Beide beschrijven hetzelfde dossier.
+
+### Persoon
+
+Het [voorbeeld uit Langbroek](record_898_langbroek_example.ttl) toont de
+aanvrager met een inline `pnv:PersonName`. Gebruik dat alleen als de AVG niet
+meer speelt. Anders verwijst `pnv:hasName` naar de besloten persoonsnamenthesaurus:
+
+```turtle
+ldto:betrokkene [
+    a ldto:BetrokkeneGegevens ;
+    ldto:betrokkeneTypeRelatie <https://data.razu.nl/id/betrokkenheid/4bb5da084da7cbef67d5f21bcb933af7> ; # Architect
+    ldto:betrokkeneActor [
+        a ldto:Actor ;
+        pnv:hasName <https://data.razu.nl/id/persoonsnaam/voorbeeld>
+    ]
+] .
+```
+
+De naam-URI is fictief. De openbare validator controleert hier alleen de vorm
+(IRI), niet de bestemming, toegangsrechten of toepasselijkheid van de AVG.
+Ook `--check-resolvable` slaat deze naamverwijzingen over. Lever geen besloten
+persoonsnamen mee met de publieke thesauri.
+
+## Gebruiksbeperkingen per Archiefstuk
+
+Leg voor elk Archiefstuk afzonderlijk de status vast voor **Auteursrecht** en
+**Openbaarheid** (Archiefwet). Ook ‘Geen toestemming nodig’ en ‘Geen
+openbaarheidsbeperkingen’ zijn expliciete statussen. Een vermelding op het
+Dossier vervangt die op het Archiefstuk niet.
+
+De [selectie uit de thesaurus](../thesauri/beperkinggebruiktype.ttl) bevat de
+vier gebruikte typen uit de RAZU-thesauri (versie `f0d5240`). ‘Eerbiediging
+persoonlijke levenssfeer’ valt onder Openbaarheid. **TODO AVG:** voeg de
+afzonderlijke controle toe zodra de thesaurus daarvoor een collectie bevat.
+
 ## Validatie
+
+Een Dossier heeft precies één ouder: een Archief of een Serie binnen een
+Archief. Een Archiefstuk hoort altijd bij een Dossier. Een Bestand verwijst
+naar één Archiefstuk. Zie het [collectiediagram](../../docs/bouwdossiers/collectie.svg).
+
+```text
+Archief → Dossier → Archiefstuk → Bestand
+Archief → Serie → Dossier → Archiefstuk → Bestand
+```
+
+Voer de drie fasen vanuit de projectmap samen uit:
+
+```bash
+python scripts/validate.py examples/bouwdossiers bouwdossiers --stages --thesauri examples/thesauri
+```
+
+`example.ttl` is een fragment: de URI van het Archief is voldoende voor A,
+maar B vereist ook het Archief zelf. Dat staat in `record_1036572 example.ttl`.
+Fase C controleert daarnaast de adressen, locaties, rollen en typen gebruiksbeperking.
 
 Voer vanuit de projectmap de losse controles uit:
 
 ```bash
 python scripts/validate.py examples/bouwdossiers bouwdossiers
+python scripts/validate.py examples/bouwdossiers bouwdossiers-collectie --merge
 python scripts/validate.py examples/thesauri/adressen.ttl thesauri-adres
 python scripts/validate.py examples/thesauri/locaties.ttl thesauri-locatie
+python scripts/validate.py examples/thesauri/betrokkenheid.ttl thesauri-betrokkenheid
 python scripts/validate.py examples/bouwdossiers bouwdossiers-integraal --thesauri examples/thesauri
 ```
 
-Het profiel `bouwdossiers-integraal` verwacht het dossier en beide lijsten
+Het profiel `bouwdossiers-integraal` verwacht de records en de benodigde thesauri
 in één datagraaf. De test `pytest -q tests/test_shacl.py -k bouwdossier_integraal`
 voegt deze voorbeelden per dossier samen en controleert ook wat er gebeurt
 als een lijst ontbreekt.

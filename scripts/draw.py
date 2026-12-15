@@ -42,10 +42,10 @@ from rdflib.plugins.sparql import prepareQuery  # noqa: E402
 from scripts.validate import SHACL_DIR, find_shapes_file, load_shapes_with_imports, timestamp  # noqa: E402
 
 VARIANTS = [
-    "core", "newspapers", "newspapers-collectie", "bouwdossiers",
+    "core", "newspapers", "newspapers-collectie", "bouwdossiers", "bouwdossiers-collectie",
     "thesauri", "newspapers-integraal", "bouwdossiers-integraal",
     "thesauri-begrippen", "thesauri-pub", "thesauri-adres",
-    "thesauri-locatie", "thesauri-actor",
+    "thesauri-locatie", "thesauri-actor", "thesauri-betrokkenheid",
 ]
 COLLECTIONS = {v.removesuffix("-integraal") for v in VARIANTS if v.endswith("-integraal")}
 MODEL_DIRS = {
@@ -58,6 +58,7 @@ MODEL_DIRS = {
     "thesauri-adres": "thesauri/adressen",
     "thesauri-pub": "thesauri/publicaties",
     "thesauri-actor": "thesauri/actoren",
+    "thesauri-betrokkenheid": "thesauri/betrokkenheid",
 }
 
 
@@ -203,6 +204,17 @@ def relation_targets(graph, properties, boxes, levels):
     return {aliases.get(name, name) for name in targets}
 
 
+def inline_or_iri(graph, properties):
+    """Recognize a typed inline blank node with a separate IRI alternative."""
+    for ps in properties:
+        for head in graph.objects(ps, SH["or"]):
+            branches = list(graph.items(head))
+            if len(branches) == 2 and {graph.value(b, SH.nodeKind) for b in branches} == {SH.BlankNode, SH.IRI}:
+                return any((b, SH.nodeKind, SH.BlankNode) in graph and (b, SH["class"], None) in graph
+                           for b in branches)
+    return False
+
+
 def cardinality(lo, hi):
     return f"[{lo}]" if lo == hi else f"[{lo}..{hi if hi is not None else '*'}]"
 
@@ -280,7 +292,7 @@ def collect_model(graph: "Graph"):
     own_class = {}
     for s in conditional:
         classes = list(graph.objects(s, SH["class"]))
-        if len(classes) == 1 and classes[0] not in target_classes:
+        if len(classes) == 1 and classes[0] not in target_classes and classes[0] != SKOS.Concept:
             own_class[s] = classes[0]
     claims = Counter(own_class.values())
 
@@ -391,6 +403,8 @@ def collect_model(graph: "Graph"):
                 for dst in sorted(targets):
                     target_card = per_target.get(dst, card)
                     suffix = " (alternatief, totaal)" if alternative and dst not in per_target else ""
+                    if inline_or_iri(graph, pss):
+                        suffix = " (blank node of IRI)"
                     links.append((src, dst, f"{label} {target_card}{suffix}", "-->"))
             else:
                 types = {

@@ -1,6 +1,6 @@
 # Thesauri: gedeelde SKOS-regels
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-15 13:45:29 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-15 14:51:14 UTC. Wijzig de bron, niet dit bestand.
 
 [Alle modellen en werkwijze](../../README.md) · [Thesauri](../README.md) · [Voorbeeld](../../../examples/thesauri/locaties.ttl) · [Diagram openen](model.svg)
 
@@ -9,28 +9,32 @@
 ## Inhoud
 
 - [Validatieregels](#validatieregels)
-- [skos:Concept](#conceptshape)
+- [Beheerd begrip](#conceptshape)
 - [skos:ConceptScheme](#conceptschemeshape)
 
 ## Validatieregels
 
 De tabellen tonen de eisen van het volledige model. `[1]` betekent precies één, `[0..1]` optioneel en `[1..*]` minstens één. Waarschuwingen blokkeren de ingest niet.
 
-### Lijst
+### Thesaurus
 
 Profiel: [`thesauri-begrippen`](../../../shacl/thesauri/ldto-thesauri-begrippen.ttl)
 
 | Onderdeel | Controle | Regel |
 | --- | --- | --- |
-| [skos:Concept](#conceptshape) · `skos:prefLabel` | [Eis](../../../shacl/thesauri/ldto-thesauri-begrippen.ttl) | Een begrip heeft minstens één Nederlandstalige skos:prefLabel. |
+| [Beheerd begrip](#conceptshape) · `skos:prefLabel` | [Eis](../../../shacl/thesauri/ldto-thesauri-begrippen.ttl) | Een begrip heeft minstens één Nederlandstalige skos:prefLabel. |
 
 ## Entiteiten en verwijzingen
 
 <a id="conceptshape"></a>
 
-### skos:Concept
+### Beheerd begrip
+
+Beheerd begrip met eigen URI en thesauruslidmaatschap.
 
 [`ConceptShape`](../../../shacl/thesauri/ldto-thesauri-begrippen.ttl) · IRI
+
+Vereiste typen: `skos:Concept`.
 
 Patroon `^https://data\.razu\.nl/id/[^/]+/[^/]+$`
 

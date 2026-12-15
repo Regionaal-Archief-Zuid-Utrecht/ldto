@@ -1,20 +1,23 @@
 # Bouwdossiers
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-15 13:45:29 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-15 14:51:14 UTC. Wijzig de bron, niet dit bestand.
 
 [Alle modellen en werkwijze](../README.md) · [Voorbeeld](../../examples/bouwdossiers/README.md) · [Diagram openen](model.svg)
 
 ![Klassendiagram: Bouwdossiers](model.svg)
 
-[A · Bestand](bestand.svg) · [C · Integraal](integraal.svg)
+[A · Bestand](bestand.svg) · [B · Collectie](collectie.svg) · [C · Integraal](integraal.svg)
 
 ## Inhoud
 
 - [Validatieregels](#validatieregels)
-- [Actor-entry](#actorschemeentryshape)
+- [Aard betrokkenheid](#betrokkenheidshape)
 - [Archief](#archiefshape)
 - [Archiefstuk](#archiefstukshape)
-- [Betrokkene actor](#bouwdossieractorshape)
+- [Beheerd begrip](#conceptshape)
+- [Betrokken actor](#bouwdossieractorshape)
+- [Betrokken organisatie](#bouwdossierorganisatieshape)
+- [Betrokken persoon](#bouwdossierpersoonshape)
 - [Bouwdossierlocatie](#bouwdossierlocatieshape)
 - [Bronbestand](#bronbestandshape)
 - [Dossier](#dossiershape)
@@ -28,6 +31,7 @@
 - [bag:Pand](#pandshape)
 - [bag:Woonplaats](#woonplaatsentryshape)
 - [geo:Geometry](#geometryshape)
+- [ldto:Actor](#actorschemeentryshape)
 - [ldto:BeperkingGebruikGegevens](#beperkinggebruikgegevensshape)
 - [ldto:Bestand](#bestandshape)
 - [ldto:BetrokkeneGegevens](#betrokkenegegevensshape)
@@ -40,14 +44,12 @@
 - [premis:File](#premisfileshape)
 - [schema:Place](#plaatsshape)
 - [schema:PostalAddress](#adresshape)
-- [skos:Concept](#conceptshape)
 - [skos:ConceptScheme](#conceptschemeshape)
 - [Actor (verwijzing)](#actorrefshape)
 - [Aggregatieniveau (verwijzing)](#aggregatieniveaurefshape)
 - [Algoritme (verwijzing)](#algoritmerefshape)
 - [BeperkingGebruikType (verwijzing)](#beperkinggebruiktyperefshape)
 - [Bestandsformaat (verwijzing)](#bestandsformaatrefshape)
-- [Betrokkenheid (verwijzing)](#betrokkenheidrefshape)
 - [Classificatie (verwijzing)](#classificatierefshape)
 - [DekkingInTijdType (verwijzing)](#dekkingintijdtyperefshape)
 - [Perceel (verwijzing)](#perceelrefshape)
@@ -66,6 +68,7 @@ Profiel: [`bouwdossiers`](../../shacl/ldto-bouwdossiers.ttl)
 | --- | --- | --- |
 | ComponentShape | [Verboden](../../shacl/ldto-bouwdossiers.ttl) | Het aggregatieniveau Component is niet toegestaan bij bouwdossiers. |
 | [Archiefstuk](#archiefstukshape) · `ldto:archiefvormer` | [Waarschuwing](../../shacl/ldto-core.ttl) | ldto:archiefvormer hoort alleen op een informatieobject met ldto:aggregatieniveau 'archief' (<https://data.razu.nl/id/aggregatieniveau/62d05f1b8d586edb7da7f257be926705>). |
+| [Betrokken organisatie](#bouwdossierorganisatieshape) · `skos:prefLabel` | [Eis](../../shacl/ldto-bouwdossiers.ttl) | Een begrip heeft minstens één Nederlandstalige skos:prefLabel. |
 | [Bouwdossierlocatie](#bouwdossierlocatieshape) | [Eis](../../shacl/ldto-bouwdossiers.ttl) | Als bag:identificatie is ingevuld, moet er ook een owl:sameAs zijn. |
 | [Bouwdossierlocatie](#bouwdossierlocatieshape) | [Eis](../../shacl/ldto-bouwdossiers.ttl) | owl:sameAs moet gelijk zijn aan http://bag.basisregistraties.overheid.nl/bag/id/verblijfsobject/{bag:identificatie}. |
 | [Dossier](#dossiershape) · `ldto:archiefvormer` | [Waarschuwing](../../shacl/ldto-core.ttl) | ldto:archiefvormer hoort alleen op een informatieobject met ldto:aggregatieniveau 'archief' (<https://data.razu.nl/id/aggregatieniveau/62d05f1b8d586edb7da7f257be926705>). |
@@ -75,12 +78,26 @@ Profiel: [`bouwdossiers`](../../shacl/ldto-bouwdossiers.ttl)
 | [ldto:IdentificatieGegevens](#identificatiegegevensshape) · `rdfs:label` | [Waarschuwing](../../shacl/ldto-core.ttl) | Een rdfs:label is niet verplicht maar wel gewenst: geef het kenmerk context voor de gebruiker, bijvoorbeeld 'Inventarisnr. 325'. |
 | `bag:Verblijfsobject` · `schema:address` | [Waarschuwing](../../shacl/ldto-bouwdossiers.ttl) | Een adres-URI eindigt op een 16-cijferige nummeraanduiding of hist-{12 hex}. |
 
+### B · Collectie
+
+Profiel: [`bouwdossiers-collectie`](../../shacl/ldto-bouwdossiers-collectie.ttl)
+
+| Onderdeel | Controle | Regel |
+| --- | --- | --- |
+| [Archiefstuk](#archiefstukshape) · `ldto:isOnderdeelVan` | [Eis](../../shacl/collections/bouwdossiers/relaties.ttl) | Een Archiefstuk hoort rechtstreeks bij een aanwezig Dossier. |
+| [Dossier](#dossiershape) · `ldto:isOnderdeelVan` | [Eis](../../shacl/collections/bouwdossiers/relaties.ttl) | Een Dossier hoort bij een aanwezig Archief of een aanwezige Serie. |
+| [Serie](#serieshape) · `ldto:isOnderdeelVan` | [Eis](../../shacl/collections/bouwdossiers/relaties.ttl) | Een Serie hoort rechtstreeks bij een aanwezig Archief. |
+| [ldto:Bestand](#bestandshape) · `ldto:isRepresentatieVan` | [Eis](../../shacl/collections/bouwdossiers/relaties.ttl) | Een Bestand representeert een aanwezig Archiefstuk. |
+
 ### C · Integraal
 
 Profiel: [`bouwdossiers-integraal`](../../shacl/integraal/ldto-bouwdossiers-integraal.ttl)
 
 | Onderdeel | Controle | Regel |
 | --- | --- | --- |
+| [Archiefstuk](#archiefstukshape) · `ldto:beperkingGebruik` | [Eis](../../shacl/collections/bouwdossiers/koppelingen.ttl) | Minstens één beperkingstype per Archiefstuk moet behoren tot de collectie Auteursrecht. |
+| [Archiefstuk](#archiefstukshape) · `ldto:beperkingGebruik` | [Eis](../../shacl/collections/bouwdossiers/koppelingen.ttl) | Minstens één beperkingstype per Archiefstuk moet behoren tot de collectie Openbaarheid (Archiefwet). |
+| [Beheerd begrip](#conceptshape) · `skos:prefLabel` | [Eis](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) | Een begrip heeft minstens één Nederlandstalige skos:prefLabel. |
 | [Historisch adres](#historischadresshape) · `skos:note` | [Waarschuwing](../../shacl/thesauri/ldto-thesauri-adres.ttl) | Licht een historisch adres toe met skos:note. |
 | [Locatie (thesaurus)](#locatieshape) · `schema:name` | [Eis](../../shacl/thesauri/ldto-thesauri-locatie-basis.ttl) | Een locatie heeft een naam met taalcode, minstens in het Nederlands. |
 | [Openbare ruimte](#openbareruimteshape) | [Eis](../../shacl/thesauri/ldto-thesauri-adres.ttl) | Als bag:identificatie is ingevuld, moet er ook een owl:sameAs zijn. |
@@ -88,21 +105,28 @@ Profiel: [`bouwdossiers-integraal`](../../shacl/integraal/ldto-bouwdossiers-inte
 | [bag:Nummeraanduiding](#bagadresshape) | [Eis](../../shacl/thesauri/ldto-thesauri-adres.ttl) | De adres-URI en BAG-koppeling moeten overeenkomen met bag:identificatie. |
 | [bag:Woonplaats](#woonplaatsentryshape) | [Eis](../../shacl/thesauri/ldto-thesauri-locatie.ttl) | De BAG-koppeling moet overeenkomen met bag:identificatie. |
 | [bag:Woonplaats](#woonplaatsentryshape) · `skos:exactMatch` | [Eis](../../shacl/thesauri/ldto-thesauri-locatie.ttl) | Een woonplaats heeft precies één BAG-woonplaatskoppeling. |
-| [skos:Concept](#conceptshape) · `skos:prefLabel` | [Eis](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) | Een begrip heeft minstens één Nederlandstalige skos:prefLabel. |
+| [ldto:BetrokkeneGegevens](#betrokkenegegevensshape) · `ldto:betrokkeneTypeRelatie` | [Eis](../../shacl/collections/bouwdossiers/koppelingen.ttl) | De rol moet een bestaand begrip in de thesaurus Betrokkenheid zijn. |
 | `schema:PostalAddress` · `bag:huisnummertoevoeging` | [Waarschuwing](../../shacl/thesauri/ldto-thesauri-adres.ttl) | Huisnummertoevoeging is volgens de BAG maximaal 4 tekens |
 
 ## Entiteiten en verwijzingen
 
-<a id="actorschemeentryshape"></a>
+<a id="betrokkenheidshape"></a>
 
-### Actor-entry
+### Aard betrokkenheid
 
-entry in de actor-begrippenlijst
+De rol van een actor bij een informatieobject, bijvoorbeeld Aanvrager of Architect.
 
-[`ActorSchemeEntryShape`](../../shacl/thesauri/ldto-thesauri-actor.ttl) · [Actorthesaurus](../thesauri/actoren/README.md#actorschemeentryshape)
+[`BetrokkenheidShape`](../../shacl/thesauri/ldto-thesauri-betrokkenheid.ttl) · [Thesaurus Betrokkenheid](../thesauri/betrokkenheid/README.md#betrokkenheidshape)
 
-Vereiste typen (C · Integraal): `ldto:Actor`.
+Ook van toepassing: [Beheerd begrip](#conceptshape).
 
+Vereiste typen (C · Integraal): `skos:Concept`.
+
+Patroon `^https://data\.razu\.nl/id/betrokkenheid/[^/]+$`
+
+| Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
+| --- | --- | --- | --- | --- |
+| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [betrokkenheid/8e5fc881…](https://data.razu.nl/id/betrokkenheid/8e5fc8818e2acb55185b9330d81a3b53) |
 
 <a id="archiefshape"></a>
 
@@ -110,7 +134,7 @@ Vereiste typen (C · Integraal): `ldto:Actor`.
 
 aggregatieniveau = Archief
 
-[`ArchiefShape`](../../shacl/ldto-core.ttl)
+[`ArchiefShape`](../../shacl/ldto-core.ttl) · [ldto-bouwdossiers.ttl](../../shacl/ldto-bouwdossiers.ttl)
 
 Ook van toepassing: [ObjectShape](#objectshape), [ldto:Informatieobject](#informatieobjectshape).
 
@@ -120,6 +144,7 @@ Vereiste typen (A · Bestand): `ldto:Informatieobject`.
 | --- | --- | --- | --- | --- |
 | Archiefvormer<br>`ldto:archiefvormer` | A | [0..*] | [Actor (verwijzing)](#actorrefshape) | De organisatie die verantwoordelijk is voor het opmaken en/of ontvangen van het informatieobject. |
 | Beperking gebruik<br>`ldto:beperkingGebruik` | A | [0..*] | [ldto:BeperkingGebruikGegevens](#beperkinggebruikgegevensshape) | Een beperking die gesteld is aan het gebruik van het informatieobject. |
+| Is onderdeel van<br>`ldto:isOnderdeelVan` | A | **Verboden** | — | — |
 
 <a id="archiefstukshape"></a>
 
@@ -127,7 +152,7 @@ Vereiste typen (A · Bestand): `ldto:Informatieobject`.
 
 aggregatieniveau = Archiefstuk
 
-[`ArchiefstukShape`](../../shacl/ldto-core.ttl)
+[`ArchiefstukShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/bouwdossiers/koppelingen.ttl) · [ldto-bouwdossiers.ttl](../../shacl/ldto-bouwdossiers.ttl)
 
 Ook van toepassing: [ObjectShape](#objectshape), [ldto:Informatieobject](#informatieobjectshape).
 
@@ -136,22 +161,76 @@ Vereiste typen (A · Bestand): `ldto:Informatieobject`.
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
 | Archiefvormer<br>`ldto:archiefvormer` | A | [0..*] | — | De organisatie die verantwoordelijk is voor het opmaken en/of ontvangen van het informatieobject.<br>[Waarschuwing](#validatieregels) |
-| Beperking gebruik<br>`ldto:beperkingGebruik` | A | [0..*] | [ldto:BeperkingGebruikGegevens](#beperkinggebruikgegevensshape) | Een beperking die gesteld is aan het gebruik van het informatieobject. |
-| Is onderdeel van<br>`ldto:isOnderdeelVan` | A | [1..*] | [ldto:Informatieobject](#informatieobjectshape) of IRI | De direct bovenliggende aggregatie waar dit informatieobject onderdeel van is. |
+| Beperking gebruik<br>`ldto:beperkingGebruik` | A, C | [2..*] | [ldto:BeperkingGebruikGegevens](#beperkinggebruikgegevensshape) | Een beperking die gesteld is aan het gebruik van het informatieobject.<br>Leg per Archiefstuk minstens één auteursrechtelijke en één archiefwettelijke status vast, ook als er geen beperking geldt.<br>[1..*] via `ldto:beperkingGebruikType` / ^`skos:member` naar [beperkinggebruiktype/3e82de53…](https://data.razu.nl/id/beperkinggebruiktype/3e82de530014486e637ea9257088ccea)<br>[1..*] via `ldto:beperkingGebruikType` / ^`skos:member` naar [beperkinggebruiktype/45d3fea5…](https://data.razu.nl/id/beperkinggebruiktype/45d3fea5c7895348590a22f5134fd2d7) |
+| Is onderdeel van<br>`ldto:isOnderdeelVan` | A, B | [1] | [Dossier](#dossiershape) en IRI | De direct bovenliggende aggregatie waar dit informatieobject onderdeel van is. |
 
-<a id="bouwdossieractorshape"></a>
+<a id="conceptshape"></a>
 
-### Betrokkene actor
+### Beheerd begrip
 
-ldto:Actor als betrokkene bij een bouwdossier
+Beheerd begrip met eigen URI en thesauruslidmaatschap.
 
-[`BouwdossierActorShape`](../../shacl/ldto-bouwdossiers.ttl)
+[`ConceptShape`](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) · [Thesauri: gedeelde SKOS-regels](../thesauri/begrippen/README.md#conceptshape) · IRI
 
-Vereiste typen (A · Bestand): `ldto:Actor`.
+Vereiste typen (C · Integraal): `skos:Concept`.
+
+Patroon `^https://data\.razu\.nl/id/[^/]+/[^/]+$`
 
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
-| Naam<br>`pnv:hasName` | A | [1] | [pnv:PersonName](#personnameshape) | — |
+| `skos:altLabel` | C | [0..*] | `rdf:langString` of `xsd:string` | — |
+| `skos:description` | C | [0..*] | `rdf:langString` of `xsd:string` | — |
+| `skos:exactMatch` | C | [0..*] | IRI | — |
+| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | — |
+| `skos:note` | C | [0..*] | `rdf:langString` of `xsd:string` | — |
+| `skos:prefLabel` | C | [1..*] | `rdf:langString` | [1..*] met taalcode `nl` |
+
+<a id="bouwdossieractorshape"></a>
+
+### Betrokken actor
+
+De actor is een blank node in het dossier, geen verwijzing naar de actorthesaurus.
+
+[`BouwdossierActorShape`](../../shacl/ldto-bouwdossiers.ttl) · BlankNode
+
+Vereiste typen (A · Bestand): `ldto:Actor`.
+
+
+<a id="bouwdossierorganisatieshape"></a>
+
+### Betrokken organisatie
+
+Een bedrijf of andere organisatie zoals vermeld in dit dossier. Gebruik de organisatienaam als Nederlands voorkeurslabel, zonder persoonsvermelding of lidmaatschap van de actorthesaurus.
+
+[`BouwdossierOrganisatieShape`](../../shacl/ldto-bouwdossiers.ttl)
+
+Ook van toepassing: [Betrokken actor](#bouwdossieractorshape).
+
+Vereiste typen (A · Bestand): `schema:Organization`, `skos:Concept`.
+
+Uitgesloten type: `pico:PersonObservation`.
+
+| Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
+| --- | --- | --- | --- | --- |
+| `skos:inScheme` | A | **Verboden** | — | — |
+| `skos:prefLabel` | A | [1..*] | `rdf:langString` | [1..*] met taalcode `nl` |
+| `pnv:hasName` | A | **Verboden** | — | — |
+
+<a id="bouwdossierpersoonshape"></a>
+
+### Betrokken persoon
+
+Persoon zoals vermeld in dit dossier. Een aanvullende typering als pico:PersonObservation is mogelijk.
+
+[`BouwdossierPersoonShape`](../../shacl/ldto-bouwdossiers.ttl)
+
+Ook van toepassing: [Betrokken actor](#bouwdossieractorshape).
+
+Uitgesloten type: `schema:Organization`.
+
+| Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
+| --- | --- | --- | --- | --- |
+| Naam<br>`pnv:hasName` | A | [1] | [pnv:PersonName](#personnameshape) (blank node) of IRI | Alleen als de AVG niet meer speelt: een inline pnv:PersonName. Anders een URI naar de besloten persoonsnamenthesaurus. De openbare validatie controleert niet de inhoud van die thesaurus of de toepasselijkheid van de AVG. |
 
 <a id="bouwdossierlocatieshape"></a>
 
@@ -204,11 +283,11 @@ Vereiste typen (A · Bestand): `ldto:Informatieobject`.
 | --- | --- | --- | --- | --- |
 | Archiefvormer<br>`ldto:archiefvormer` | A | [0..*] | — | De organisatie die verantwoordelijk is voor het opmaken en/of ontvangen van het informatieobject.<br>[Waarschuwing](#validatieregels) |
 | Beperking gebruik<br>`ldto:beperkingGebruik` | A | [0..*] | [ldto:BeperkingGebruikGegevens](#beperkinggebruikgegevensshape) | Een beperking die gesteld is aan het gebruik van het informatieobject. |
-| Betrokkene<br>`ldto:betrokkene` | A | [0..*] | [ldto:BetrokkeneGegevens](#betrokkenegegevensshape) | Persoon of organisatie die relevant is binnen de context van het ontstaan en gebruik van dit informatieobject, anders dan de archiefvormer. |
+| Betrokkene<br>`ldto:betrokkene` | A | [0..*] | [ldto:BetrokkeneGegevens](#betrokkenegegevensshape) | Alleen op dossierniveau. Een dossier kan nul of meer betrokkenen hebben, naast de archiefvormer. |
 | Classificatie<br>`ldto:classificatie` | A | [1..*] | [Classificatie (verwijzing)](#classificatierefshape) | Ordening van informatieobjecten in een logisch verband, zoals vastgelegd in een classificatieschema.<br>vereist: [soort/83f5430a…](https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c) |
 | Dekking in ruimte<br>`ldto:dekkingInRuimte` | A | [1..*] | [Bouwdossierlocatie](#bouwdossierlocatieshape) | Plaats of locatie waar de inhoud van het informatieobject betrekking op heeft. |
 | Identificatie<br>`ldto:identificatie` | A | [1..*] | [ldto:IdentificatieGegevens](#identificatiegegevensshape) | Gegevens waarmee het object geïdentificeerd kan worden. |
-| Is onderdeel van<br>`ldto:isOnderdeelVan` | A | [1..*] | [ldto:Informatieobject](#informatieobjectshape) of IRI | De direct bovenliggende aggregatie waar dit informatieobject onderdeel van is. |
+| Is onderdeel van<br>`ldto:isOnderdeelVan` | A, B | [1] | ([Archief](#archiefshape) of [Serie](#serieshape)) en IRI | De direct bovenliggende aggregatie waar dit informatieobject onderdeel van is. |
 
 <a id="historischadresshape"></a>
 
@@ -218,7 +297,7 @@ adres met hist-URI
 
 [`HistorischAdresShape`](../../shacl/thesauri/ldto-thesauri-adres.ttl) · [Adresthesaurus](../thesauri/adressen/README.md#historischadresshape)
 
-Ook van toepassing: [Locatie (thesaurus)](#locatieshape), [schema:PostalAddress](#adresshape), [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape), [Locatie (thesaurus)](#locatieshape), [schema:PostalAddress](#adresshape).
 
 Uitgesloten type: `bag:Nummeraanduiding`.
 
@@ -236,7 +315,7 @@ Fysieke of online plaats in de ruimte.
 
 [`LocatieShape`](../../shacl/thesauri/ldto-thesauri-locatie-basis.ttl) · [Locatiethesaurus: plaatsen, regio’s en woonplaatsen](../thesauri/locaties/README.md#locatieshape)
 
-Ook van toepassing: [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape).
 
 Vereiste typen (C · Integraal): `ldto:Locatie`, `skos:Concept`.
 
@@ -293,7 +372,7 @@ Vereiste typen (C · Integraal): `geo:Geometry`.
 
 aggregatieniveau = Serie
 
-[`SerieShape`](../../shacl/ldto-core.ttl)
+[`SerieShape`](../../shacl/ldto-core.ttl) · [ldto-bouwdossiers.ttl](../../shacl/ldto-bouwdossiers.ttl)
 
 Ook van toepassing: [ObjectShape](#objectshape), [ldto:Informatieobject](#informatieobjectshape).
 
@@ -303,7 +382,7 @@ Vereiste typen (A · Bestand): `ldto:Informatieobject`.
 | --- | --- | --- | --- | --- |
 | Archiefvormer<br>`ldto:archiefvormer` | A | [0..*] | — | De organisatie die verantwoordelijk is voor het opmaken en/of ontvangen van het informatieobject.<br>[Waarschuwing](#validatieregels) |
 | Beperking gebruik<br>`ldto:beperkingGebruik` | A | [0..*] | [ldto:BeperkingGebruikGegevens](#beperkinggebruikgegevensshape) | Een beperking die gesteld is aan het gebruik van het informatieobject. |
-| Is onderdeel van<br>`ldto:isOnderdeelVan` | A | [1..*] | [ldto:Informatieobject](#informatieobjectshape) of IRI | De direct bovenliggende aggregatie waar dit informatieobject onderdeel van is. |
+| Is onderdeel van<br>`ldto:isOnderdeelVan` | A, B | [1] | [Archief](#archiefshape) en IRI | De direct bovenliggende aggregatie waar dit informatieobject onderdeel van is. |
 
 <a id="bagadresshape"></a>
 
@@ -313,7 +392,7 @@ adres met nummeraanduiding
 
 [`BAGAdresShape`](../../shacl/thesauri/ldto-thesauri-adres.ttl) · [Adresthesaurus](../thesauri/adressen/README.md#bagadresshape)
 
-Ook van toepassing: [Locatie (thesaurus)](#locatieshape), [schema:PostalAddress](#adresshape), [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape), [Locatie (thesaurus)](#locatieshape), [schema:PostalAddress](#adresshape).
 
 Vereiste typen (C · Integraal): `bag:Nummeraanduiding`.
 
@@ -345,7 +424,7 @@ bag:Woonplaats met skos:inScheme
 
 [`WoonplaatsEntryShape`](../../shacl/thesauri/ldto-thesauri-locatie.ttl) · [Locatiethesaurus: plaatsen, regio’s en woonplaatsen](../thesauri/locaties/README.md#woonplaatsentryshape)
 
-Ook van toepassing: [Locatie (thesaurus)](#locatieshape), [schema:Place](#plaatsshape), [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape), [Locatie (thesaurus)](#locatieshape), [schema:Place](#plaatsshape).
 
 Vereiste typen (C · Integraal): `bag:Woonplaats`.
 
@@ -371,6 +450,22 @@ Vereiste typen (A · Bestand): `geo:Geometry`.
 | `geo:crs` | A | [1] | — | vereist: `<http://www.opengis.net/def/crs/OGC/1.3/CRS84>` |
 | `rdfs:label` | A | [1] | `rdf:langString` of `xsd:string` | — |
 
+<a id="actorschemeentryshape"></a>
+
+### ldto:Actor
+
+Beheerde actor met een eigen URI in de actorthesaurus.
+
+[`ActorSchemeEntryShape`](../../shacl/thesauri/ldto-thesauri-actor.ttl) · [Actorthesaurus](../thesauri/actoren/README.md#actorschemeentryshape)
+
+Ook van toepassing: [Beheerd begrip](#conceptshape).
+
+Vereiste typen (C · Integraal): `ldto:Actor`.
+
+| Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
+| --- | --- | --- | --- | --- |
+| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [actor/bd486712…](https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e) |
+
 <a id="beperkinggebruikgegevensshape"></a>
 
 ### ldto:BeperkingGebruikGegevens
@@ -380,7 +475,7 @@ Vereiste typen (A · Bestand): `geo:Geometry`.
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
 | Termijn<br>`ldto:beperkingGebruikTermijn` | A | [0..1] | [ldto:TermijnGegevens](#termijngegevensshape) | De termijn waarbinnen de beperking op het gebruik van toepassing is. |
-| beperkingGebruikType<br>`ldto:beperkingGebruikType` | A | [1] | [BeperkingGebruikType (verwijzing)](#beperkinggebruiktyperefshape) | Typering van de beperking. Op grond waarvan bepaald kan worden wie toegang heeft tot het informatieobject en welke voorwaarden op het gebruik van toepassing zijn. |
+| beperkingGebruikType<br>`ldto:beperkingGebruikType` | A, C | [1] | [BeperkingGebruikType (verwijzing)](#beperkinggebruiktyperefshape) | Typering van de beperking. Op grond waarvan bepaald kan worden wie toegang heeft tot het informatieobject en welke voorwaarden op het gebruik van toepassing zijn. |
 
 <a id="bestandshape"></a>
 
@@ -388,7 +483,7 @@ Vereiste typen (A · Bestand): `geo:Geometry`.
 
 Een geordende verzameling van gegevens in elektronische vorm, die door een elektronisch apparaat onder één naam kan worden behandeld en aangesproken.
 
-[`BestandShape`](../../shacl/ldto-core.ttl)
+[`BestandShape`](../../shacl/ldto-core.ttl) · [ldto-bouwdossiers.ttl](../../shacl/ldto-bouwdossiers.ttl)
 
 Ook van toepassing: [ObjectShape](#objectshape).
 
@@ -400,19 +495,21 @@ Ook van toepassing: [ObjectShape](#objectshape).
 | URL bestand<br>`ldto:URLBestand` | A | [1] | [premis:File](#premisfileshape) en IRI | Actuele verwijzing naar het bestand. |
 | Bestandsformaat<br>`ldto:bestandsformaat` | A | [1] | [Bestandsformaat (verwijzing)](#bestandsformaatrefshape) | De manier waarop de informatie in een computerbestand binair gecodeerd is. |
 | Checksum<br>`ldto:checksum` | A | [1..*] | [ldto:ChecksumGegevens](#checksumgegevensshape) | Gegevens om te bepalen of het bestand beschadigd of gewijzigd is. |
-| Is representatie van<br>`ldto:isRepresentatieVan` | A | [1] | [ldto:Informatieobject](#informatieobjectshape) of IRI | Verwijzing naar het informatieobject waarvan het bestand een (deel van de) fysieke representatie van is. |
+| Is representatie van<br>`ldto:isRepresentatieVan` | A, B | [1] | [Archiefstuk](#archiefstukshape) en IRI | Verwijzing naar het informatieobject waarvan het bestand een (deel van de) fysieke representatie van is. |
 | Omvang<br>`ldto:omvang` | A | [1] | `xsd:integer` | Aantal bytes in het bestand. |
 
 <a id="betrokkenegegevensshape"></a>
 
 ### ldto:BetrokkeneGegevens
 
+Een betrokkene verbindt op dossierniveau één actor aan één rol. Geen specifieke rol is verplicht.
+
 [`BetrokkeneGegevensShape`](../../shacl/ldto-bouwdossiers.ttl)
 
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
-| Actor<br>`ldto:betrokkeneActor` | A | [1] | [Actor (verwijzing)](#actorrefshape) | De persoon of organisatie die betrokken is bij het informatieobject. |
-| Type relatie<br>`ldto:betrokkeneTypeRelatie` | A | [1] | [Betrokkenheid (verwijzing)](#betrokkenheidrefshape) | Typering van de betrokkenheid van de actor bij het informatieobject. |
+| Actor<br>`ldto:betrokkeneActor` | A | [1] | [Betrokken organisatie](#bouwdossierorganisatieshape) of [Betrokken persoon](#bouwdossierpersoonshape) | De persoon of organisatie die betrokken is bij het informatieobject. |
+| Type relatie<br>`ldto:betrokkeneTypeRelatie` | A, C | [1] | [Aard betrokkenheid](#betrokkenheidshape) en IRI | URI van een rol uit de thesaurus Betrokkenheid.<br>patroon `^https://data\.razu\.nl/id/betrokkenheid/[^/]+$` |
 
 <a id="checksumgegevensshape"></a>
 
@@ -456,13 +553,13 @@ Ook van toepassing: [ObjectShape](#objectshape).
 
 Een op zichzelf staand geheel van gegevens met een eigen identiteit.
 
-[`InformatieobjectShape`](../../shacl/ldto-core.ttl)
+[`InformatieobjectShape`](../../shacl/ldto-core.ttl) · [ldto-bouwdossiers.ttl](../../shacl/ldto-bouwdossiers.ttl)
 
 Ook van toepassing: [ObjectShape](#objectshape).
 
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
-| Aggregatieniveau<br>`ldto:aggregatieniveau` | A | [1] | [Aggregatieniveau (verwijzing)](#aggregatieniveaurefshape) | Het aggregatieniveau van het informatieobject. |
+| Aggregatieniveau<br>`ldto:aggregatieniveau` | A | [1] | [Aggregatieniveau (verwijzing)](#aggregatieniveaurefshape) | Het aggregatieniveau van het informatieobject.<br>keuze uit: [aggregatieniveau/62d05f1b…](https://data.razu.nl/id/aggregatieniveau/62d05f1b8d586edb7da7f257be926705), [aggregatieniveau/cd4b9482…](https://data.razu.nl/id/aggregatieniveau/cd4b9482eadd1fea35dbf01c9a05b093), [aggregatieniveau/f1a7b0e4…](https://data.razu.nl/id/aggregatieniveau/f1a7b0e450eb0d62469cf223e5727b04), [aggregatieniveau/96f7399f…](https://data.razu.nl/id/aggregatieniveau/96f7399fb1c5d3b7d2acdc48dac3d71e) |
 | Classificatie<br>`ldto:classificatie` | A | [1..*] | [Classificatie (verwijzing)](#classificatierefshape) | Ordening van informatieobjecten in een logisch verband, zoals vastgelegd in een classificatieschema. |
 | Dekking in tijd<br>`ldto:dekkingInTijd` | A | [1..*] | [ldto:DekkingInTijdGegevens](#dekkingintijdgegevensshape) | Een tijdstip of de periode waarop de inhoud van het informatieobject betrekking heeft. |
 | Is onderdeel van<br>`ldto:isOnderdeelVan` | A | [0..*] | [ldto:Informatieobject](#informatieobjectshape) of IRI | De direct bovenliggende aggregatie waar dit informatieobject onderdeel van is. |
@@ -516,7 +613,7 @@ begrip in de locatiethesaurus
 
 [`PlaatsShape`](../../shacl/thesauri/ldto-thesauri-plaats.ttl) · [Locatiethesaurus: plaatsen, regio’s en woonplaatsen](../thesauri/locaties/README.md#plaatsshape)
 
-Ook van toepassing: [Locatie (thesaurus)](#locatieshape), [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape), [Locatie (thesaurus)](#locatieshape).
 
 Vereiste typen (C · Integraal): `schema:Place`.
 
@@ -533,7 +630,7 @@ Patroon `^https://data\.razu\.nl/id/locatie/[^/]+$`
 
 [`AdresShape`](../../shacl/thesauri/ldto-thesauri-adres.ttl) · [Adresthesaurus](../thesauri/adressen/README.md#adresshape)
 
-Ook van toepassing: [Locatie (thesaurus)](#locatieshape), [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape), [Locatie (thesaurus)](#locatieshape).
 
 Vereiste typen (C · Integraal): `schema:PostalAddress`.
 
@@ -548,23 +645,6 @@ Patroon `^https://data\.razu\.nl/id/adres/([0-9]{16}|hist-[0-9a-f]{12})$`
 | `bag:ligtIn` | C | [1] | [schema:Place](#plaatsshape) en IRI | patroon `^https://data\.razu\.nl/id/locatie/[^/]+$` |
 | `bag:postcode` | C | [0..1] | `xsd:string` | patroon `^[1-9][0-9]{3}[A-Z]{2}$` |
 | `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [adres/adressen…](https://data.razu.nl/id/adres/adressenlijst) |
-
-<a id="conceptshape"></a>
-
-### skos:Concept
-
-[`ConceptShape`](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) · [Thesauri: gedeelde SKOS-regels](../thesauri/begrippen/README.md#conceptshape) · IRI
-
-Patroon `^https://data\.razu\.nl/id/[^/]+/[^/]+$`
-
-| Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
-| --- | --- | --- | --- | --- |
-| `skos:altLabel` | C | [0..*] | `rdf:langString` of `xsd:string` | — |
-| `skos:description` | C | [0..*] | `rdf:langString` of `xsd:string` | — |
-| `skos:exactMatch` | C | [0..*] | IRI | — |
-| `skos:inScheme` | C | [1] | [skos:ConceptScheme](#conceptschemeshape) | — |
-| `skos:note` | C | [0..*] | `rdf:langString` of `xsd:string` | — |
-| `skos:prefLabel` | C | [1..*] | `rdf:langString` | [1..*] met taalcode `nl` |
 
 <a id="conceptschemeshape"></a>
 
@@ -588,7 +668,7 @@ Verwijzing naar een actor (archiefvormer, betrokkene): een ldto:Actor- of skos:C
 
 [`ActorRefShape`](../../shacl/ldto-core.ttl)
 
-Alternatieven (A · Bestand): `ldto:Actor` of [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/actor/`.
+Alternatieven (A · Bestand): [ldto:Actor](#actorschemeentryshape) of `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/actor/`.
 
 
 <a id="aggregatieniveaurefshape"></a>
@@ -599,7 +679,7 @@ Verwijzing naar een aggregatieniveau: een skos:Concept-node of een IRI uit https
 
 [`AggregatieniveauRefShape`](../../shacl/ldto-core.ttl)
 
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/aggregatieniveau/`.
+Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/aggregatieniveau/`.
 
 
 <a id="algoritmerefshape"></a>
@@ -610,7 +690,7 @@ Verwijzing naar een checksum-algoritme: een skos:Concept-node of een IRI uit htt
 
 [`AlgoritmeRefShape`](../../shacl/ldto-core.ttl)
 
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/algoritme/`.
+Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/algoritme/`.
 
 
 <a id="beperkinggebruiktyperefshape"></a>
@@ -619,10 +699,15 @@ Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `
 
 Verwijzing naar een beperkingGebruikType: een skos:Concept-node of een IRI uit https://data.razu.nl/id/beperkinggebruiktype/.
 
-[`BeperkingGebruikTypeRefShape`](../../shacl/ldto-core.ttl)
+[`BeperkingGebruikTypeRefShape`](../../shacl/ldto-core.ttl) · [ldto-gebruiksbeperkingen.ttl](../../shacl/common/ldto-gebruiksbeperkingen.ttl)
 
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/beperkinggebruiktype/`.
+Vereiste typen (C · Integraal): `skos:Concept`.
 
+Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/beperkinggebruiktype/`.
+
+| Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
+| --- | --- | --- | --- | --- |
+| `skos:inScheme` | C | [1..*] | — | vereist: [beperkinggebruiktype/eec50697…](https://data.razu.nl/id/beperkinggebruiktype/eec50697074c187a5e279dbd44252ad1) |
 
 <a id="bestandsformaatrefshape"></a>
 
@@ -632,18 +717,7 @@ Verwijzing naar een bestandsformaat: een skos:Concept-node of een IRI uit https:
 
 [`BestandsformaatRefShape`](../../shacl/ldto-core.ttl)
 
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/bestandsformaat/`.
-
-
-<a id="betrokkenheidrefshape"></a>
-
-### Betrokkenheid (verwijzing)
-
-Verwijzing naar een type betrokkenheid: een skos:Concept-node of een IRI uit https://data.razu.nl/id/betrokkenheid/.
-
-[`BetrokkenheidRefShape`](../../shacl/ldto-bouwdossiers.ttl)
-
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/betrokkenheid/`.
+Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/bestandsformaat/`.
 
 
 <a id="classificatierefshape"></a>
@@ -654,7 +728,7 @@ Verwijzing naar een classificatie ('soort'): een skos:Concept-node of een IRI ui
 
 [`ClassificatieRefShape`](../../shacl/ldto-core.ttl)
 
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/soort/`.
+Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/soort/`.
 
 
 <a id="dekkingintijdtyperefshape"></a>
@@ -665,7 +739,7 @@ Verwijzing naar een dekkingInTijdType: een skos:Concept-node of een IRI uit http
 
 [`DekkingInTijdTypeRefShape`](../../shacl/ldto-core.ttl)
 
-Alternatieven (A · Bestand): [skos:Concept](#conceptshape) of IRI met patroon `^https://data\.razu\.nl/id/dekkingintijdtype/`.
+Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.razu\.nl/id/dekkingintijdtype/`.
 
 
 <a id="perceelrefshape"></a>

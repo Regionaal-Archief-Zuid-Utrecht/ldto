@@ -3,25 +3,29 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Profiel — bron: shacl/thesauri/ldto-thesauri-pub.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 13:38:01 UTC
-class "schema:Newspaper" {
-  schema:name : xsd:string [1]
-  skos:inScheme : = <https://data.razu.nl/id/pub/f9021d3b9db7ec22f16ac2ecf2b2a757> [1]
-}
-class "skos:Concept" {
+caption Profiel — bron: shacl/thesauri/ldto-thesauri-pub.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 14:33:05 UTC
+class "Beheerd begrip" <<conditioneel>> {
+  <i>Beheerd begrip met eigen URI en thesauruslidmaatschap.</i>
+  --
   skos:altLabel : rdf:langString or xsd:string [0..*]
   skos:description : rdf:langString or xsd:string [0..*]
   skos:exactMatch : IRI [0..*]
   skos:note : rdf:langString or xsd:string [0..*]
   skos:prefLabel : rdf:langString [1..*]
 }
+class "schema:Newspaper" {
+  schema:name : xsd:string [1]
+  skos:inScheme : = <https://data.razu.nl/id/pub/f9021d3b9db7ec22f16ac2ecf2b2a757> [1]
+}
 class "skos:ConceptScheme" {
   dcterms:hasFormat : IRI [1]
   skos:description : rdf:langString or xsd:string [1..*]
   skos:prefLabel : rdf:langString or xsd:string [1..*]
 }
+"Beheerd begrip" <|-- "schema:Newspaper"
+"Beheerd begrip" --> "skos:ConceptScheme" : skos:inScheme [1]
+"skos:Concept" <|-- "Beheerd begrip"
 "skos:Concept" <|-- "schema:Newspaper"
-"skos:Concept" --> "skos:ConceptScheme" : skos:inScheme [1]
 package "Legenda" <<frame>> {
     class "A" as leg0a
     class "B" as leg0b

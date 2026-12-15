@@ -5,19 +5,52 @@
 @prefix owl:      <http://www.w3.org/2002/07/owl#> .
 @prefix ldto:     <https://data.razu.nl/def/ldto/> .
 @prefix ldto_sh:  <https://data.razu.nl/def/ldto-shacl/> .
-@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms:  <http://purl.org/dc/terms/> .
 @prefix schema:   <http://schema.org/> .
 @prefix bag:      <http://bag.basisregistraties.overheid.nl/def/bag#> .
 @prefix geo:      <http://www.opengis.net/ont/geosparql#> .
 @prefix pnv:      <https://w3id.org/pnv#> .
+@prefix pico:     <https://personsincontext.org/model#> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix niveau:   <https://data.razu.nl/id/aggregatieniveau/> .
 
 ldto_sh:bouwdossiers
     a owl:Ontology ;
-    owl:imports ldto_sh:core, ldto_sh:geometrie ;
+    owl:imports ldto_sh:core, ldto_sh:geometrie, ldto_sh:voorkeurslabel ;
     rdfs:label "LDTO bouwdossiers SHACL shapes" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
     rdfs:comment "SHACL shapes voor bouwdossiers/bouwvergunningen. Importeert ldto-core en verrijkt die met bouwdossier-specifieke shapes. Alle shapes zijn afgebakend op bouwdossiers, zodat dit profiel met andere profielen gecombineerd kan worden." .
+
+ldto_sh:InformatieobjectShape sh:property [
+    sh:path ldto:aggregatieniveau ;
+    sh:in ( niveau:62d05f1b8d586edb7da7f257be926705
+            niveau:cd4b9482eadd1fea35dbf01c9a05b093
+            niveau:f1a7b0e450eb0d62469cf223e5727b04
+            niveau:96f7399fb1c5d3b7d2acdc48dac3d71e ) ;
+] .
+
+ldto_sh:ArchiefShape sh:property [ sh:path ldto:isOnderdeelVan ; sh:maxCount 0 ] .
+
+# De kern vereist al minstens één ouder voor ieder niveau onder Archief.
+ldto_sh:BouwOuderShape a sh:PropertyShape ;
+    sh:path ldto:isOnderdeelVan ; sh:maxCount 1 ; sh:nodeKind sh:IRI .
+ldto_sh:BouwSerieOuderShape a sh:PropertyShape ; sh:path ldto:isOnderdeelVan .
+ldto_sh:BouwDossierOuderShape a sh:PropertyShape ; sh:path ldto:isOnderdeelVan .
+ldto_sh:BouwStukOuderShape a sh:PropertyShape ; sh:path ldto:isOnderdeelVan .
+ldto_sh:BouwRepresentatieShape a sh:PropertyShape ;
+    sh:path ldto:isRepresentatieVan ; sh:nodeKind sh:IRI .
+
+ldto_sh:SerieShape sh:property ldto_sh:BouwOuderShape, ldto_sh:BouwSerieOuderShape .
+ldto_sh:DossierShape sh:property ldto_sh:BouwOuderShape, ldto_sh:BouwDossierOuderShape .
+ldto_sh:ArchiefstukShape
+    sh:property ldto_sh:BouwOuderShape, ldto_sh:BouwStukOuderShape ;
+    sh:property [
+        sh:path ldto:beperkingGebruik ;
+        sh:minCount 2 ;
+        sh:description "Leg per Archiefstuk minstens één auteursrechtelijke en één archiefwettelijke status vast, ook als er geen beperking geldt."@nl ;
+        sh:message "Een Archiefstuk in een bouwdossier vereist minstens twee gebruiksbeperkingen."@nl ;
+    ] .
+ldto_sh:BestandShape sh:property ldto_sh:BouwRepresentatieShape .
 
 ldto_sh:ComponentShape
     sh:not [ sh:class ldto:Informatieobject ] ;
@@ -49,7 +82,7 @@ ldto_sh:DossierShape
     ] ;
     sh:property [
         sh:name "Betrokkene" ;
-        sh:description "Persoon of organisatie die relevant is binnen de context van het ontstaan en gebruik van dit informatieobject, anders dan de archiefvormer." ;
+        sh:description "Alleen op dossierniveau. Een dossier kan nul of meer betrokkenen hebben, naast de archiefvormer."@nl ;
         a sh:PropertyShape ;
         sh:path ldto:betrokkene ;
         sh:minCount 0 ;
@@ -250,21 +283,22 @@ ldto_sh:GeometryShape
     ] ;
     sh:property ldto_sh:WKTPropertyShape, ldto_sh:CRSPropertyShape .
 
-# - betrokkenen en hun namen:
+# Ook een bestand of een ongetypeerde resource mag geen betrokkenen dragen.
+[] a sh:NodeShape ;
+    sh:targetSubjectsOf ldto:betrokkene ;
+    sh:class ldto:Informatieobject ;
+    sh:property [
+        sh:path ldto:aggregatieniveau ;
+        sh:hasValue niveau:f1a7b0e450eb0d62469cf223e5727b04 ;
+        sh:message "Betrokkenen worden alleen bij een Dossier vastgelegd."@nl ;
+    ] .
 
 ldto_sh:BetrokkeneGegevensShape
     sh:name "BetrokkeneGegevens" ;
     a sh:NodeShape ;
     sh:targetClass ldto:BetrokkeneGegevens ;
-    sh:property [
-        sh:name "Type relatie" ;
-        sh:description "Typering van de betrokkenheid van de actor bij het informatieobject." ;
-        a sh:PropertyShape ;
-        sh:path ldto:betrokkeneTypeRelatie ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:node ldto_sh:BetrokkenheidRefShape
-    ] ;
+    sh:description "Een betrokkene verbindt op dossierniveau één actor aan één rol. Geen specifieke rol is verplicht."@nl ;
+    sh:property ldto_sh:BouwRolShape ;
     sh:property [
         sh:name "Actor" ;
         sh:description "De persoon of organisatie die betrokken is bij het informatieobject." ;
@@ -272,48 +306,56 @@ ldto_sh:BetrokkeneGegevensShape
         sh:path ldto:betrokkeneActor ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:node ldto_sh:ActorRefShape
+        sh:or (
+            [ sh:node ldto_sh:BouwdossierPersoonShape ]
+            [ sh:node ldto_sh:BouwdossierOrganisatieShape ]
+        ) ;
+        sh:message "Een betrokkene is een lokale persoon met pnv:hasName of een lokale organisatie met skos:prefLabel."@nl ;
     ] .
 
-ldto_sh:BetrokkenheidRefShape
-    sh:name "Betrokkenheid (verwijzing)" ;
-    a sh:NodeShape ;
-    rdfs:comment "Verwijzing naar een type betrokkenheid: een skos:Concept-node of een IRI uit https://data.razu.nl/id/betrokkenheid/." ;
-    sh:or (
-        [ sh:class skos:Concept ]
-        [ sh:and (
-            [ sh:nodeKind sh:IRI ]
-            [ sh:pattern "^https://data\\.razu\\.nl/id/betrokkenheid/" ]
-        ) ]
-    ) .
+ldto_sh:BouwRolShape
+    a sh:PropertyShape ;
+    sh:name "Type relatie" ;
+    sh:description "URI van een rol uit de thesaurus Betrokkenheid."@nl ;
+    sh:path ldto:betrokkeneTypeRelatie ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "^https://data\\.razu\\.nl/id/betrokkenheid/[^/]+$" .
 
-# - personen:
-
-# Een ldto:Actor die als betrokkene bij een bouwdossier is beschreven (zoals
-# de aanvrager van een vergunning) heeft altijd één pnv:hasName naar een
-# pnv:PersonName.
 ldto_sh:BouwdossierActorShape
-    sh:name "Betrokkene actor" ;
-    sh:description "ldto:Actor als betrokkene bij een bouwdossier" ;
+    sh:name "Betrokken actor" ;
+    sh:description "De actor is een blank node in het dossier, geen verwijzing naar de actorthesaurus."@nl ;
     a sh:NodeShape ;
-    sh:target [
-        a sh:SPARQLTarget ;
-        sh:select """
-            SELECT ?this
-            WHERE {
-                ?io <https://data.razu.nl/def/ldto/classificatie> <https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c> ;
-                    <https://data.razu.nl/def/ldto/betrokkene> ?betrokkene .
-                ?betrokkene <https://data.razu.nl/def/ldto/betrokkeneActor> ?this .
-                ?this a <https://data.razu.nl/def/ldto/Actor> .
-            }
-        """ ;
-    ] ;
-    sh:class ldto:Actor ;
+    sh:nodeKind sh:BlankNode ;
+    sh:class ldto:Actor .
+
+ldto_sh:BouwdossierOrganisatieShape
+    a sh:NodeShape ;
+    sh:name "Betrokken organisatie" ;
+    sh:description "Een bedrijf of andere organisatie zoals vermeld in dit dossier. Gebruik de organisatienaam als Nederlands voorkeurslabel, zonder persoonsvermelding of lidmaatschap van de actorthesaurus."@nl ;
+    sh:node ldto_sh:BouwdossierActorShape ;
+    sh:class schema:Organization, skos:Concept ;
+    sh:not [ sh:class pico:PersonObservation ] ;
+    sh:property ldto_sh:VoorkeurslabelShape ;
+    sh:property [ sh:path skos:inScheme ; sh:maxCount 0 ] ;
+    sh:property [ sh:path pnv:hasName ; sh:maxCount 0 ] .
+
+ldto_sh:BouwdossierPersoonShape
+    a sh:NodeShape ;
+    sh:name "Betrokken persoon" ;
+    sh:description "Persoon zoals vermeld in dit dossier. Een aanvullende typering als pico:PersonObservation is mogelijk."@nl ;
+    sh:node ldto_sh:BouwdossierActorShape ;
+    sh:not [ sh:class schema:Organization ] ;
     sh:property [
         sh:name "Naam" ;
+        sh:description "Alleen als de AVG niet meer speelt: een inline pnv:PersonName. Anders een URI naar de besloten persoonsnamenthesaurus. De openbare validatie controleert niet de inhoud van die thesaurus of de toepasselijkheid van de AVG."@nl ;
         a sh:PropertyShape ;
         sh:path pnv:hasName ;
-        sh:class pnv:PersonName ;
+        sh:or (
+            [ sh:nodeKind sh:BlankNode ; sh:class pnv:PersonName ]
+            [ sh:nodeKind sh:IRI ]
+        ) ;
         sh:minCount 1 ;
         sh:maxCount 1
     ] .

@@ -23,6 +23,7 @@ ldto_sh:NewspaperShape
     sh:name "Newspaper" ;
     a sh:NodeShape ;
     sh:targetClass schema:Newspaper ;
+    sh:node ldto_sh:ConceptShape ;
     sh:class skos:Concept ;
     sh:property [
         sh:path skos:inScheme ;

@@ -9,6 +9,7 @@
 
 ldto_sh:thesauri-begrippen
     a owl:Ontology ;
+    owl:imports ldto_sh:voorkeurslabel ;
     rdfs:label "LDTO thesauri: begrippenlijsten (skos)" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
     rdfs:comment "Generieke skos-shapes: elke begrippenlijst (skos:ConceptScheme) en elk begrip (skos:Concept) in de RAZU-thesauri." .
@@ -17,24 +18,33 @@ ldto_sh:thesauri-begrippen
 # en hoort in precies één schema.
 
 ldto_sh:ConceptShape
-    sh:name "Begrip" ;
+    sh:name "Beheerd begrip" ;
     a sh:NodeShape ;
-    sh:targetClass skos:Concept ;
+    sh:class skos:Concept ;
+    sh:description "Beheerd begrip met eigen URI en thesauruslidmaatschap."@nl ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            PREFIX ldto: <https://data.razu.nl/def/ldto/>
+            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            PREFIX schema: <http://schema.org/>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT DISTINCT ?this WHERE {
+                ?this a/rdfs:subClassOf* skos:Concept .
+                FILTER NOT EXISTS {
+                    ?dossier ldto:betrokkene/ldto:betrokkeneActor ?this ;
+                        ldto:aggregatieniveau <https://data.razu.nl/id/aggregatieniveau/f1a7b0e450eb0d62469cf223e5727b04> .
+                    ?this a schema:Organization, ldto:Actor .
+                    FILTER(isBlank(?this))
+                    FILTER NOT EXISTS { ?this skos:inScheme ?scheme }
+                }
+            }
+        """ ;
+    ] ;
     sh:nodeKind sh:IRI ;
     sh:pattern "^https://data\\.razu\\.nl/id/[^/]+/[^/]+$" ;
     sh:message "De URI van een begrip volgt het patroon https://data.razu.nl/id/{lijst}/{id}." ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:path skos:prefLabel ;
-        sh:datatype rdf:langString ;
-        sh:minCount 1 ;
-        sh:qualifiedValueShape [
-            sh:datatype rdf:langString ;
-            sh:languageIn ( "nl" ) ;
-        ] ;
-        sh:qualifiedMinCount 1 ;
-        sh:message "Een begrip heeft minstens één Nederlandstalige skos:prefLabel."@nl ;
-    ] ;
+    sh:property ldto_sh:VoorkeurslabelShape ;
     sh:property [
         a sh:PropertyShape ;
         sh:path skos:inScheme ;

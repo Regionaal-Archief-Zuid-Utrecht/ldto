@@ -1,0 +1,29 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix ldto:    <https://data.razu.nl/def/ldto/> .
+@prefix ldto_sh: <https://data.razu.nl/def/ldto-shacl/> .
+
+ldto_sh:bouwdossiers-koppelingen a owl:Ontology ;
+    owl:imports ldto_sh:gebruiksbeperkingen .
+
+ldto_sh:BouwRolShape
+    sh:node ldto_sh:BetrokkenheidShape ;
+    sh:message "De rol moet een bestaand begrip in de thesaurus Betrokkenheid zijn."@nl .
+
+# Een overlappend type mag niet voor beide minima meetellen.
+# TODO AVG: voeg de categorie toe zodra de thesaurus een SKOS-collectie bevat.
+ldto_sh:ArchiefstukShape
+    sh:property [
+        sh:path ldto:beperkingGebruik ;
+        sh:qualifiedValueShape ldto_sh:AuteursrechtShape ;
+        sh:qualifiedValueShapesDisjoint true ;
+        sh:qualifiedMinCount 1 ;
+        sh:message "Minstens één beperkingstype per Archiefstuk moet behoren tot de collectie Auteursrecht."@nl ;
+    ] ;
+    sh:property [
+        sh:path ldto:beperkingGebruik ;
+        sh:qualifiedValueShape ldto_sh:OpenbaarheidShape ;
+        sh:qualifiedValueShapesDisjoint true ;
+        sh:qualifiedMinCount 1 ;
+        sh:message "Minstens één beperkingstype per Archiefstuk moet behoren tot de collectie Openbaarheid (Archiefwet)."@nl ;
+    ] .

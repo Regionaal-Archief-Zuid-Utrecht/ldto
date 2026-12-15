@@ -1,6 +1,6 @@
 # Thesauri
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-15 13:45:29 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-15 14:51:14 UTC. Wijzig de bron, niet dit bestand.
 
 [Alle modellen en werkwijze](../README.md) · [Voorbeeld](../../examples/thesauri) · [Diagram openen](model.svg)
 
@@ -13,10 +13,13 @@
 - [Adresthesaurus](adressen/README.md)
 - [Publicatiethesaurus](publicaties/README.md)
 - [Actorthesaurus](actoren/README.md)
+- [Thesaurus Betrokkenheid](betrokkenheid/README.md)
 
 ## Inhoud
 
 - [Validatieregels](#validatieregels)
+- [Aard betrokkenheid](#betrokkenheidshape)
+- [Beheerd begrip](#conceptshape)
 - [Historisch adres](#historischadresshape)
 - [Locatie (thesaurus)](#locatieshape)
 - [Openbare ruimte](#openbareruimteshape)
@@ -27,19 +30,19 @@
 - [schema:Newspaper](#newspapershape)
 - [schema:Place](#plaatsshape)
 - [schema:PostalAddress](#adresshape)
-- [skos:Concept](#conceptshape)
 - [skos:ConceptScheme](#conceptschemeshape)
 
 ## Validatieregels
 
 De tabellen tonen de eisen van het volledige model. `[1]` betekent precies één, `[0..1]` optioneel en `[1..*]` minstens één. Waarschuwingen blokkeren de ingest niet.
 
-### Lijst
+### Thesaurus
 
 Profiel: [`thesauri`](../../shacl/thesauri/ldto-thesauri.ttl)
 
 | Onderdeel | Controle | Regel |
 | --- | --- | --- |
+| [Beheerd begrip](#conceptshape) · `skos:prefLabel` | [Eis](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) | Een begrip heeft minstens één Nederlandstalige skos:prefLabel. |
 | [Historisch adres](#historischadresshape) · `skos:note` | [Waarschuwing](../../shacl/thesauri/ldto-thesauri-adres.ttl) | Licht een historisch adres toe met skos:note. |
 | [Locatie (thesaurus)](#locatieshape) · `schema:name` | [Eis](../../shacl/thesauri/ldto-thesauri-locatie-basis.ttl) | Een locatie heeft een naam met taalcode, minstens in het Nederlands. |
 | [Openbare ruimte](#openbareruimteshape) | [Eis](../../shacl/thesauri/ldto-thesauri-adres.ttl) | Als bag:identificatie is ingevuld, moet er ook een owl:sameAs zijn. |
@@ -47,10 +50,48 @@ Profiel: [`thesauri`](../../shacl/thesauri/ldto-thesauri.ttl)
 | [bag:Nummeraanduiding](#bagadresshape) | [Eis](../../shacl/thesauri/ldto-thesauri-adres.ttl) | De adres-URI en BAG-koppeling moeten overeenkomen met bag:identificatie. |
 | [bag:Woonplaats](#woonplaatsentryshape) | [Eis](../../shacl/thesauri/ldto-thesauri-locatie.ttl) | De BAG-koppeling moet overeenkomen met bag:identificatie. |
 | [bag:Woonplaats](#woonplaatsentryshape) · `skos:exactMatch` | [Eis](../../shacl/thesauri/ldto-thesauri-locatie.ttl) | Een woonplaats heeft precies één BAG-woonplaatskoppeling. |
-| [skos:Concept](#conceptshape) · `skos:prefLabel` | [Eis](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) | Een begrip heeft minstens één Nederlandstalige skos:prefLabel. |
 | `schema:PostalAddress` · `bag:huisnummertoevoeging` | [Waarschuwing](../../shacl/thesauri/ldto-thesauri-adres.ttl) | Huisnummertoevoeging is volgens de BAG maximaal 4 tekens |
 
 ## Entiteiten en verwijzingen
+
+<a id="betrokkenheidshape"></a>
+
+### Aard betrokkenheid
+
+De rol van een actor bij een informatieobject, bijvoorbeeld Aanvrager of Architect.
+
+[`BetrokkenheidShape`](../../shacl/thesauri/ldto-thesauri-betrokkenheid.ttl) · [Thesaurus Betrokkenheid](betrokkenheid/README.md#betrokkenheidshape)
+
+Ook van toepassing: [Beheerd begrip](#conceptshape).
+
+Vereiste typen: `skos:Concept`.
+
+Patroon `^https://data\.razu\.nl/id/betrokkenheid/[^/]+$`
+
+| Eigenschap | Aantal | Waarde of doel | Toelichting en eisen |
+| --- | --- | --- | --- |
+| `skos:inScheme` | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [betrokkenheid/8e5fc881…](https://data.razu.nl/id/betrokkenheid/8e5fc8818e2acb55185b9330d81a3b53) |
+
+<a id="conceptshape"></a>
+
+### Beheerd begrip
+
+Beheerd begrip met eigen URI en thesauruslidmaatschap.
+
+[`ConceptShape`](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) · [Thesauri: gedeelde SKOS-regels](begrippen/README.md#conceptshape) · IRI
+
+Vereiste typen: `skos:Concept`.
+
+Patroon `^https://data\.razu\.nl/id/[^/]+/[^/]+$`
+
+| Eigenschap | Aantal | Waarde of doel | Toelichting en eisen |
+| --- | --- | --- | --- |
+| `skos:altLabel` | [0..*] | `rdf:langString` of `xsd:string` | — |
+| `skos:description` | [0..*] | `rdf:langString` of `xsd:string` | — |
+| `skos:exactMatch` | [0..*] | IRI | — |
+| `skos:inScheme` | [1] | [skos:ConceptScheme](#conceptschemeshape) | — |
+| `skos:note` | [0..*] | `rdf:langString` of `xsd:string` | — |
+| `skos:prefLabel` | [1..*] | `rdf:langString` | [1..*] met taalcode `nl` |
 
 <a id="historischadresshape"></a>
 
@@ -60,7 +101,7 @@ adres met hist-URI
 
 [`HistorischAdresShape`](../../shacl/thesauri/ldto-thesauri-adres.ttl) · [Adresthesaurus](adressen/README.md#historischadresshape)
 
-Ook van toepassing: [Locatie (thesaurus)](#locatieshape), [schema:PostalAddress](#adresshape), [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape), [Locatie (thesaurus)](#locatieshape), [schema:PostalAddress](#adresshape).
 
 Uitgesloten type: `bag:Nummeraanduiding`.
 
@@ -78,7 +119,7 @@ Fysieke of online plaats in de ruimte.
 
 [`LocatieShape`](../../shacl/thesauri/ldto-thesauri-locatie-basis.ttl) · [Locatiethesaurus: plaatsen, regio’s en woonplaatsen](locaties/README.md#locatieshape)
 
-Ook van toepassing: [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape).
 
 Vereiste typen: `ldto:Locatie`, `skos:Concept`.
 
@@ -123,7 +164,7 @@ adres met nummeraanduiding
 
 [`BAGAdresShape`](../../shacl/thesauri/ldto-thesauri-adres.ttl) · [Adresthesaurus](adressen/README.md#bagadresshape)
 
-Ook van toepassing: [Locatie (thesaurus)](#locatieshape), [schema:PostalAddress](#adresshape), [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape), [Locatie (thesaurus)](#locatieshape), [schema:PostalAddress](#adresshape).
 
 Vereiste typen: `bag:Nummeraanduiding`.
 
@@ -140,7 +181,7 @@ bag:Woonplaats met skos:inScheme
 
 [`WoonplaatsEntryShape`](../../shacl/thesauri/ldto-thesauri-locatie.ttl) · [Locatiethesaurus: plaatsen, regio’s en woonplaatsen](locaties/README.md#woonplaatsentryshape)
 
-Ook van toepassing: [Locatie (thesaurus)](#locatieshape), [schema:Place](#plaatsshape), [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape), [Locatie (thesaurus)](#locatieshape), [schema:Place](#plaatsshape).
 
 Vereiste typen: `bag:Woonplaats`.
 
@@ -154,12 +195,17 @@ Vereiste typen: `bag:Woonplaats`.
 
 ### ldto:Actor
 
-entry in de actor-begrippenlijst
+Beheerde actor met een eigen URI in de actorthesaurus.
 
 [`ActorSchemeEntryShape`](../../shacl/thesauri/ldto-thesauri-actor.ttl) · [Actorthesaurus](actoren/README.md#actorschemeentryshape)
 
+Ook van toepassing: [Beheerd begrip](#conceptshape).
+
 Vereiste typen: `ldto:Actor`.
 
+| Eigenschap | Aantal | Waarde of doel | Toelichting en eisen |
+| --- | --- | --- | --- |
+| `skos:inScheme` | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [actor/bd486712…](https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e) |
 
 <a id="newspapershape"></a>
 
@@ -167,7 +213,7 @@ Vereiste typen: `ldto:Actor`.
 
 [`NewspaperShape`](../../shacl/thesauri/ldto-thesauri-pub.ttl) · [Publicatiethesaurus](publicaties/README.md#newspapershape)
 
-Ook van toepassing: [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape).
 
 Vereiste typen: `skos:Concept`.
 
@@ -184,7 +230,7 @@ begrip in de locatiethesaurus
 
 [`PlaatsShape`](../../shacl/thesauri/ldto-thesauri-plaats.ttl) · [Locatiethesaurus: plaatsen, regio’s en woonplaatsen](locaties/README.md#plaatsshape)
 
-Ook van toepassing: [Locatie (thesaurus)](#locatieshape), [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape), [Locatie (thesaurus)](#locatieshape).
 
 Vereiste typen: `schema:Place`.
 
@@ -201,7 +247,7 @@ Patroon `^https://data\.razu\.nl/id/locatie/[^/]+$`
 
 [`AdresShape`](../../shacl/thesauri/ldto-thesauri-adres.ttl) · [Adresthesaurus](adressen/README.md#adresshape)
 
-Ook van toepassing: [Locatie (thesaurus)](#locatieshape), [skos:Concept](#conceptshape).
+Ook van toepassing: [Beheerd begrip](#conceptshape), [Locatie (thesaurus)](#locatieshape).
 
 Vereiste typen: `schema:PostalAddress`.
 
@@ -216,23 +262,6 @@ Patroon `^https://data\.razu\.nl/id/adres/([0-9]{16}|hist-[0-9a-f]{12})$`
 | `bag:ligtIn` | [1] | IRI | patroon `^https://data\.razu\.nl/id/locatie/[^/]+$` |
 | `bag:postcode` | [0..1] | `xsd:string` | patroon `^[1-9][0-9]{3}[A-Z]{2}$` |
 | `skos:inScheme` | [1] | [skos:ConceptScheme](#conceptschemeshape) | vereist: [adres/adressen…](https://data.razu.nl/id/adres/adressenlijst) |
-
-<a id="conceptshape"></a>
-
-### skos:Concept
-
-[`ConceptShape`](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) · [Thesauri: gedeelde SKOS-regels](begrippen/README.md#conceptshape) · IRI
-
-Patroon `^https://data\.razu\.nl/id/[^/]+/[^/]+$`
-
-| Eigenschap | Aantal | Waarde of doel | Toelichting en eisen |
-| --- | --- | --- | --- |
-| `skos:altLabel` | [0..*] | `rdf:langString` of `xsd:string` | — |
-| `skos:description` | [0..*] | `rdf:langString` of `xsd:string` | — |
-| `skos:exactMatch` | [0..*] | IRI | — |
-| `skos:inScheme` | [1] | [skos:ConceptScheme](#conceptschemeshape) | — |
-| `skos:note` | [0..*] | `rdf:langString` of `xsd:string` | — |
-| `skos:prefLabel` | [1..*] | `rdf:langString` | [1..*] met taalcode `nl` |
 
 <a id="conceptschemeshape"></a>
 

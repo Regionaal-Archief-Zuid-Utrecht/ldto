@@ -7,7 +7,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from rdflib import BNode, Graph, RDF, RDFS, SH, SKOS, URIRef
+from rdflib import BNode, Graph, Namespace, RDF, RDFS, SH, SKOS, URIRef
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -17,6 +17,7 @@ from scripts import draw
 from scripts.validate import SHACL_DIR, find_shapes_file, load_shapes_with_imports, timestamp
 
 DOCS = ROOT / "docs"
+LDTO = Namespace("https://data.razu.nl/def/ldto/")
 
 
 def header():
@@ -26,13 +27,14 @@ def header():
 MODELS = {
     "newspapers": ("Kranten", "examples/kranten/README.md"),
     "bouwdossiers": ("Bouwdossiers", "examples/bouwdossiers/README.md"),
-    "core": ("LDTO-kern", "examples/bestuursarchief.ttl"),
+    "core": ("LDTO-kern", "examples/kranten/pilot/records.ttl"),
     "thesauri": ("Thesauri", "examples/thesauri"),
     "thesauri-begrippen": ("Thesauri: gedeelde SKOS-regels", "examples/thesauri/locaties.ttl"),
     "thesauri-locatie": ("Locatiethesaurus: plaatsen, regio’s en woonplaatsen", "examples/thesauri/locaties.ttl"),
     "thesauri-adres": ("Adresthesaurus", "examples/thesauri/adressen.ttl"),
     "thesauri-pub": ("Publicatiethesaurus", "tests/thesauri/valid/newspaper.ttl"),
     "thesauri-actor": ("Actorthesaurus", "examples/kranten/pilot/thesauri.ttl"),
+    "thesauri-betrokkenheid": ("Thesaurus Betrokkenheid", "examples/thesauri/betrokkenheid.ttl"),
 }
 
 
@@ -53,6 +55,8 @@ def overview():
              "Begin bij de collectie die je wilt beschrijven. De **LDTO-kern** bevat de gedeelde "
              "eisen. Een **collectiemodel** vult die aan. Een **thesaurus** beschrijft de "
              "begrippen waarnaar de records via URI’s verwijzen.", "",
+             "Nieuw bij LDTO? Lees [van MDTO naar LDTO](../def/README.md) of volg "
+             "[één krantentitel van record naar thesaurus](core/README.md#aggregatieniveau).", "",
              "## Collectiemodellen en kern", ""]
     for model, (_, example) in MODELS.items():
         if model == "thesauri":
@@ -75,7 +79,7 @@ def overview():
               "| --- | --- | --- | --- |"]
     steps = {
         "A · Bestand": "Elk record apart: structuur, waarden en vorm van URI’s.",
-        "B · Collectie": "Records samen: bestaan de ouders en zijn de pagina’s compleet?",
+        "B · Collectie": "Records samen: kloppen hiërarchie en bestandsrelaties? Bij kranten ook paginavolledigheid.",
         "C · Integraal": "Records met de benodigde thesauri: bestaan de doelen in de juiste thesaurus?",
     }
     for phase, description in steps.items():
@@ -99,7 +103,7 @@ def overview():
               "`bouwdossiers-integraal`. Gebruik `thesauri` voor de volledige, zelfstandige controle.", "",
               "## Waar staat wat?", "",
               "| Map | Functie | Bewerken? |", "| --- | --- | --- |",
-              "| [def/](../def) | `ldto.ttl` definieert de begrippen en eigenschappen. | Ja, de ontologie. |",
+              "| [def/](../def/README.md) | `ldto.ttl` definieert de klassen en eigenschappen. | Ja, de ontologie. |",
               "| [shacl/](../shacl) | Profielen kiezen de regels uit de kern, `common/`, `collections/` en `thesauri/`. De C-profielen staan in `integraal/`. | Ja, hier staan de eisen. |",
               "| [examples/](../examples) | RDF-voorbeelden en werkwijze per collectie. | Ja. |",
               "| [scripts/](../scripts) en [tests/](../tests) | Validatie, generatie en controles. | Ja. |",
@@ -117,7 +121,7 @@ def overview():
               "Wijzig de bronregels en toelichtingen in SHACL. Werk de diagrammen bij met "
               "`python scripts/draw.py`, daarna de pagina’s met `python scripts/document.py`. "
               "Controleer het resultaat met `python -m pytest -q`. Zie ook de "
-              "[handleiding](../README.md) en [ontwerpkeuzes](../AANPAK.md)."]
+              "[handleiding](../README.md) en [architectuur](../ARCHITECTUUR.md)."]
     return "\n".join(lines) + "\n"
 
 
@@ -141,7 +145,7 @@ def anchor(shape):
 
 def profiles(model):
     if model not in draw.COLLECTIONS:
-        return [("Basis" if model == "core" else "Lijst", model)]
+        return [("Basis" if model == "core" else "Thesaurus", model)]
     stages = [("A · Bestand", model)]
     if model + "-collectie" in draw.VARIANTS:
         stages.append(("B · Collectie", model + "-collectie"))
@@ -239,6 +243,8 @@ class Document:
             values.append(f"{target} {cards.get(name, '')}".strip())
         if values and cards:
             return "<br>".join(values)
+        if len(values) == 1 and draw.inline_or_iri(g, props):
+            return f"{values[0]} (blank node) of IRI"
         datatypes = {self.term(d) for ps in props for d in draw.member_terms(g, ps, SH.datatype)}
         if datatypes:
             values.append(" of ".join(sorted(datatypes)))
@@ -246,6 +252,8 @@ class Document:
             kinds = {draw.localname(k) for ps in props for k in draw.member_terms(g, ps, SH.nodeKind)}
             required = {draw.localname(k) for ps in props for k in g.objects(ps, SH.nodeKind)}
             if required:
+                if len(values) > 1 and any((ps, SH["or"], None) in g for ps in props):
+                    values = ["(" + " of ".join(values) + ")"]
                 return " en ".join(values + sorted(required))
             values.extend(sorted(kinds))
         return (" of " if any((ps, SH["or"], None) in g for ps in props) else " en ").join(values)
@@ -281,7 +289,8 @@ class Document:
                         self.rule((shape, SH.property, ps), subject, message,
                                   "Waarschuwing" if warning else "Eis")
                 for msg in g.objects(ps, SH.message):
-                    if self.sources[ps, SH.message, msg] != self.sources[shape, SH.property, ps]:
+                    if (self.sources[ps, SH.message, msg] != self.sources[shape, SH.property, ps]
+                            and (ps, SH.qualifiedValueShape, None) not in g):
                         self.rule((ps, SH.message, msg), subject, str(msg))
             parents = draw.super_shapes(g, shape)
             props = {ps for parent in parents
@@ -380,13 +389,60 @@ class Document:
             lines.append(entry)
         return lines + [""]
 
+    def aggregation_example(self):
+        """Trace one pilot record through the ontology, SKOS data and core target."""
+        pilot = ROOT / "examples/kranten/pilot"
+        records = Graph().parse(pilot / "records.ttl")
+        thesauri = Graph().parse(pilot / "thesauri.ttl")
+        record = URIRef("https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-11")
+        prop = LDTO.aggregatieniveau
+        level = records.value(record, prop, any=False)
+        parent = records.value(record, LDTO.isOnderdeelVan, any=False)
+        domain = self.ontology.value(prop, RDFS.domain, any=False)
+        shape = self.by_name[self.levels[domain, prop, level]]
+        scheme = thesauri.value(level, SKOS.inScheme, any=False)
+        title = text(records, record, LDTO.naam)
+        label = text(thesauri, level, SKOS.prefLabel)
+        archive = text(records, parent, LDTO.naam)
+        scheme_label = text(thesauri, scheme, SKOS.prefLabel)
+        if not all((title, label, archive, scheme_label)):
+            raise ValueError("Onvolledig voorbeeld van aggregatieniveau in de krantenpilot")
+        return [
+            '<a id="aggregatieniveau"></a>', "", "## Hoe werkt een aggregatieniveau?", "",
+            f"**{title}** is de titel van een krant. Het record verwijst naar twee verschillende dingen: "
+            f"het bovenliggende archief **{archive}** en het begrip **{label}**. "
+            "De pijlen hieronder volgen de richting van de RDF-relaties.", "",
+            "```mermaid", "flowchart LR",
+            '    subgraph records["Collectierecords"]',
+            f'        krant["{title}"] -->|ldto:isOnderdeelVan| archief["{archive}"]',
+            "    end", '    subgraph concepts["Thesaurus"]',
+            f'        level["{label}"] -->|skos:inScheme| scheme["{scheme_label}"]',
+            "    end", "    krant -->|ldto:aggregatieniveau| level", "```", "",
+            f"In de [ontologie](../../def/ldto.ttl) is `{prop.n3(self.ontology.namespace_manager)}` "
+            f"een `{self.ontology.value(prop, RDF.type).n3(self.ontology.namespace_manager)}` "
+            f"met domein `{domain.n3(self.ontology.namespace_manager)}` en bereik "
+            f"`{self.ontology.value(prop, RDFS.range).n3(self.ontology.namespace_manager)}`. "
+            "De ontologie beschrijft de betekenis van de relatie. SHACL bepaalt welke waarden zijn toegestaan.", "",
+            f"Het [record](../../examples/kranten/pilot/records.ttl) bevat de URI van het begrip, "
+            f"niet de tekst ‘{label}’. Het label en het lidmaatschap staan in de "
+            "[thesaurusgegevens](../../examples/kranten/pilot/thesauri.ttl).", "",
+            "```turtle", f"<{record}>", f"    <{prop}> <{level}> .", "```", "",
+            f"Door deze waarde gelden naast de eisen voor het [Informatieobject](#informatieobjectshape) "
+            f"ook die voor {self.link(shape)}. Vergelijk de regels voor "
+            f"[kranten](../kranten/README.md#{anchor(shape)}) en "
+            f"[bouwdossiers](../bouwdossiers/README.md#{anchor(shape)}). "
+            "[Meer over de vertaling van MDTO naar LDTO](../../def/README.md).", "",
+        ]
+
     def render(self):
         title, example = MODELS[self.model]
         index = relative(DOCS / "README.md", self.directory)
         parent = " · " + model_link("thesauri", self.directory) if self.model.startswith("thesauri-") else ""
         lines = [f"# {title}", "", header(), "", f"[Alle modellen en werkwijze]({index}){parent} · "
-                 f"[Voorbeeld]({relative(ROOT / example, self.directory)}) · [Diagram openen](model.svg)", "",
-                 f"![Klassendiagram: {title}](model.svg)", ""]
+                 f"[Voorbeeld]({relative(ROOT / example, self.directory)}) · [Diagram openen](model.svg)", ""]
+        if self.model == "core":
+            lines += self.aggregation_example() + ["## Klassendiagram", ""]
+        lines += [f"![Klassendiagram: {title}](model.svg)", ""]
         if self.model == "thesauri":
             lines += ["## Onderdelen", ""] + [
                 "- " + model_link(model, self.directory) for model in MODELS if model.startswith("thesauri-")

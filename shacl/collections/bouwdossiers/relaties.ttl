@@ -1,0 +1,35 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix ldto:    <https://data.razu.nl/def/ldto/> .
+@prefix ldto_sh: <https://data.razu.nl/def/ldto-shacl/> .
+@prefix niveau:  <https://data.razu.nl/id/aggregatieniveau/> .
+
+ldto_sh:bouwdossiers-relaties a owl:Ontology .
+
+ldto_sh:BouwSerieOuderShape
+    sh:class ldto:Informatieobject ;
+    sh:node [ sh:property [ sh:path ldto:aggregatieniveau ;
+        sh:hasValue niveau:62d05f1b8d586edb7da7f257be926705 ] ] ;
+    sh:message "Een Serie hoort rechtstreeks bij een aanwezig Archief."@nl .
+
+ldto_sh:BouwDossierOuderShape
+    sh:class ldto:Informatieobject ;
+    sh:or (
+        [ sh:node [ sh:property [ sh:path ldto:aggregatieniveau ;
+            sh:hasValue niveau:62d05f1b8d586edb7da7f257be926705 ] ] ]
+        [ sh:node [ sh:property [ sh:path ldto:aggregatieniveau ;
+            sh:hasValue niveau:cd4b9482eadd1fea35dbf01c9a05b093 ] ] ]
+    ) ;
+    sh:message "Een Dossier hoort bij een aanwezig Archief of een aanwezige Serie."@nl .
+
+ldto_sh:BouwStukOuderShape
+    sh:class ldto:Informatieobject ;
+    sh:node [ sh:property [ sh:path ldto:aggregatieniveau ;
+        sh:hasValue niveau:f1a7b0e450eb0d62469cf223e5727b04 ] ] ;
+    sh:message "Een Archiefstuk hoort rechtstreeks bij een aanwezig Dossier."@nl .
+
+ldto_sh:BouwRepresentatieShape
+    sh:class ldto:Informatieobject ;
+    sh:node [ sh:property [ sh:path ldto:aggregatieniveau ;
+        sh:hasValue niveau:96f7399fb1c5d3b7d2acdc48dac3d71e ] ] ;
+    sh:message "Een Bestand representeert een aanwezig Archiefstuk."@nl .

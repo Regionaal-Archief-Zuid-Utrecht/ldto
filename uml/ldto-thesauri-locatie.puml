@@ -3,7 +3,16 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Profiel — bron: shacl/thesauri/ldto-thesauri-locatie.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 13:38:03 UTC
+caption Profiel — bron: shacl/thesauri/ldto-thesauri-locatie.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 14:33:07 UTC
+class "Beheerd begrip" <<conditioneel>> {
+  <i>Beheerd begrip met eigen URI en thesauruslidmaatschap.</i>
+  --
+  skos:altLabel : rdf:langString or xsd:string [0..*]
+  skos:description : rdf:langString or xsd:string [0..*]
+  skos:exactMatch : IRI [0..*]
+  skos:note : rdf:langString or xsd:string [0..*]
+  skos:prefLabel : rdf:langString [1..*]
+}
 class "Locatie (thesaurus)" {
   schema:name : rdf:langString [1..*]
 }
@@ -24,25 +33,20 @@ class "schema:Place" <<conditioneel>> {
   --
   skos:inScheme : = <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> [1]
 }
-class "skos:Concept" {
-  skos:altLabel : rdf:langString or xsd:string [0..*]
-  skos:description : rdf:langString or xsd:string [0..*]
-  skos:exactMatch : IRI [0..*]
-  skos:note : rdf:langString or xsd:string [0..*]
-  skos:prefLabel : rdf:langString [1..*]
-}
 class "skos:ConceptScheme" {
   dcterms:hasFormat : IRI [1]
   skos:description : rdf:langString or xsd:string [1..*]
   skos:prefLabel : rdf:langString or xsd:string [1..*]
 }
+"Beheerd begrip" <|-- "Locatie (thesaurus)"
+"Beheerd begrip" --> "skos:ConceptScheme" : skos:inScheme [1]
 "Locatie (thesaurus)" <|-- "schema:Place"
 "geo:Geometry" <|-- "Plaatsgeometrie"
 "ldto:Locatie" <|-- "Locatie (thesaurus)"
 "schema:Place" --> "Plaatsgeometrie" : geo:hasGeometry [1]
 "schema:Place" <|-- "bag:Woonplaats"
+"skos:Concept" <|-- "Beheerd begrip"
 "skos:Concept" <|-- "Locatie (thesaurus)"
-"skos:Concept" --> "skos:ConceptScheme" : skos:inScheme [1]
 package "Legenda" <<frame>> {
     class "A" as leg0a
     class "B" as leg0b

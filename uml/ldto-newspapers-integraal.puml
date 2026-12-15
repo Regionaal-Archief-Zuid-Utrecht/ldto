@@ -3,12 +3,12 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Uitgeklapt — bron: shacl/integraal/ldto-newspapers-integraal.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 13:37:58 UTC
+caption Uitgeklapt — bron: shacl/integraal/ldto-newspapers-integraal.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 14:33:02 UTC
 class "Aggregatieniveau (verwijzing)" {
-  skos:inScheme : = niveau:37b10081ed00e0e430c071ed04c99aee [1]
+  skos:inScheme : = niveau:37b10081ed00e0e430c071ed04c99aee [1..*]
 }
 class "Algoritme (verwijzing)" {
-  skos:inScheme : = <https://data.razu.nl/id/algoritme/15eda032483eb222b6992b55bc0e50ea> [1]
+  skos:inScheme : = <https://data.razu.nl/id/algoritme/15eda032483eb222b6992b55bc0e50ea> [1..*]
 }
 class "Archief" <<conditioneel>> {
   <i>aggregatieniveau = Archief</i>
@@ -18,11 +18,20 @@ class "Archiefstuk" <<conditioneel>> {
   --
   ldto:classificatie : = <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> [1..*]
 }
+class "Beheerd begrip" <<conditioneel>> {
+  <i>Beheerd begrip met eigen URI en thesauruslidmaatschap.</i>
+  --
+  skos:altLabel : rdf:langString or xsd:string [0..*]
+  skos:description : rdf:langString or xsd:string [0..*]
+  skos:exactMatch : IRI [0..*]
+  skos:note : rdf:langString or xsd:string [0..*]
+  skos:prefLabel : rdf:langString [1..*]
+}
 class "BeperkingGebruikType (verwijzing)" {
-  skos:inScheme : = recht:eec50697074c187a5e279dbd44252ad1 [1]
+  skos:inScheme : = recht:eec50697074c187a5e279dbd44252ad1 [1..*]
 }
 class "Bestandsformaat (verwijzing)" {
-  skos:inScheme : = <https://data.razu.nl/id/bestandsformaat/21b73c5c25b191625d98b2b9bd5826ba> [1]
+  skos:inScheme : = <https://data.razu.nl/id/bestandsformaat/21b73c5c25b191625d98b2b9bd5826ba> [1..*]
 }
 class "Bronbestand" <<conditioneel>> {
   <i>doel van ldto:URLBestand</i>
@@ -30,10 +39,10 @@ class "Bronbestand" <<conditioneel>> {
   premis:originalName : xsd:string [1]
 }
 class "Classificatie (verwijzing)" {
-  skos:inScheme : = <https://data.razu.nl/id/soort/bbc3a6702c26cc0f1ca33eb5e80c9d4a> [1]
+  skos:inScheme : = <https://data.razu.nl/id/soort/bbc3a6702c26cc0f1ca33eb5e80c9d4a> [1..*]
 }
 class "DekkingInTijdType (verwijzing)" {
-  skos:inScheme : = <https://data.razu.nl/id/dekkingintijdtype/21002589a45f08117d01f556b9defa6e> [1]
+  skos:inScheme : = <https://data.razu.nl/id/dekkingintijdtype/21002589a45f08117d01f556b9defa6e> [1..*]
 }
 class "Locatie (thesaurus)" {
   schema:name : rdf:langString [1..*]
@@ -52,7 +61,9 @@ class "Serie" <<conditioneel>> {
   ldto:classificatie : = <https://data.razu.nl/id/soort/e7f8935f15730273e0b9ab9a0f74b2f8> [1..*]
 }
 class "ldto:Actor" <<conditioneel>> {
-  <i>entry in de actor-begrippenlijst</i>
+  <i>Beheerde actor met een eigen URI in de actorthesaurus.</i>
+  --
+  skos:inScheme : = <https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e> [1]
 }
 class "ldto:BeperkingGebruikGegevens" {
 }
@@ -104,13 +115,6 @@ class "schema:PublicationIssue" {
 class "schema:PublicationVolume" {
   schema:volumeNumber : Literal [1]
 }
-class "skos:Concept" {
-  skos:altLabel : rdf:langString or xsd:string [0..*]
-  skos:description : rdf:langString or xsd:string [0..*]
-  skos:exactMatch : IRI [0..*]
-  skos:note : rdf:langString or xsd:string [0..*]
-  skos:prefLabel : rdf:langString [1..*]
-}
 class "skos:ConceptScheme" {
   dcterms:hasFormat : IRI [1]
   skos:description : rdf:langString or xsd:string [1..*]
@@ -120,6 +124,10 @@ class "skos:ConceptScheme" {
 "Archiefstuk" --> "Serie" : ldto:isOnderdeelVan [1]
 "Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2]
 "Archiefstuk" --> "schema:PublicationIssue" : schema:mainEntity [1]
+"Beheerd begrip" <|-- "Locatie (thesaurus)"
+"Beheerd begrip" <|-- "ldto:Actor"
+"Beheerd begrip" <|-- "schema:Newspaper"
+"Beheerd begrip" --> "skos:ConceptScheme" : skos:inScheme [1]
 "Locatie (thesaurus)" <|-- "schema:Place"
 "ObjectShape" <|-- "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
@@ -151,13 +159,13 @@ class "skos:ConceptScheme" {
 "schema:PublicationVolume" --> "schema:Newspaper" : schema:isPartOf [1]
 "skos:Concept" <|-- "Aggregatieniveau (verwijzing)"
 "skos:Concept" <|-- "Algoritme (verwijzing)"
+"skos:Concept" <|-- "Beheerd begrip"
 "skos:Concept" <|-- "BeperkingGebruikType (verwijzing)"
 "skos:Concept" <|-- "Bestandsformaat (verwijzing)"
 "skos:Concept" <|-- "Classificatie (verwijzing)"
 "skos:Concept" <|-- "DekkingInTijdType (verwijzing)"
 "skos:Concept" <|-- "Locatie (thesaurus)"
 "skos:Concept" <|-- "schema:Newspaper"
-"skos:Concept" --> "skos:ConceptScheme" : skos:inScheme [1]
 package "Legenda" <<frame>> {
     class "A" as leg0a
     class "B" as leg0b

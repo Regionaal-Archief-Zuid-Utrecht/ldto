@@ -16,8 +16,6 @@
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
 @prefix ldto: <https://data.razu.nl/def/ldto/> .
 @prefix razu:   <https://data.example.org/id/doc/> .             
-@prefix po: <https://data.razu.nl/id/persoonsvermelding/> . # Thesaurus for person observations (pico)
-@prefix pn: <https://data.razu.nl/id/persoonsnaam/> .       # Thesaurus for person names
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix premis: <http://www.loc.gov/premis/rdf/v3/> .
 
@@ -74,20 +72,7 @@ razu:nl-wbdrazu-g0352-403-2    #
     ldto:aggregatieniveau <https://data.razu.nl/id/aggregatieniveau/f1a7b0e450eb0d62469cf223e5727b04> ; # Dossier 
     ldto:classificatie <https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c>  ; # "Bouwdossier" 
     
-    # For this very record, we don't have any betrokkene information in the export:
-    # This gave no results: sqlite3 maisexp.sqlite3 "SELECT * FROM bd JOIN piv ON bd.BD_ID = piv.BD_ID " | grep 1036572
-    # Is it correct this info is not in the export?
-    # ldto:betrokkene [ 
-    #     a ldto:BetrokkeneGegevens ;
-    #     ldto:betrokkeneTypeRelatie <https://data.razu.nl/id/betrokkenheid/80535b4e36061f628427ba168cc4bd5c> ; # "Aanvrager"
-    #     ldto:betrokkeneActor po:po1 
-    # ] ;
-    # Same for sqlite3 maisexp.sqlite3 "SELECT * FROM bd JOIN rpiv ON bd.BD_ID = rpiv.BD_ID " | grep 1036572
-    #ldto:betrokkene [
-    #    a ldto:BetrokkeneGegevens ;
-    #    ldto:betrokkeneTypeRelatie <https://data.razu.nl/id/betrokkenheid/4bb5da084da7cbef67d5f21bcb933af7> ; # "Architect" (need to add "Aannemer" too)
-    #    ldto:betrokkeneActor po:po2 
-    #] ;
+    # De export bevat voor dit dossier geen betrokkenen.
 
 
 
@@ -152,11 +137,11 @@ razu:nl-wbdrazu-g0352-403-3    #
     ] ;
     ldto:beperkingGebruik [
         a ldto:BeperkingGebruikGegevens ;
-        ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/f5fb6f6efcdb8c2392af00c73b918412> ; # eerbiediging persoonlijke levenssfeer / avg
+        ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/f5fb6f6efcdb8c2392af00c73b918412> ; # Openbaarheid: eerbiediging persoonlijke levenssfeer
         # hier misschien ook aangeven tot wanneer we deze beperking er op willen houden
     ] , [ 
         a ldto:BeperkingGebruikGegevens ;
-        ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/c9ff6ea52d650cc82c5c04dd054aeb1f> ; # geen auteursrechtlijke beperkingen / cco0
+        ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/c9ff6ea52d650cc82c5c04dd054aeb1f> ; # Auteursrecht: geen toestemming nodig
     ] .
 
 razu:nl-wbdrazu-g0352-403-4

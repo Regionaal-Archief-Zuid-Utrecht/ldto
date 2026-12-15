@@ -3,7 +3,16 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Profiel — bron: shacl/thesauri/ldto-thesauri-adres.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 13:38:02 UTC
+caption Profiel — bron: shacl/thesauri/ldto-thesauri-adres.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 14:33:06 UTC
+class "Beheerd begrip" <<conditioneel>> {
+  <i>Beheerd begrip met eigen URI en thesauruslidmaatschap.</i>
+  --
+  skos:altLabel : rdf:langString or xsd:string [0..*]
+  skos:description : rdf:langString or xsd:string [0..*]
+  skos:exactMatch : IRI [0..*]
+  skos:note : rdf:langString or xsd:string [0..*]
+  skos:prefLabel : rdf:langString [1..*]
+}
 class "Historisch adres" <<conditioneel>> {
   <i>adres met hist-URI</i>
   --
@@ -33,26 +42,21 @@ class "schema:PostalAddress" {
   bag:postcode : xsd:string [0..1]
   skos:inScheme : = <https://data.razu.nl/id/adres/adressenlijst> [1]
 }
-class "skos:Concept" {
-  skos:altLabel : rdf:langString or xsd:string [0..*]
-  skos:description : rdf:langString or xsd:string [0..*]
-  skos:exactMatch : IRI [0..*]
-  skos:note : rdf:langString or xsd:string [0..*]
-  skos:prefLabel : rdf:langString [1..*]
-}
 class "skos:ConceptScheme" {
   dcterms:hasFormat : IRI [1]
   skos:description : rdf:langString or xsd:string [1..*]
   skos:prefLabel : rdf:langString or xsd:string [1..*]
 }
+"Beheerd begrip" <|-- "Locatie (thesaurus)"
+"Beheerd begrip" --> "skos:ConceptScheme" : skos:inScheme [1]
 "Locatie (thesaurus)" <|-- "schema:PostalAddress"
 "bag:OpenbareRuimte" <|-- "Openbare ruimte"
 "ldto:Locatie" <|-- "Locatie (thesaurus)"
 "schema:PostalAddress" <|-- "Historisch adres"
 "schema:PostalAddress" --> "Openbare ruimte" : bag:ligtAan [1]
 "schema:PostalAddress" <|-- "bag:Nummeraanduiding"
+"skos:Concept" <|-- "Beheerd begrip"
 "skos:Concept" <|-- "Locatie (thesaurus)"
-"skos:Concept" --> "skos:ConceptScheme" : skos:inScheme [1]
 package "Legenda" <<frame>> {
     class "A" as leg0a
     class "B" as leg0b

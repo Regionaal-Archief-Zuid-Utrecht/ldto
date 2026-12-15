@@ -1,0 +1,35 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix ldto_sh: <https://data.razu.nl/def/ldto-shacl/> .
+@prefix rol:     <https://data.razu.nl/id/betrokkenheid/> .
+
+ldto_sh:thesauri-betrokkenheid a owl:Ontology ;
+    owl:imports ldto_sh:thesauri-begrippen ;
+    rdfs:label "Thesaurus Betrokkenheid"@nl .
+
+ldto_sh:BetrokkenheidShape
+    a sh:NodeShape ;
+    sh:name "Aard betrokkenheid" ;
+    sh:description "De rol van een actor bij een informatieobject, bijvoorbeeld Aanvrager of Architect."@nl ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            SELECT DISTINCT ?this WHERE {
+                { ?this skos:inScheme <https://data.razu.nl/id/betrokkenheid/8e5fc8818e2acb55185b9330d81a3b53> }
+                UNION {
+                    ?this a skos:Concept .
+                    FILTER(STRSTARTS(STR(?this), "https://data.razu.nl/id/betrokkenheid/"))
+                }
+            }
+        """
+    ] ;
+    sh:class skos:Concept ;
+    sh:node ldto_sh:ConceptShape ;
+    sh:pattern "^https://data\\.razu\\.nl/id/betrokkenheid/[^/]+$" ;
+    sh:property [
+        sh:path skos:inScheme ;
+        sh:hasValue rol:8e5fc8818e2acb55185b9330d81a3b53 ;
+    ] .
