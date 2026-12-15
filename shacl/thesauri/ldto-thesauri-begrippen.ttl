@@ -1,0 +1,115 @@
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh:       <http://www.w3.org/ns/shacl#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix ldto_sh:  <https://data.razu.nl/def/ldto-shacl/> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms:  <http://purl.org/dc/terms/> .
+
+ldto_sh:thesauri-begrippen
+    a owl:Ontology ;
+    rdfs:label "LDTO thesauri: begrippenlijsten (skos)" ;
+    dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
+    rdfs:comment "Generieke skos-shapes: elke begrippenlijst (skos:ConceptScheme) en elk begrip (skos:Concept) in de RAZU-referentielijsten." .
+
+# Begrippenlijsten: elke skos:Concept-entry heeft een Nederlandse prefLabel
+# en hoort in precies één schema.
+
+ldto_sh:ConceptShape
+    sh:name "Begrip" ;
+    a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "^https://data\\.razu\\.nl/id/[^/]+/[^/]+$" ;
+    sh:message "De URI van een begrip volgt het patroon https://data.razu.nl/id/{lijst}/{id}." ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path skos:prefLabel ;
+        sh:datatype rdf:langString ;
+        sh:minCount 1 ;
+        sh:qualifiedValueShape [
+            sh:datatype rdf:langString ;
+            sh:languageIn ( "nl" ) ;
+        ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:message "Een begrip heeft minstens één Nederlandstalige skos:prefLabel."@nl ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path skos:inScheme ;
+        sh:class skos:ConceptScheme ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Een begrip hoort in precies één skos:ConceptScheme."@nl ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path skos:description ;
+        sh:or (
+            [ sh:datatype xsd:string ]
+            [ sh:datatype rdf:langString ]
+        ) ;
+        sh:minCount 0 ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path skos:altLabel ;
+        sh:or (
+            [ sh:datatype xsd:string ]
+            [ sh:datatype rdf:langString ]
+        ) ;
+        sh:minCount 0 ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path skos:note ;
+        sh:or (
+            [ sh:datatype xsd:string ]
+            [ sh:datatype rdf:langString ]
+        ) ;
+        sh:minCount 0 ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path skos:exactMatch ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 0 ;
+    ] .
+
+# Een begrippenlijst zelf: elk schema heeft prefLabel, description en een
+# JSON-LD context (hasFormat).
+ldto_sh:ConceptSchemeShape
+    sh:name "Begrippenlijst" ;
+    a sh:NodeShape ;
+    sh:targetClass skos:ConceptScheme ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "^https://data\\.razu\\.nl/id/[^/]+/[^/]+$" ;
+    sh:message "De URI van een begrippenlijst volgt het patroon https://data.razu.nl/id/{lijst}/{id}." ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path skos:prefLabel ;
+        sh:or (
+            [ sh:datatype xsd:string ]
+            [ sh:datatype rdf:langString ]
+        ) ;
+        sh:minCount 1 ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path skos:description ;
+        sh:or (
+            [ sh:datatype xsd:string ]
+            [ sh:datatype rdf:langString ]
+        ) ;
+        sh:minCount 1 ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path dcterms:hasFormat ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^https://context\\.data\\.razu\\.nl/[a-z0-9]+\\.json$" ;
+        sh:message "Een begrippenlijst verwijst met dcterms:hasFormat naar een JSON-LD context onder https://context.data.razu.nl/." ;
+    ] .

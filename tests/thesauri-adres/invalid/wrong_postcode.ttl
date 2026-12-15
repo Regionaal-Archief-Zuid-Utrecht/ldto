@@ -1,0 +1,33 @@
+@prefix adres:   <https://data.razu.nl/id/adres/> .
+@prefix locatie: <https://data.razu.nl/id/locatie/> .
+@prefix bag:     <http://bag.basisregistraties.overheid.nl/def/bag#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ldto:    <https://data.razu.nl/def/ldto/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix schema:  <http://schema.org/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+
+# Voorlopige lijst-URI en voorbeeldmetadata, geen export uit de BAG.
+adres:adressenlijst
+    a skos:ConceptScheme ;
+    skos:prefLabel "Adressen"@nl ;
+    skos:description "BAG-adressen en historische adressen in het RAZU e-depot."@nl ;
+    dcterms:hasFormat <https://context.data.razu.nl/adres.json> .
+
+adres:0321200000005558
+    a schema:PostalAddress, skos:Concept, ldto:Locatie, bag:Nummeraanduiding ;
+    skos:inScheme adres:adressenlijst ;
+    skos:prefLabel "Caspargauw 8, 3945PH Cothen"@nl ;
+    schema:name "Caspargauw 8"@nl ;
+    bag:huisnummer 8 ;
+    bag:postcode "3945 PH" ;
+    bag:identificatie "0321200000005558" ;
+    skos:exactMatch <http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/0321200000005558> ;
+    bag:ligtAan [
+        a bag:OpenbareRuimte ;
+        bag:naam "Caspargauw" ;
+        bag:identificatie "0352300000000247" ;
+        owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/openbare-ruimte/0352300000000247> ;
+        bag:ligtIn locatie:f5ef414df02e8a28bb60055ff6e1c151
+    ] ;
+    bag:ligtIn locatie:f5ef414df02e8a28bb60055ff6e1c151 .

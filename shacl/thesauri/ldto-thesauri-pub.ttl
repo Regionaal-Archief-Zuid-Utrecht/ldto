@@ -1,0 +1,34 @@
+@prefix sh:       <http://www.w3.org/ns/shacl#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix ldto_sh:  <https://data.razu.nl/def/ldto-shacl/> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms:  <http://purl.org/dc/terms/> .
+@prefix schema:   <http://schema.org/> .
+
+ldto_sh:thesauri-pub
+    a owl:Ontology ;
+    rdfs:label "LDTO thesauri: publicatie-referentielijst" ;
+    dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
+    rdfs:comment "Shapes voor entries in de publicatie-referentielijst (id/pub/), zoals kranten." .
+
+# De publicatie-referentielijst (id/pub/): een krant is een schema:Newspaper
+# die tevens als skos:Concept is getypeerd, met verplichte naam.
+# sh:targetClass dekt beide werelden: in een lijst-export vuurt de shape op
+# elke entry, en onder een *-integraal profiel ook op een inline
+# schema:Newspaper-node in een record.
+ldto_sh:NewspaperShape
+    sh:name "Newspaper" ;
+    a sh:NodeShape ;
+    sh:targetClass schema:Newspaper ;
+    sh:class skos:Concept ;
+    sh:message "Een krant in de publicatie-referentielijst is ook als skos:Concept getypeerd."@nl ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path schema:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Een krant in de publicatie-referentielijst heeft precies één schema:name."@nl ;
+    ] .

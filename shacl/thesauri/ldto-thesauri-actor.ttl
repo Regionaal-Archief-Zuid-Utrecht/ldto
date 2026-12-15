@@ -1,0 +1,28 @@
+@prefix sh:       <http://www.w3.org/ns/shacl#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix ldto:     <https://data.razu.nl/def/ldto/> .
+@prefix ldto_sh:  <https://data.razu.nl/def/ldto-shacl/> .
+@prefix dcterms:  <http://purl.org/dc/terms/> .
+
+ldto_sh:thesauri-actor
+    a owl:Ontology ;
+    rdfs:label "LDTO thesauri: actor-referentielijst" ;
+    dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
+    rdfs:comment "Shapes voor entries in de actor-referentielijst (id/actor/)." .
+
+# Elke entry in de actor-begrippenlijst is getypeerd als ldto:Actor.
+ldto_sh:ActorSchemeEntryShape
+    sh:name "Actor-entry" ;
+    sh:description "entry in de actor-begrippenlijst" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+                ?this <http://www.w3.org/2004/02/skos/core#inScheme> <https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e> .
+            }
+            """ ;
+    ] ;
+    sh:class ldto:Actor ;
+    sh:message "Elke entry in de actor-begrippenlijst is getypeerd als ldto:Actor."@nl .

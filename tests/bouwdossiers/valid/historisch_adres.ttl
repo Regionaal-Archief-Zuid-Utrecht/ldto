@@ -37,18 +37,7 @@ razu:g0352-403-2
             bag:identificatie "0321100000015890" ;
             owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/pand/0321100000015890> ;
         ] ;
-        schema:address [
-            a schema:PostalAddress ;
-            rdfs:label "Caspargauw 8, Cothen" ;
-            rdfs:comment "Historisch adres, niet in huidige BAG"@nl ;
-            bag:huisnummer 8 ;
-            bag:ligtAan [
-                a bag:OpenbareRuimte ;
-                bag:ligtIn <https://data.razu.nl/id/locatie/f5ef414df02e8a28bb60055ff6e1c151> ;
-                bag:naam "Caspargauw" ;
-            ] ;
-            bag:ligtIn <https://data.razu.nl/id/locatie/f5ef414df02e8a28bb60055ff6e1c151> ;
-        ] ;
+        schema:address <https://data.razu.nl/id/adres/hist-8e36341c15a4> ;
         geo:hasGeometry [
             a geo:Geometry ;
             rdfs:label "Representatief punt" ;

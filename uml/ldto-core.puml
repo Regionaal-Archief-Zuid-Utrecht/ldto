@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/ldto-core.ttl — gegenereerd 2026-12-14 12:45 UTC
+caption Bron: shacl/ldto-core.ttl — gegenereerd 2026-12-15 09:46 UTC
 class "Actor (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {
@@ -89,9 +89,9 @@ class "premis:File" {
 "Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2..*]
 "Component" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "Dossier" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
-"ObjectShape" -up-|> "ldto:Bestand"
+"ObjectShape" <|-- "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
-"ObjectShape" -up-|> "ldto:Informatieobject"
+"ObjectShape" <|-- "ldto:Informatieobject"
 "ObjectShape" --> "premis:File" : dcterms:hasFormat [1]
 "Serie" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "ldto:Actor" ..|> "Actor (verwijzing)"
@@ -109,7 +109,6 @@ class "premis:File" {
 "ldto:Informatieobject" --> "Classificatie (verwijzing)" : ldto:classificatie [1..*]
 "ldto:Informatieobject" <|-- "Component"
 "ldto:Informatieobject" <|-- "Dossier"
-"ldto:Informatieobject" --> "Locatie (verwijzing)" : ldto:dekkingInRuimte [0..*]
 "ldto:Informatieobject" <|-- "Serie"
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
 "ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]

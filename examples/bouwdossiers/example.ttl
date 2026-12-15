@@ -99,45 +99,8 @@ razu:nl-wbdrazu-g0352-403-2    #
         ] ;
         # }
 
-        # EACH ldto:dekkingInRuimte node SHOULD have at least one address, 
-        # it might have multiple, is there is a hoofdadres and nevenadres. 
-        # Since we usually will not know for sure if it is the bag-hoofdadres or bag-nevenadres, we use the generic schema:address relation iso the relations that the bag provides.
-        # We don't care about hoofd- or nevenadres, but we like bag identifiers.
-
-        # Only current addresses have a bag-identifier and owl:sameAs URI. Historical addresses have an rds:comment "Historisch adres, niet in huidige BAG"@nl .
-
-        schema:address [ 
-            # In this example code, there is a blank node shown, but the idea that is being worked out now is the preference to use a URI here. The BN gives an example of the contents.
-
-            a schema:PostalAddress,     # always use this type
-                bag:Nummeraanduiding ;  # only use this when we can link it to a BAG identifier for the Nummeraanduiding
-            rdfs:label "Caspargauw 8, 3945PH Cothen" ;    # The only REQUIRED field here, we get it from the source metadata, add postcode, see following query
-            # sqlite3 bag.sqlite "select n.postcode from Nummeraanduidingen n JOIN OpenbareRuimte o ON n.ligtAan = o.bagID JOIN WPL w ON n.ligtIn = w.identificatie WHERE n.huisnummer=8 AND n.huisletter IS NULL AND n.huisnummertoevoeging IS NULL AND o.naam='Caspargauw' AND w.naam='Cothen'"
-            
-            bag:huisnummer 8 ; # an integer indeed!
-            # { When available, add the huisletter and huisnummertoevoeging:
-            #bag:huisletter "a" ; # mind that BAG uses both upper and lower case: we normalize to lowercase only!
-            #    bag:huisnummertoevoeging "bis" ; 
-            # }
-
-            bag:postcode "2524AB" ;  # without space in between; see previous query
-            bag:identificatie "0321200000005558" ;  
-            # sqlite3 bag.sqlite "select n.bagID from Nummeraanduidingen n JOIN OpenbareRuimte o ON n.ligtAan = o.bagID JOIN WPL w ON n.ligtIn = w.identificatie WHERE n.huisnummer=8 AND n.huisletter IS NULL AND n.huisnummertoevoeging IS NULL AND o.naam='Caspargauw' AND w.naam='Cothen'"
-            
-            owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/0321200000005558> ;
-            bag:ligtAan [
-                rdfs:label "Caspargauw" ;
-                a bag:OpenbareRuimte ;
-                bag:ligtIn <https://data.razu.nl/id/locatie/f43ef3ffcb8654ff73a672a05b88b404> ; # REQUIRED, also when we can't find the OpenbareRuimte in the BAG
-                bag:naam "Caspargauw" ; # only required field here, we get it from the source metadata
-                bag:identificatie "0352300000000247" ; # sqlite3 bag.sqlite "select o.bagID from OpenbareRuimte o JOIN WPL w ON o.ligtIn = w.identificatie WHERE o.naam='Caspargauw' AND w.naam='Cothen'"
-                owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/openbare-ruimte/0352300000000247>
-            ] ;
-
-            # we could use ligtIn both on the OpenbareRuimte or on the Nummeraanduiding, I have no strong preference yet but we should be consistent
-            bag:ligtIn <https://data.razu.nl/id/locatie/f43ef3ffcb8654ff73a672a05b88b404> ;
-
-        ] ;
+        # De adresbeschrijving staat in examples/thesauri/adressen.ttl.
+        schema:address <https://data.razu.nl/id/adres/0321200000005558> ;
 
         # EACH dekkingInRuimte-node SHOULD have geo:Geometry with a geolocation, based on either the address (using geonames?, or the 'percelen' data (see below):
         geo:hasGeometry [ 

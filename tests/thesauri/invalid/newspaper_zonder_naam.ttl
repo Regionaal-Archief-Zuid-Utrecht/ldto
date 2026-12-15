@@ -1,0 +1,7 @@
+@prefix schema: <http://schema.org/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+
+# Een krant in de publicatie-referentielijst heeft precies één schema:name.
+<https://data.razu.nl/id/pub/20f3edb47790a8e083c087a9a6d1e460>
+    a schema:Newspaper ;
+    a skos:Concept .

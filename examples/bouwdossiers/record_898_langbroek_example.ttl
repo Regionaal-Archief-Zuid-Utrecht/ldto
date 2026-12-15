@@ -73,7 +73,7 @@
             owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/pand/0340100000325586>
         ] ;
 
-        schema:address <https://data.razu.nl/id/adres/1234567890123456> ; # dummy URI used here
+        schema:address <https://data.razu.nl/id/adres/hist-66800220bb44> ;
         geo:hasGeometry [ 
             a geo:Geometry ;
             rdfs:label "Representatief punt" ;
@@ -265,7 +265,6 @@ rdfs:comment "Dit is een test-conversie van ingest in voorbereiding."@nl  ;
     premis:originalName "./8 - Langbroek, 1908-1949/8_898/8_898_0002.jpg" .
 
 <https://g0352.opslag.razu.nl/nl-wbdrazu/g0352/008/000/001/nl-wbdrazu-g0352-008-1416.meta.json> a premis:File .
-
 
 
 

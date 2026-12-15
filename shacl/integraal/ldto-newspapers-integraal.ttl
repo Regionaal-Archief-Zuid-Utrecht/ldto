@@ -1,0 +1,21 @@
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh:       <http://www.w3.org/ns/shacl#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix ldto_sh:  <https://data.razu.nl/def/ldto-shacl/> .
+@prefix dcterms:  <http://purl.org/dc/terms/> .
+
+ldto_sh:newspapers-integraal
+    a owl:Ontology ;
+    owl:imports
+        ldto_sh:newspapers ,
+        ldto_sh:thesauri-begrippen ,
+        ldto_sh:thesauri-pub ,
+        ldto_sh:thesauri-locatie ,
+        ldto_sh:thesauri-actor ;
+    rdfs:label "LDTO newspapers + thesauri SHACL shapes (integraal)" ;
+    dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
+    rdfs:comment "Integraalprofiel voor kranten-exports die naast de records ook de referentielijst-entries bevatten. Combineert het krantenprofiel met de thesauri-modules die kranten gebruiken: begrippen, publicaties (id/pub/), locaties en actoren. De adres/BAG-module hoort niet bij kranten." .
+
+ldto_sh:KrantDekkingInRuimteShape
+    sh:node ldto_sh:PlaatsShape .

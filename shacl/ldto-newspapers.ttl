@@ -50,13 +50,17 @@ ldto_sh:SerieShape
         sh:maxCount 1 ;
         sh:message "Een krant heeft precies één schema:mainEntity, die naar de krant (schema:Newspaper) verwijst."@nl ;
     ] ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:path ldto:dekkingInRuimte ;
-        sh:minCount 1 ;
-        sh:message "ldto:dekkingInRuimte is verplicht voor een krant."@nl ;
-    ] ;
+    sh:property ldto_sh:KrantDekkingInRuimteShape ;
     sh:property ldto_sh:GeenBetrokkeneShape .
+
+ldto_sh:KrantDekkingInRuimteShape
+    a sh:PropertyShape ;
+    sh:description "Het verspreidingsgebied van de krant."@nl ;
+    sh:path ldto:dekkingInRuimte ;
+    sh:minCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:node ldto_sh:LocatieRefShape ;
+    sh:message "Een krant verwijst naar minstens één plaats uit de locatielijst."@nl .
 
 # In een krantencollectie is elk archiefstuk een aflevering van een krant.
 # Daarom geldt hier zonder verdere conditie dat een Archiefstuk classificatie
@@ -80,6 +84,13 @@ ldto_sh:ArchiefstukShape
         sh:maxCount 1 ;
         sh:message "Een krantenaflevering heeft precies één schema:mainEntity, die naar een schema:PublicationIssue verwijst."@nl ;
     ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:dekkingInRuimte ;
+        sh:maxCount 0 ;
+        sh:severity sh:Warning ;
+        sh:message "dekkingInRuimte hoort in een krantencollectie alleen bij de krant (Serie)."@nl ;
+    ] ;
     sh:property ldto_sh:GeenBetrokkeneShape .
 
 ####
@@ -87,6 +98,7 @@ ldto_sh:ArchiefstukShape
 
 # Beperkingen op het gebruik hangen in een krantencollectie alleen aan de
 # aflevering (Archiefstuk), niet aan collectie, titel of component.
+# Hetzelfde geldt voor dekkingInRuimte: die hoort alleen bij de krant (Serie).
 ldto_sh:ArchiefShape
     sh:property [
         a sh:PropertyShape ;
@@ -94,6 +106,13 @@ ldto_sh:ArchiefShape
         sh:maxCount 0 ;
         sh:severity sh:Warning ;
         sh:message "beperkingGebruik hoort in een krantencollectie alleen bij de aflevering (Archiefstuk)."@nl ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:dekkingInRuimte ;
+        sh:maxCount 0 ;
+        sh:severity sh:Warning ;
+        sh:message "dekkingInRuimte hoort in een krantencollectie alleen bij de krant (Serie)."@nl ;
     ] .
 
 ldto_sh:SerieShape
@@ -112,6 +131,13 @@ ldto_sh:ComponentShape
         sh:maxCount 0 ;
         sh:severity sh:Warning ;
         sh:message "beperkingGebruik hoort in een krantencollectie alleen bij de aflevering (Archiefstuk)."@nl ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:dekkingInRuimte ;
+        sh:maxCount 0 ;
+        sh:severity sh:Warning ;
+        sh:message "dekkingInRuimte hoort in een krantencollectie alleen bij de krant (Serie)."@nl ;
     ] .
 
 # Een krantencollectie kent geen dossierniveau: Archief - Serie (krant) -

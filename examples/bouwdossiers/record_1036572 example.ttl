@@ -100,44 +100,8 @@ razu:nl-wbdrazu-g0352-403-2    #
         #bag:identificatie  "0321010000005558" ;
         #owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/verblijfsobject/0321010000005558>  ;
 
-        # Each ldto:Locatie SHOULD - in this context have at least one 'address'. Since we usually will not know for sure if it is the bag-hoofdadres or bag-nevenadres, we use the generic schema:address relation
-        # We might use two (multiple) addresses is we have a current address (which is in the BAG) and a historic address (which is not in the BAG).
-        # Only current addresses have a  bag-identifier and owl:sameAs URI. Historical addresses have an rds:comment "Historisch adres, niet in huidige BAG"@nl .
-
-
-        schema:address [        
-            a schema:PostalAddress,     # always use this, since it is the most generic
-                bag:Nummeraanduiding ;  # only use this when we have a bag "nummer"-aanduiding with and bag:identificatie
-            rdfs:label "Caspargauw 8, 3945PH Cothen" ;    # only required field here, we get it from the source metadata, add postcode, see following query
-            # sqlite3 bag.sqlite "select n.postcode from Nummeraanduidingen n JOIN OpenbareRuimte o ON n.ligtAan = o.bagID JOIN WPL w ON n.ligtIn = w.identificatie WHERE n.huisnummer=8 AND n.huisletter IS NULL AND n.huisnummertoevoeging IS NULL AND o.naam='Caspargauw' AND w.naam='Cothen'"
-            bag:huisnummer 8 ; # integer indeed!
-            # If available, add the huisletter and huisnummertoevoeging:
-            # bag:huisletter "a" ; # mind that BAG uses both upper and lower case: we normalize to lowercase only!
-            # bag:huisnummertoevoeging # is this like 'bis'?
-
-            bag:postcode "2524AB" ;  # without space in between; see previous query
-            bag:identificatie "0321200000005558" ;  # sqlite3 bag.sqlite "select n.bagID from Nummeraanduidingen n JOIN OpenbareRuimte o ON n.ligtAan = o.bagID JOIN WPL w ON n.ligtIn = w.identificatie WHERE n.huisnummer=8 AND n.huisletter IS NULL AND n.huisnummertoevoeging IS NULL AND o.naam='Caspargauw' AND w.naam='Cothen'"
-            owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/0321200000005558> ;
-            bag:ligtAan [
-                rdfs:label "Caspargauw" ;
-                a bag:OpenbareRuimte ;
-                bag:ligtIn <https://data.razu.nl/id/locatie/f43ef3ffcb8654ff73a672a05b88b404> ; # always, also when we can't find the OpenbareRuimte in the BAG
-                bag:naam "Caspargauw" ; # only required field here, we get it from the source metadata
-                bag:identificatie "0352300000000247" ; # sqlite3 bag.sqlite "select o.bagID from OpenbareRuimte o JOIN WPL w ON o.ligtIn = w.identificatie WHERE o.naam='Caspargauw' AND w.naam='Cothen'"
-                owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/openbare-ruimte/0352300000000247>
-            ] ;
-            # Official bag data shows that ligtIn is used a a property of OpenbareRuimte, not of Nummeraanduiding. However, it is allowed to use it on Nummeraanduiding as well.
-            # Less nesting improves the readability of the data. 
-
-            bag:ligtIn <https://data.razu.nl/id/locatie/f43ef3ffcb8654ff73a672a05b88b404> ;
-
-            # When the metadata provides a bag:Pand identification, we'll include like it is done here.
-            # bag:maaktDeelUitVan [
-            #     a bag:Pand; 
-            #     bag:identificatie "0321100000015890";
-            #     owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/pand/0321100000015890>
-            # ]
-        ] ;
+        # De adresbeschrijving staat in examples/thesauri/adressen.ttl.
+        schema:address <https://data.razu.nl/id/adres/0321200000005558> ;
 
         # The location should always have geolocation, based on either the address (using geonames?, or the 'percelen' data (see below):
         geo:hasGeometry [ 

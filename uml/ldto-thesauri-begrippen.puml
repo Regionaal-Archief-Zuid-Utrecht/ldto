@@ -1,0 +1,28 @@
+@startuml
+set namespaceSeparator none
+skinparam classFontSize 14
+skinparam ArrowColor #Maroon
+
+caption Bron: shacl/thesauri/ldto-thesauri-begrippen.ttl — gegenereerd 2026-12-14 15:16 UTC
+class "skos:Concept" {
+  skos:prefLabel : rdf:langString [1..*]
+  skos:description : rdf:langString or xsd:string [0..*]
+  skos:altLabel : rdf:langString or xsd:string [0..*]
+  skos:note : rdf:langString or xsd:string [0..*]
+  skos:exactMatch : IRI [0..*]
+}
+class "skos:ConceptScheme" {
+  skos:prefLabel : rdf:langString or xsd:string [1..*]
+  skos:description : rdf:langString or xsd:string [1..*]
+  dcterms:hasFormat : IRI [1]
+}
+"skos:Concept" --> "skos:ConceptScheme" : skos:inScheme [1]
+package "Legenda" <<frame>> {
+    class "A" as leg0a
+    class "B" as leg0b
+}
+leg0a --> leg0b : eigenschap of relatie
+hide circle
+hide empty members
+@enduml
+

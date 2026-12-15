@@ -107,13 +107,11 @@ ldto_sh:InformatieobjectShape
         rdfs:comment "Een dekking in tijd is, anders dan bij MDTO, vereist." ;
         sh:class ldto:DekkingInTijdGegevens
     ] ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:path ldto:dekkingInRuimte ;
-        sh:minCount 0 ;
-        rdfs:comment "Indien van toepassing, verplicht." ;
-        sh:node ldto_sh:LocatieRefShape
-    ] ;
+
+    # ldto:dekkingInRuimte is niet op Informatieobject-niveau geregeld: welk
+    # aggregatieniveau de relatie draagt is een profiel-beslissing (kranten:
+    # Serie; bouwdossiers: Dossier). De profielen leggen ook de ref-check
+    # (ldto_sh:LocatieRefShape) op hun eigen niveau vast.
 
     # Wordt nu nog niet gebruikt in het e-depot:
     # sh:property [

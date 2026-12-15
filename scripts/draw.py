@@ -38,9 +38,14 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from rdflib import OWL, RDF, SH, URIRef, BNode  # noqa: E402
 
-from scripts.validate import load_shapes_with_imports  # noqa: E402
+from scripts.validate import SHACL_DIR, find_shapes_file, load_shapes_with_imports  # noqa: E402
 
-VARIANTS = ["core", "newspapers", "bouwdossiers"]
+VARIANTS = [
+    "core", "newspapers", "bouwdossiers",
+    "thesauri", "newspapers-integraal", "bouwdossiers-integraal",
+    "thesauri-begrippen", "thesauri-pub", "thesauri-adres",
+    "thesauri-locatie", "thesauri-actor",
+]
 
 PUML_HEADER = """@startuml
 set namespaceSeparator none
@@ -183,16 +188,27 @@ def collect_model(graph: "Graph"):
         # NodeShape-level sh:node on another named shape -> generalization.
         for target in graph.objects(s, SH.node):
             if target in boxes:
-                links.append((boxes[target], src, "", "-up-|>"))
+                links.append((boxes[target], src, "", "<|--"))
 
-        # NodeShape-level sh:class / sh:and / sh:or class references -> 'is a'.
-        # For a pseudo class it is the other way around: its focus nodes are
-        # a subset of that class, so it specializes the class.
-        for cls in member_terms(graph, s, SH["class"]):
+        # NodeShape-level class references -> 'is a' arrows.
+        # - Direct sh:class and sh:and members: the class is required on every
+        #   focus node, so the shape specializes the class ("shape is a class").
+        # - sh:or members: each class is a valid alternative form of the shape
+        #   (e.g. a reference shape accepting either a typed node or an IRI).
+        required = list(graph.objects(s, SH["class"]))
+        for members in graph.objects(s, SH["and"]):
+            for member in graph.items(members):
+                required.extend(member_terms(graph, member, SH["class"]))
+        for cls in required:
             dst = class_to_box(graph, cls, boxes)
             if dst != src:
-                style = "<|--" if src in conditions else "..|>"
-                links.append((dst, src, "", style))
+                links.append((dst, src, "", "<|--"))
+        for members in graph.objects(s, SH["or"]):
+            for member in graph.items(members):
+                for cls in member_terms(graph, member, SH["class"]):
+                    dst = class_to_box(graph, cls, boxes)
+                    if dst != src:
+                        links.append((dst, src, "", "..|>"))
 
         # Merge property shapes sharing a path: profiles tighten core
         # constraints by adding shapes on the same path; SHACL ANDs them, so
@@ -204,10 +220,18 @@ def collect_model(graph: "Graph"):
                 by_path.setdefault(paths[0], []).append(ps)
 
         for path, pss in by_path.items():
-            mins = [int(m) for ps in pss
+            # A specialization can refine an inherited path with just sh:hasValue.
+            constraints = [
+                ps for parent in graph.transitive_objects(s, SH.node)
+                for ps in graph.objects(parent, SH.property)
+                if (ps, SH.path, path) in graph
+            ]
+            mins = [int(m) for ps in constraints
                     if (m := graph.value(ps, SH.minCount)) is not None]
-            maxs = [int(m) for ps in pss
+            maxs = [int(m) for ps in constraints
                     if (m := graph.value(ps, SH.maxCount)) is not None]
+            if any((ps, SH.hasValue, None) in graph for ps in constraints):
+                mins.append(1)
             lo = max(mins) if mins else 0
             hi = min(maxs) if maxs else None
             if hi == 0:
@@ -249,8 +273,9 @@ def collect_model(graph: "Graph"):
                     elif SH.BlankNode in kinds:
                         types = {"bnode"}
                 type_str = " or ".join(sorted(types)) if types else ""
-                for hv in graph.objects(ps, SH.hasValue):
-                    type_str = f"= {prefixed(graph, hv)}"
+                values = sorted(prefixed(graph, hv) for ps in pss for hv in graph.objects(ps, SH.hasValue))
+                if values:
+                    type_str = "= " + ", ".join(values)
                 attributes[s].append(
                     f"{label} : {type_str} {card}".replace("  ", " ").strip()
                 )
@@ -441,7 +466,9 @@ def main():
     for variant in args.variants:
         try:
             graph = merged_shapes_graph(variant)
-            puml = generate_puml(graph, f"shacl/ldto-{variant}.ttl")
+            puml = generate_puml(
+                graph, str(find_shapes_file(variant).relative_to(PROJECT_ROOT))
+            )
             puml_path = args.output_dir / f"ldto-{variant}.puml"
             puml_path.write_text(puml, encoding="utf-8")
             print(f"Wrote {puml_path}")

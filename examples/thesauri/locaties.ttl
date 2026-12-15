@@ -1,0 +1,81 @@
+@prefix bag:     <http://bag.basisregistraties.overheid.nl/def/bag#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix geo:     <http://www.opengis.net/ont/geosparql#> .
+@prefix ldto:    <https://data.razu.nl/def/ldto/> .
+@prefix ogc:     <http://www.opengis.net/def/crs/OGC/1.3/> .
+@prefix schema:  <http://schema.org/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+
+# Voorbeeldmetadata voor de lijst zelf, zodat dit fragment zelfstandig valideert.
+<https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43>
+    a skos:ConceptScheme ;
+    skos:prefLabel "Locaties"@nl ;
+    skos:description "Geografische plaatsen en regio's."@nl ;
+    dcterms:hasFormat <https://context.data.razu.nl/locatie.json> .
+
+<https://data.razu.nl/id/locatie/aa0891a7216c99d2c81c004170975000>
+    a schema:Place, skos:Concept, ldto:Locatie ;
+    skos:prefLabel "Rijsenburg (plaats)"@nl ;
+    schema:name "Rijsenburg"@nl ;
+    geo:hasGeometry [
+        a geo:Geometry ;
+        geo:asWKT "POINT(5.253 52.044)"^^geo:wktLiteral ;
+        geo:crs ogc:CRS84 ;
+        schema:description "Een representatief punt in de plaats Rijsenburg"@nl
+    ] ;
+    skos:exactMatch <http://www.wikidata.org/entity/Q2431575> ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> .
+
+<https://data.razu.nl/id/locatie/28282503c6a8d9e3a1c702acc1cfad1e>
+    a schema:Place, skos:Concept, ldto:Locatie ;
+    skos:prefLabel "Bommelerwaard (regio)"@nl ;
+    schema:name "Bommelerwaard"@nl ;
+    geo:hasGeometry [
+        a geo:Geometry ;
+        geo:asWKT "POINT(5.199167 51.775556)"^^geo:wktLiteral ;
+        geo:crs ogc:CRS84 ;
+        schema:description "Een representatief punt in de regio Bommelerwaard"@nl
+    ] ;
+    skos:exactMatch <http://www.wikidata.org/entity/Q940458> ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> .
+
+<https://data.razu.nl/id/locatie/b5644eaf70a46a09fa1c3e03274867c6>
+    a schema:Place, skos:Concept, ldto:Locatie, bag:Woonplaats ;
+    skos:prefLabel "Ameide (plaats)"@nl ;
+    schema:name "Ameide"@nl ;
+    geo:hasGeometry [
+        a geo:Geometry ;
+        geo:asWKT "POINT(4.9625 51.9539)"^^geo:wktLiteral ;
+        geo:crs ogc:CRS84 ;
+        schema:description "Een representatief punt in de plaats Ameide"@nl
+    ] ;
+    bag:identificatie "2106" ;
+    schema:isPartOf <https://data.razu.nl/id/actor/3abb33e02dffa48fe675358805df281b> ;
+    skos:exactMatch <http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/2106>,
+                    <http://www.wikidata.org/entity/Q2842582> ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> .
+
+# Illustratieve plaatsbeschrijvingen voor de adresvoorbeelden, geen bronexport.
+<https://data.razu.nl/id/locatie/f5ef414df02e8a28bb60055ff6e1c151>
+    a schema:Place, skos:Concept, ldto:Locatie ;
+    skos:prefLabel "Cothen (plaats)"@nl ;
+    schema:name "Cothen"@nl ;
+    geo:hasGeometry [
+        a geo:Geometry ;
+        geo:asWKT "POINT(5.31 51.997)"^^geo:wktLiteral ;
+        geo:crs ogc:CRS84 ;
+        schema:description "Voorbeeldpunt in Cothen"@nl
+    ] ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> .
+
+<https://data.razu.nl/id/locatie/f43ef3ffcb8654ff73a672a05b88b404>
+    a schema:Place, skos:Concept, ldto:Locatie ;
+    skos:prefLabel "Langbroek (plaats)"@nl ;
+    schema:name "Langbroek"@nl ;
+    geo:hasGeometry [
+        a geo:Geometry ;
+        geo:asWKT "POINT(5.326 52.012)"^^geo:wktLiteral ;
+        geo:crs ogc:CRS84 ;
+        schema:description "Voorbeeldpunt in Langbroek"@nl
+    ] ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> .

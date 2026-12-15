@@ -1,0 +1,6 @@
+@prefix schema: <http://schema.org/> .
+
+# Een krant in de publicatie-referentielijst moet ook skos:Concept zijn.
+<https://data.razu.nl/id/pub/20f3edb47790a8e083c087a9a6d1e460>
+    a schema:Newspaper ;
+    schema:name "Utrechts Nieuwsblad" .

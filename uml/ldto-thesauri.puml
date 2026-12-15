@@ -1,0 +1,92 @@
+@startuml
+set namespaceSeparator none
+skinparam classFontSize 14
+skinparam ArrowColor #Maroon
+
+caption Bron: shacl/thesauri/ldto-thesauri.ttl — gegenereerd 2026-12-15 09:55 UTC
+class "Historisch adres" <<conditioneel>> {
+  <i>adres met hist-URI</i>
+  --
+  skos:exactMatch : [0..*]
+  skos:note : [1..*]
+}
+class "Locatie (referentielijst)" {
+  schema:name : rdf:langString [1..*]
+}
+class "Openbare ruimte" {
+  bag:naam : xsd:string [1]
+  bag:ligtIn : IRI [1]
+  bag:identificatie : xsd:string [0..1]
+  owl:sameAs : IRI [0..1]
+}
+class "Plaatsgeometrie" {
+  geo:asWKT : geo:wktLiteral [1]
+  geo:crs : = <http://www.opengis.net/def/crs/OGC/1.3/CRS84> [1]
+  schema:description : rdf:langString [1]
+}
+class "bag:Nummeraanduiding" <<conditioneel>> {
+  <i>adres met nummeraanduiding</i>
+  --
+  bag:identificatie : xsd:string [1]
+  skos:exactMatch : [1..*]
+}
+class "bag:Woonplaats" <<conditioneel>> {
+  <i>bag:Woonplaats met skos:inScheme</i>
+  --
+  bag:identificatie : xsd:string [1]
+  schema:isPartOf : IRI [1]
+  skos:exactMatch : [1..*]
+}
+class "schema:Newspaper" {
+  schema:name : xsd:string [1]
+}
+class "schema:Place" <<conditioneel>> {
+  <i>begrip in de locatielijst</i>
+  --
+  skos:inScheme : = <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> [1]
+}
+class "schema:PostalAddress" {
+  skos:inScheme : = <https://data.razu.nl/id/adres/adressenlijst> [1]
+  bag:ligtIn : IRI [1]
+  bag:huisnummer : xsd:integer [0..1]
+  bag:huisletter : xsd:string [0..1]
+  bag:huisnummertoevoeging : xsd:string [0..1]
+  bag:postcode : xsd:string [0..1]
+}
+class "skos:Concept" {
+  skos:prefLabel : rdf:langString [1..*]
+  skos:description : rdf:langString or xsd:string [0..*]
+  skos:altLabel : rdf:langString or xsd:string [0..*]
+  skos:note : rdf:langString or xsd:string [0..*]
+  skos:exactMatch : IRI [0..*]
+}
+class "skos:ConceptScheme" {
+  skos:prefLabel : rdf:langString or xsd:string [1..*]
+  skos:description : rdf:langString or xsd:string [1..*]
+  dcterms:hasFormat : IRI [1]
+}
+"Locatie (referentielijst)" <|-- "schema:Place"
+"Locatie (referentielijst)" <|-- "schema:PostalAddress"
+"bag:OpenbareRuimte" <|-- "Openbare ruimte"
+"geo:Geometry" <|-- "Plaatsgeometrie"
+"ldto:Locatie" <|-- "Locatie (referentielijst)"
+"schema:Place" --> "Plaatsgeometrie" : geo:hasGeometry [1]
+"schema:Place" <|-- "bag:Woonplaats"
+"schema:PostalAddress" <|-- "Historisch adres"
+"schema:PostalAddress" --> "Openbare ruimte" : bag:ligtAan [1]
+"schema:PostalAddress" <|-- "bag:Nummeraanduiding"
+"skos:Concept" <|-- "Locatie (referentielijst)"
+"skos:Concept" <|-- "schema:Newspaper"
+"skos:Concept" --> "skos:ConceptScheme" : skos:inScheme [1]
+package "Legenda" <<frame>> {
+    class "A" as leg0a
+    class "B" as leg0b
+    class "Subtype" as leg1a
+    class "Supertype" as leg1b
+}
+leg0a --> leg0b : eigenschap of relatie
+leg1a --|> leg1b : 'is een'
+hide circle
+hide empty members
+@enduml
+

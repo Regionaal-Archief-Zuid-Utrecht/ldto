@@ -1,0 +1,127 @@
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh:       <http://www.w3.org/ns/shacl#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix geo:      <http://www.opengis.net/ont/geosparql#> .
+@prefix ldto_sh:  <https://data.razu.nl/def/ldto-shacl/> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms:  <http://purl.org/dc/terms/> .
+@prefix schema:   <http://schema.org/> .
+@prefix bag:      <http://bag.basisregistraties.overheid.nl/def/bag#> .
+
+ldto_sh:thesauri-locatie
+    a owl:Ontology ;
+    owl:imports ldto_sh:thesauri-locatie-basis, ldto_sh:geometrie ;
+    rdfs:label "LDTO thesauri: locatie-referentielijst" ;
+    dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
+    rdfs:comment "Shapes voor entries in de locatie-referentielijst (id/locatie/). Elke plaats in de thesaurus is een schema:Place, skos:Concept én ldto:Locatie; een deel is daarnaast een bag:Woonplaats. De adres-specialisatie (schema:PostalAddress/bag:Nummeraanduiding) staat in ldto-thesauri-adres." .
+
+# Selecteer ook beschreven locatie-URI's met ontbrekend of verkeerd inScheme,
+# maar niet de lijst zelf of kale verwijzingen vanuit records.
+ldto_sh:PlaatsShape
+    sh:name "Plaats" ;
+    sh:description "begrip in de locatielijst" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT DISTINCT ?this WHERE {
+                {
+                    ?this <http://www.w3.org/2004/02/skos/core#inScheme> <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> .
+                } UNION {
+                    ?this a ?type .
+                    FILTER(?type IN (<http://schema.org/Place>,
+                                     <https://data.razu.nl/def/ldto/Locatie>,
+                                     <http://www.w3.org/2004/02/skos/core#Concept>,
+                                     <http://bag.basisregistraties.overheid.nl/def/bag#Woonplaats>))
+                    FILTER(STRSTARTS(STR(?this), "https://data.razu.nl/id/locatie/"))
+                }
+            }
+            """ ;
+    ] ;
+    sh:node ldto_sh:LocatieShape ;
+    sh:class schema:Place ;
+    sh:pattern "^https://data\\.razu\\.nl/id/locatie/[^/]+$" ;
+    sh:property [
+        sh:path skos:inScheme ;
+        sh:hasValue <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> ;
+        sh:message "Een plaats behoort tot de RAZU-locatielijst."@nl ;
+    ] ;
+    sh:property [
+        sh:path geo:hasGeometry ;
+        sh:node ldto_sh:PlaatsGeometrieShape ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+ldto_sh:PlaatsGeometrieShape
+    a sh:NodeShape ;
+    sh:name "Plaatsgeometrie" ;
+    sh:nodeKind sh:BlankNode ;
+    sh:class geo:Geometry ;
+    sh:property ldto_sh:WKTPropertyShape, ldto_sh:CRSPropertyShape ;
+    sh:property [
+        sh:path schema:description ;
+        sh:datatype rdf:langString ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+# Een plaats in de thesaurus kan daarnaast een bag:Woonplaats zijn; die heeft
+# altijd een bag:identificatie en een skos:exactMatch naar de BAG. De target
+# selecteert lijstbegrippen. Adressen verwijzen naar plaatsen met een IRI.
+ldto_sh:WoonplaatsEntryShape
+    sh:name "Woonplaats (referentielijst)" ;
+    sh:description "bag:Woonplaats met skos:inScheme" ;
+    a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this a <http://bag.basisregistraties.overheid.nl/def/bag#Woonplaats> ;
+                      <http://www.w3.org/2004/02/skos/core#inScheme> ?scheme .
+            }
+            """ ;
+    ] ;
+    sh:node ldto_sh:PlaatsShape ;
+    sh:class bag:Woonplaats ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path bag:identificatie ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[0-9]{4}$" ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path schema:isPartOf ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^https://data\\.razu\\.nl/id/actor/[^/]+$" ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path skos:exactMatch ;
+        sh:minCount 1 ;
+        sh:qualifiedValueShape [
+            sh:pattern "^http://bag\\.basisregistraties\\.overheid\\.nl/bag/id/woonplaats/" ;
+        ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "Een woonplaats heeft precies één BAG-woonplaatskoppeling."@nl ;
+    ] ;
+    sh:sparql [
+        sh:message "De BAG-koppeling moet overeenkomen met bag:identificatie."@nl ;
+        sh:select """
+            SELECT ?this WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id .
+                BIND(IRI(CONCAT("http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/", STR(?id))) AS ?expected)
+                FILTER NOT EXISTS {
+                    ?this <http://www.w3.org/2004/02/skos/core#exactMatch> ?expected .
+                }
+            }
+        """ ;
+    ] .

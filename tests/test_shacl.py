@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 import pyshacl
-from rdflib import Graph
-from rdflib.namespace import RDF, SH
+from rdflib import Graph, Literal, Namespace, URIRef
+from rdflib.namespace import RDF, SH, SKOS
 
 # Ensure project root (containing the 'scripts' module) is on sys.path
 PROJECT_ROOT = Path(__file__).parent.parent
@@ -67,7 +67,7 @@ def test_files_against_ldto_profiles(data_file: Path, shapes_type: str, expected
             f"but validate.py returned status {status}."
         )
     else:
-        assert status != 0, (
+        assert status == 1, (
             f"Expected validation to fail for {data_file} with profile '{shapes_type}', "
             f"but validate.py returned status {status}."
         )
@@ -121,6 +121,7 @@ EXAMPLES_DIR = PROJECT_ROOT / "examples"
 EXAMPLE_PROFILES = {
     "kranten": "newspapers",
     "bouwdossiers": "bouwdossiers",
+    "thesauri": "thesauri",
 }
 
 
@@ -140,3 +141,106 @@ def test_examples_conform_to_their_profile():
             f"Expected example {example_file} to conform to '{profile}' profile, "
             f"but validate.py returned status {status}."
         )
+
+
+LOCATIES = EXAMPLES_DIR / "thesauri" / "locaties.ttl"
+ADRESSEN = EXAMPLES_DIR / "thesauri" / "adressen.ttl"
+SCHEMA = Namespace("http://schema.org/")
+BAG = Namespace("http://bag.basisregistraties.overheid.nl/def/bag#")
+GEO = Namespace("http://www.opengis.net/ont/geosparql#")
+LDTO = Namespace("https://data.razu.nl/def/ldto/")
+
+
+def conforms_to(graph, profile):
+    conforms, _, _ = pyshacl.validate(
+        graph, shacl_graph=load_shapes_with_imports(profile),
+        advanced=True, inference="rdfs", allow_warnings=True,
+    )
+    return conforms
+
+
+@pytest.mark.parametrize("record", sorted((EXAMPLES_DIR / "bouwdossiers").glob("*.ttl")))
+def test_bouwdossier_integraal(record):
+    data = Graph().parse(record)
+    assert not conforms_to(data, "bouwdossiers-integraal")
+    data.parse(ADRESSEN)
+    assert not conforms_to(data, "bouwdossiers-integraal")
+    data.parse(LOCATIES)
+    assert conforms_to(data, "bouwdossiers-integraal")
+
+
+def test_address_list_is_self_contained():
+    assert conforms_to(Graph().parse(ADRESSEN), "thesauri-adres")
+
+
+@pytest.mark.parametrize("defect", [
+    "missing_postal_type", "wrong_list", "wrong_bag_link", "historical_bag_id",
+    "missing_street_place", "unnamed_address", "historical_bag_link",
+])
+def test_address_list_rejects_invalid_entries(defect):
+    data = Graph().parse(ADRESSEN)
+    address = data.value(predicate=RDF.type, object=BAG.Nummeraanduiding)
+    if defect == "missing_postal_type":
+        data.remove((address, RDF.type, SCHEMA.PostalAddress))
+    elif defect == "wrong_list":
+        other = URIRef("https://data.razu.nl/id/adres/andere-lijst")
+        scheme = data.value(address, SKOS.inScheme)
+        for pred, obj in data.predicate_objects(scheme):
+            data.add((other, pred, obj))
+        data.set((address, SKOS.inScheme, other))
+    elif defect == "wrong_bag_link":
+        data.set((address, SKOS.exactMatch, URIRef(
+            "http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/0321200000009999"
+        )))
+    elif defect == "historical_bag_id":
+        historical = next(data.subjects(SKOS.note))
+        data.add((historical, BAG.identificatie, Literal("0321200000005558")))
+    elif defect == "historical_bag_link":
+        historical = next(data.subjects(SKOS.note))
+        data.add((historical, SKOS.exactMatch, data.value(address, SKOS.exactMatch)))
+    elif defect == "missing_street_place":
+        data.remove((data.value(address, BAG.ligtAan), BAG.ligtIn, None))
+    else:
+        data.remove((address, SCHEMA.name, None))
+    assert not conforms_to(data, "thesauri-adres")
+
+
+@pytest.mark.parametrize("profile", ["thesauri-locatie", "bouwdossiers-integraal"])
+def test_place_geometry_does_not_require_building_label(profile):
+    assert conforms_to(Graph().parse(LOCATIES), profile)
+
+
+@pytest.mark.parametrize("predicate,value", [
+    (RDF.type, SCHEMA.Place),
+    (RDF.type, LDTO.Locatie),
+    (RDF.type, SKOS.Concept),
+    (SKOS.inScheme, None),
+    (SCHEMA.name, None),
+    (GEO.hasGeometry, None),
+    (SCHEMA.isPartOf, None),
+    (BAG.identificatie, None),
+    (SKOS.exactMatch, URIRef("http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/2106")),
+])
+def test_incomplete_woonplaats(predicate, value):
+    data = Graph().parse(LOCATIES)
+    ameide = data.value(predicate=RDF.type, object=BAG.Woonplaats)
+    data.remove((ameide, predicate, value))
+    assert not conforms_to(data, "thesauri-locatie")
+
+
+def test_bag_link_must_match_identification():
+    data = Graph().parse(LOCATIES)
+    ameide = data.value(predicate=RDF.type, object=BAG.Woonplaats)
+    data.set((ameide, BAG.identificatie, Literal("2107")))
+    assert not conforms_to(data, "thesauri-locatie")
+
+
+def test_newspaper_can_cover_a_region_but_requires_its_description_when_merged():
+    data = Graph().parse(EXAMPLES_DIR / "kranten" / "1_titel.meta.json", format="json-ld")
+    places = Graph().parse(LOCATIES)
+    region = places.value(predicate=SCHEMA.name, object=Literal("Bommelerwaard", lang="nl"))
+    serie = next(data.subjects(LDTO.dekkingInRuimte))
+    data.set((serie, LDTO.dekkingInRuimte, region))
+    assert conforms_to(data, "newspapers")
+    assert not conforms_to(data, "newspapers-integraal")
+    assert conforms_to(data + places, "newspapers-integraal")

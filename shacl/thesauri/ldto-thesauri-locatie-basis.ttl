@@ -1,0 +1,26 @@
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix ldto:    <https://data.razu.nl/def/ldto/> .
+@prefix ldto_sh: <https://data.razu.nl/def/ldto-shacl/> .
+@prefix schema:  <http://schema.org/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+
+ldto_sh:thesauri-locatie-basis
+    a owl:Ontology ;
+    owl:imports ldto_sh:thesauri-begrippen .
+
+# Geen targetClass ldto:Locatie: een verblijfsobject in een dossier is geen lijstbegrip.
+ldto_sh:LocatieShape
+    a sh:NodeShape ;
+    sh:name "Locatie (referentielijst)" ;
+    sh:node ldto_sh:ConceptShape ;
+    sh:class ldto:Locatie, skos:Concept ;
+    sh:property [
+        sh:path schema:name ;
+        sh:datatype rdf:langString ;
+        sh:minCount 1 ;
+        sh:qualifiedValueShape [ sh:languageIn ( "nl" ) ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:message "Een locatie heeft een naam met taalcode, minstens in het Nederlands."@nl ;
+    ] .

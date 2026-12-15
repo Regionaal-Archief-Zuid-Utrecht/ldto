@@ -37,28 +37,15 @@ razu:g0352-403-2
             bag:identificatie "0321100000015890" ;
             owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/pand/0321100000015890> ;
         ] ;
-        schema:address [
-            a schema:PostalAddress, bag:Nummeraanduiding ;
-            rdfs:label "Caspargauw 8, 3945PH Cothen" ;
-            bag:huisnummer 8 ;
-            bag:postcode "3945PH" ;
-            bag:identificatie "0321200000005558" ;
-            owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/0321200000005558> ;
-            bag:ligtAan [
-                a bag:OpenbareRuimte ;
-                bag:ligtIn [
-                    a bag:Woonplaats ;
-                    bag:naam "Cothen" ;
-                ] ;
-                bag:naam "Caspargauw" ;
-                bag:identificatie "0352300000000247" ;
-                owl:sameAs <http://bag.basisregistraties.overheid.nl/bag/id/openbare-ruimte/0352300000000247> ;
-            ] ;
-            bag:ligtIn [
-                a bag:Woonplaats ;
-                bag:naam "Cothen" ;
-            ] ;
-        ] ;
+        schema:address <https://data.razu.nl/id/adres/0321200000005558> ;
+        geo:hasGeometry [
+            a geo:Geometry ; rdfs:label "Punt" ;
+            geo:asWKT "POINT(5.3 52.0)"^^geo:wktLiteral ;
+            geo:crs <http://www.opengis.net/def/crs/OGC/1.3/CRS84>
+        ]
+    ], [
+        a ldto:Locatie, bag:Verblijfsobject ;
+        schema:address <https://data.razu.nl/id/adres/hist-8e36341c15a4> ;
         geo:hasGeometry [
             a geo:Geometry ;
             rdfs:label "Representatief punt" ;

@@ -1,0 +1,19 @@
+@prefix schema:  <http://schema.org/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# De publicatie-begrippenlijst.
+<https://data.razu.nl/id/pub/d41d8cd98f00b204e9800998ecf8427e>
+    a skos:ConceptScheme ;
+    skos:prefLabel "Publicaties"@nl ;
+    skos:description "Referentielijst van publicaties (kranten)."@nl ;
+    dcterms:hasFormat <https://context.data.razu.nl/pub.json> .
+
+# Een krant in de publicatie-referentielijst: schema:Newspaper én
+# skos:Concept, met schema:name en een Nederlandse prefLabel.
+<https://data.razu.nl/id/pub/20f3edb47790a8e083c087a9a6d1e460>
+    a schema:Newspaper ;
+    a skos:Concept ;
+    schema:name "Utrechts Nieuwsblad" ;
+    skos:prefLabel "Utrechts Nieuwsblad"@nl ;
+    skos:inScheme <https://data.razu.nl/id/pub/d41d8cd98f00b204e9800998ecf8427e> .

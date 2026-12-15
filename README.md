@@ -4,6 +4,8 @@
 
 Deze repository definieert **LDTO plus**, het informatiemodel dat gehanteerd wordt in het [op RDF gebaseerde e-depot](https://viewer.razu.nl/) van het [RAZU](https://www.razu.nl/). Bovendien biedt het hulpmiddelen om te controleren of RDF-bestanden aan het model voldoen.
 
+Zie ook het [voorstel voor de opzet van informatiemodellen, validatie en documentatie](AANPAK.md), met een stappenplan voor de krantenpilot.
+
 ## 1. De LDTO-ontologie
 
 De ruggengraat van het informatiemodel wordt gevormd door **LDTO** (= *Linked Duurzaam Toegankelijke Overheidsinformatie*), een RDF-ontologie die direct afgeleid is van [MDTO](https://www.nationaalarchief.nl/archiveren/mdto) , de archief-uitwisselingsstandaard van het Nationaal Archief. LDTO is opgezet met de wens MDTO nauw te volgen maar wel meer aan te sluiten bij principes uit de wereld van linked data, zoals bijvoorbeeld het werken met URIs. Bovendien is LDTO, anders dan MDTO, vooral gericht op duurzame opslag, en niet als data-uitwisselingsstandaard. De afsplitsing van MDTO biedt RAZU de mogelijkheid om de standaard zelf te beheren en het optimaal aan te laten sluiten bij de doorontwikkeling van het door RAZU opgezette e-depot.
@@ -28,6 +30,10 @@ De algemene shapes, die voor alle informatiesoorten gelden. Regels die afhangen 
 Profiel voor de kranten-collectie; importeert `ldto-core` en verrijkt die met kranten-specifieke shapes.
 * [shacl/ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl)
 Profiel voor bouwdossiers/bouwvergunningen; importeert `ldto-core` en verrijkt die met bouwdossier-specifieke shapes.
+* [shacl/thesauri](shacl/thesauri)
+Shapes voor de *inhoud* van referentielijst-entries (thesauri), één module per lijst: `ldto-thesauri-begrippen` (skos:Concept/ConceptScheme), `-pub` (publicaties), `-adres` (adressen/BAG), `-locatie` en `-actor`. `ldto-thesauri.ttl` is een aggregator die alle modules importeert en zelfstandig een kale lijst-export kan valideren.
+* [shacl/integraal](shacl/integraal)
+`*-integraal`-profielen voor exports die records én referentielijst-entries bevatten. Elk importeert het collectie-profiel plus alleen de thesauri-modules die die collectie gebruikt — kranten bijvoorbeeld `begrippen`, `pub`, `locatie` en `actor`, geen `adres`.
 
 De opbouw: `ldto-core` bevat de regels die altijd gelden, plus 'pseudoklassen' per aggregatieniveau — shapes die via een `sh:target` (SPARQL) alleen vuren op informatieobjecten van dat niveau. De profielen per collectie verrijken die pseudoklassen rechtstreeks met extra `sh:property`-regels: in een krantencollectie is bijvoorbeeld elke Serie een krant (dus verplichte `schema:mainEntity` naar een Newspaper) en elke Archiefstuk een aflevering. Het profiel ís daarmee de conditie; je valideert een dataset tegen één profiel, dat van de betreffende collectie.
 
@@ -35,12 +41,20 @@ In de class diagrams (zie §3.3) verschijnen de pseudoklassen als «conditioneel
 
 ### 2.3. Voorbeeldbestanden
 
+De [locatielijst](examples/thesauri/locaties.ttl) bevat Rijsenburg, de Bommelerwaard en Ameide. Het [locatieprofiel](shacl/thesauri/ldto-thesauri-locatie.ttl) importeert de gedeelde locatiebasis, SKOS-regels en geometrieregels. Zie het [klassendiagram](docs/ldto-thesauri-locatie.svg).
+
+```bash
+python scripts/validate.py examples/thesauri/locaties.ttl thesauri-locatie
+```
+
+Voor `newspapers` volstaat een locatieverwijzing. Bij `newspapers-integraal` moet de invoergraaf ook de genoemde plaatsen en hun begrippenlijst bevatten. Een regio mag dus als verspreidingsgebied dienen. Alleen voor een `bag:Woonplaats` gelden de aanvullende woonplaatseisen. Een map als invoer valideert ieder bestand afzonderlijk en voegt de gegevens niet samen.
+
 Voorbeelden van `LDTO plus` metadata zijn te vinden in de map `examples`. Elk voorbeeld is valide volgens het profiel van zijn collectie ([ldto-newspapers.ttl](shacl/ldto-newspapers.ttl), [ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl) of [ldto-core.ttl](shacl/ldto-core.ttl)).
 
 * [examples/kranten](examples/kranten)
 Verschillende voorbeeldbestanden zoals gebruik bij het beschrijven van de collectie gedigitaliseerde kranten van het RAZU.
 * [examples/bouwdossiers](examples/bouwdossiers)
-Model voor bouwdossiers, een werk in uitvoering dus waarschijnlijk nog aan veranderingen onderhevig.
+De [adresbeschrijving](examples/bouwdossiers/README.md) staat in een [afzonderlijke adressenlijst](examples/thesauri/adressen.ttl). Valideer deze met `thesauri-adres`. Voor `bouwdossiers-integraal` zijn het dossier en beide lijsten in dezelfde datagraaf nodig.
 * [examples/bestuursarchief.ttl](examples/bestuursarchief.ttl)
 Een in de testfase gebruikte (nog experimentele) opzet voor het beschrijven van materiaal uit het RAZU-bestuursarchief.
 
@@ -69,10 +83,10 @@ pytest tests/test_shacl.py -v
 Valideer een RDF-bestand tegen de LDTO SHACL shapes met:
 
 ```bash
-python scripts/validate.py path/to/file.ttl_or_directory [core|newspapers|bouwdossiers]
+python scripts/validate.py path/to/file.ttl_or_directory [core|newspapers|bouwdossiers|thesauri|newspapers-integraal|bouwdossiers-integraal|thesauri-*]
 ```
 
-Het tweede argument is optioneel en bepaalt welke SHACL shapes gebruikt worden (standaard: core). Kies het profiel van de collectie waartoe de data behoort; een dataset wordt tegen één profiel gevalideerd.
+Het tweede argument is optioneel en bepaalt welke SHACL shapes gebruikt worden (standaard: core). Kies het profiel van de collectie waartoe de data behoort; een dataset wordt tegen één profiel gevalideerd. Het argument `thesauri` valideert een kale lijst-export; `thesauri-<lijst>` één losse lijst-module.
 
 Als het eerste argument een directory is, dan zullen recursief alle onderliggende RDF-bestanden gevalideerd worden.
 
@@ -165,6 +179,8 @@ Additionally, RAZU manages its own [thesauri](https://github.com/Regionaal-Archi
 - [shacl/ldto-core.ttl](shacl/ldto-core.ttl): The general shapes, valid for all kinds of material. Rules that depend on the aggregation level are modelled as 'pseudo classes' (Archief, Serie, Dossier, Archiefstuk, Component).
 - [shacl/ldto-newspapers.ttl](shacl/ldto-newspapers.ttl): Profile for the newspaper collection; imports `ldto-core` and enriches it with newspaper-specific shapes.
 - [shacl/ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl): Profile for the building permit records; imports `ldto-core` and enriches it with building-dossier-specific shapes.
+- [shacl/thesauri](shacl/thesauri): Shapes for the *contents* of reference-list entries (thesauri), one module per list: `ldto-thesauri-begrippen` (skos:Concept/ConceptScheme), `-pub` (publications), `-adres` (addresses/BAG), `-locatie` and `-actor`. `ldto-thesauri.ttl` is an aggregator importing all modules and can validate a bare list export on its own.
+- [shacl/integraal](shacl/integraal): `*-integraal` profiles for exports containing both records and reference-list entries. Each imports the collection profile plus only the thesauri modules that collection uses — e.g. newspapers use `begrippen`, `pub`, `locatie` and `actor`, not `adres`.
 
 The structure: `ldto-core` holds the rules that always apply, plus 'pseudo classes' per aggregation level — shapes that fire only on information objects of that level via a `sh:target` (SPARQL). The per-collection profiles enrich those pseudo classes directly with extra `sh:property` rules: in a newspaper collection, for example, every Series is a newspaper (requiring a `schema:mainEntity` to a Newspaper) and every Archiefstuk is an issue. The profile thus is the condition; a dataset is validated against a single profile, that of its collection.
 
@@ -175,10 +191,12 @@ Although the aim is to arrive at a stable model, the shapes will be further expa
 
 ### 3. Examples
 
+The [location list](examples/thesauri/locaties.ttl) contains Rijsenburg, Bommelerwaard and Ameide. Run `python scripts/validate.py examples/thesauri/locaties.ttl thesauri-locatie` to validate it against the [location model](docs/ldto-thesauri-locatie.svg). For `newspapers-integraal`, include the referenced places and their concept scheme in the same input graph as the records. A region is a valid distribution area; only BAG settlements have additional settlement requirements. Directory input validates files separately.
+
 Examples of RDF metadata using LDTO Plus can be found in the 'examples' folder. Each example is valid according to the profile of its collection ([ldto-newspapers.ttl](shacl/ldto-newspapers.ttl), [ldto-bouwdossiers.ttl](shacl/ldto-bouwdossiers.ttl) or [ldto-core.ttl](shacl/ldto-core.ttl)).
 
 * [examples/kranten](examples/kranten): various example files such as use in describing the collection of digitized newspapers of the RAZU.
-* [examples/bouwdossiers](examples/bouwdossiers): model for building permits, a work in progress.
+* [examples/bouwdossiers](examples/bouwdossiers): building permits reference a separate [address list](examples/thesauri/adressen.ttl). Validate it with `thesauri-adres`. For `bouwdossiers-integraal`, include both the address and location lists in the same graph as the record.
 * [examples/bestuursarchief.ttl](examples/bestuursarchief.ttl): a (still experimental) design used in the test phase to describe material from the RAZU board archive.
 
 
@@ -208,10 +226,10 @@ pytest tests/test_shacl.py -v
 Validate an RDF file against the LDTO SHACL shapes with:
 
 ```bash
-python scripts/validate.py path/to/file.ttl_or_directory [core|newspapers|bouwdossiers]
+python scripts/validate.py path/to/file.ttl_or_directory [core|newspapers|bouwdossiers|thesauri|newspapers-integraal|bouwdossiers-integraal|thesauri-*]
 ```
 
-The second argument is optional and determines which SHACL shapes are used (default: core). Choose the profile of the collection the data belongs to; a dataset is validated against a single profile.
+The second argument is optional and determines which SHACL shapes are used (default: core). Choose the profile of the collection the data belongs to; a dataset is validated against a single profile. `thesauri` validates a bare list export; `thesauri-<list>` a single list module.
 
 If the first argument is a directory, then all underlying RDF files will be recursively validated.
 

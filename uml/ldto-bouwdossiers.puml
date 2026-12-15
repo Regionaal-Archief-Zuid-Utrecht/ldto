@@ -3,10 +3,8 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/ldto-bouwdossiers.ttl — gegenereerd 2026-12-14 12:45 UTC
+caption Bron: shacl/ldto-bouwdossiers.ttl — gegenereerd 2026-12-15 09:55 UTC
 class "Actor (verwijzing)" {
-}
-class "Adres (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {
 }
@@ -26,9 +24,8 @@ class "Bestandsformaat (verwijzing)" {
 }
 class "Betrokkenheid (verwijzing)" {
 }
-class "Bouwdossierlocatie" <<conditioneel>> {
-  <i>inline locatie (blank node) van een bouwdossier</i>
-  --
+class "Bouwdossierlocatie" {
+  schema:address : IRI [1]
   bag:identificatie : xsd:string [0..1]
   owl:sameAs : IRI [0..1]
 }
@@ -50,7 +47,6 @@ class "Dossier" <<conditioneel>> {
   <i>aggregatieniveau = Dossier</i>
   --
   ldto:classificatie : = <https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c> [1..*]
-  ldto:dekkingInRuimte : IRI [1..*]
   ldto:identificatie : [1..*]
   ldto:isOnderdeelVan : [1..*]
 }
@@ -66,25 +62,11 @@ class "Serie" <<conditioneel>> {
   --
   ldto:isOnderdeelVan : [1..*]
 }
-class "bag:OpenbareRuimte" <<conditioneel>> {
-  <i>inline (blank node) via bag:ligtAan</i>
-  --
-  bag:naam : xsd:string [1]
-  bag:identificatie : xsd:string [0..1]
-  owl:sameAs : IRI [0..1]
-}
 class "bag:Pand" <<conditioneel>> {
   <i>inline (blank node) via bag:maaktDeelUitVan</i>
   --
   bag:identificatie : xsd:string [1]
   owl:sameAs : IRI [1]
-}
-class "bag:Woonplaats" <<conditioneel>> {
-  <i>inline (blank node) via bag:ligtIn</i>
-  --
-  bag:naam : xsd:string [1]
-  bag:identificatie : xsd:string [0..1]
-  owl:sameAs : IRI [0..1]
 }
 class "geo:Geometry" <<conditioneel>> {
   <i>inline (blank node) via geo:hasGeometry</i>
@@ -139,33 +121,21 @@ class "pnv:PersonName" {
 class "premis:File" {
   premis:originalName : xsd:string [0..1]
 }
-class "schema:PostalAddress" <<conditioneel>> {
-  <i>adres uit de referentielijst, of inline bij een bouwdossierlocatie</i>
-  --
-  rdfs:label : [1..*]
-  bag:huisnummer : xsd:integer [0..1]
-  bag:huisletter : xsd:string [0..1]
-  bag:huisnummertoevoeging : xsd:string [0..1]
-  bag:postcode : xsd:string [0..1]
-  bag:identificatie : xsd:string [0..1]
-  owl:sameAs : IRI [0..1]
-}
 "Archief" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
 "Archief" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2..*]
-"Bouwdossierlocatie" --> "Adres (verwijzing)" : schema:address [1]
 "Bouwdossierlocatie" --> "Perceel (verwijzing)" : geo:sfWithin [0..*]
 "Bouwdossierlocatie" --> "bag:Pand" : bag:maaktDeelUitVan [0..1]
 "Bouwdossierlocatie" --> "geo:Geometry" : geo:hasGeometry [1]
 "Component" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
+"Dossier" --> "Bouwdossierlocatie" : ldto:dekkingInRuimte [1..*]
 "Dossier" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "Dossier" --> "ldto:BetrokkeneGegevens" : ldto:betrokkene [0..*]
-"ObjectShape" -up-|> "ldto:Bestand"
+"ObjectShape" <|-- "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
-"ObjectShape" -up-|> "ldto:Informatieobject"
+"ObjectShape" <|-- "ldto:Informatieobject"
 "ObjectShape" --> "premis:File" : dcterms:hasFormat [1]
 "Serie" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
-"bag:OpenbareRuimte" --> "bag:Woonplaats" : bag:ligtIn [1]
 "bag:Verblijfsobject" <|-- "Bouwdossierlocatie"
 "ldto:Actor" ..|> "Actor (verwijzing)"
 "ldto:Actor" --> "pnv:PersonName" : pnv:hasName [1]
@@ -185,7 +155,6 @@ class "schema:PostalAddress" <<conditioneel>> {
 "ldto:Informatieobject" --> "Classificatie (verwijzing)" : ldto:classificatie [1..*]
 "ldto:Informatieobject" <|-- "Component"
 "ldto:Informatieobject" <|-- "Dossier"
-"ldto:Informatieobject" --> "Locatie (verwijzing)" : ldto:dekkingInRuimte [0..*]
 "ldto:Informatieobject" <|-- "Serie"
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
 "ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]
@@ -193,9 +162,6 @@ class "schema:PostalAddress" <<conditioneel>> {
 "ldto:Locatie" ..|> "Locatie (verwijzing)"
 "premis:File" <|-- "Bronbestand"
 "schema:Place" ..|> "Perceel (verwijzing)"
-"schema:PostalAddress" ..|> "Adres (verwijzing)"
-"schema:PostalAddress" --> "bag:OpenbareRuimte" : bag:ligtAan [1]
-"schema:PostalAddress" --> "bag:Woonplaats" : bag:ligtIn [1]
 "skos:Concept" ..|> "Actor (verwijzing)"
 "skos:Concept" ..|> "Aggregatieniveau (verwijzing)"
 "skos:Concept" ..|> "Algoritme (verwijzing)"

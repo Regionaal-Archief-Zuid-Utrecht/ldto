@@ -1,0 +1,220 @@
+@prefix sh:       <http://www.w3.org/ns/shacl#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix ldto_sh:  <https://data.razu.nl/def/ldto-shacl/> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms:  <http://purl.org/dc/terms/> .
+@prefix schema:   <http://schema.org/> .
+@prefix bag:      <http://bag.basisregistraties.overheid.nl/def/bag#> .
+
+ldto_sh:thesauri-adres
+    a owl:Ontology ;
+    owl:imports ldto_sh:thesauri-locatie-basis ;
+    rdfs:label "LDTO thesauri: adressen"@nl ;
+    dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> .
+
+# Beide ligtIn-relaties verwijzen naar de afzonderlijke locatielijst.
+ldto_sh:AdresPlaatsShape
+    a sh:PropertyShape ;
+    sh:path bag:ligtIn ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "^https://data\\.razu\\.nl/id/locatie/[^/]+$" ;
+    sh:minCount 1 ;
+    sh:maxCount 1 .
+
+ldto_sh:AdresShape
+    a sh:NodeShape ;
+    sh:name "Adres" ;
+    sh:targetClass schema:PostalAddress ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+                ?this <http://www.w3.org/2004/02/skos/core#inScheme> <https://data.razu.nl/id/adres/adressenlijst> .
+            }
+        """ ;
+    ] ;
+    sh:node ldto_sh:LocatieShape ;
+    sh:class schema:PostalAddress ;
+    sh:pattern "^https://data\\.razu\\.nl/id/adres/([0-9]{16}|hist-[0-9a-f]{12})$" ;
+    sh:property [
+        sh:path skos:inScheme ;
+        sh:hasValue <https://data.razu.nl/id/adres/adressenlijst> ;
+    ] ;
+    sh:property ldto_sh:AdresPlaatsShape ;
+    sh:property [
+        sh:path bag:ligtAan ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node ldto_sh:OpenbareRuimteShape ;
+    ] ;
+    sh:property [
+        sh:path bag:huisnummer ;
+        sh:datatype xsd:integer ;
+        sh:pattern "^[0-9]+$" ;
+        sh:message "Huisnummer moet een geheel getal zijn" ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path bag:huisletter ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        sh:pattern "^[a-z]$" ;
+        sh:message "Huisletter moet een kleine letter zijn" ;
+    ] ;
+    sh:property [
+        sh:path bag:huisnummertoevoeging ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path bag:postcode ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        sh:pattern "^[1-9][0-9]{3}[A-Z]{2}$" ;
+        sh:message "Postcode moet voldoen aan het formaat 1234AB" ;
+    ] .
+
+ldto_sh:ToevoegingLengteWaarschuwing
+    a sh:PropertyShape ;
+    sh:targetClass schema:PostalAddress ;
+    sh:path bag:huisnummertoevoeging ;
+    sh:maxLength 4 ;
+    sh:severity sh:Warning ;
+    sh:message "Huisnummertoevoeging is volgens de BAG maximaal 4 tekens" ;
+    rdfs:comment "Historische adressen kunnen langere toevoegingen bevatten." .
+
+ldto_sh:NummeraanduidingMatchShape
+    sh:pattern "^http://bag\\.basisregistraties\\.overheid\\.nl/bag/id/nummeraanduiding/" .
+
+ldto_sh:BAGAdresShape
+    a sh:NodeShape ;
+    sh:name "BAG-adres" ;
+    sh:description "adres met nummeraanduiding" ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT DISTINCT ?this WHERE {
+                { ?this a <http://bag.basisregistraties.overheid.nl/def/bag#Nummeraanduiding> }
+                UNION {
+                    ?this a <http://schema.org/PostalAddress> .
+                    FILTER(!STRSTARTS(STR(?this), "https://data.razu.nl/id/adres/hist-"))
+                }
+            }
+        """ ;
+    ] ;
+    sh:node ldto_sh:AdresShape ;
+    sh:class bag:Nummeraanduiding ;
+    sh:property [
+        sh:path bag:identificatie ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[0-9]{16}$" ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path skos:exactMatch ;
+        sh:minCount 1 ;
+        sh:qualifiedValueShape ldto_sh:NummeraanduidingMatchShape ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1 ;
+    ] ;
+    sh:sparql [
+        sh:message "De adres-URI en BAG-koppeling moeten overeenkomen met bag:identificatie."@nl ;
+        sh:select """
+            SELECT ?this WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id .
+                BIND(IRI(CONCAT("http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/", STR(?id))) AS ?bag)
+                FILTER(STR(?this) != CONCAT("https://data.razu.nl/id/adres/", STR(?id)) ||
+                    NOT EXISTS { ?this <http://www.w3.org/2004/02/skos/core#exactMatch> ?bag })
+            }
+        """ ;
+    ] .
+
+ldto_sh:HistorischAdresShape
+    a sh:NodeShape ;
+    sh:name "Historisch adres" ;
+    sh:description "adres met hist-URI" ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+                ?this a <http://schema.org/PostalAddress> .
+                FILTER(STRSTARTS(STR(?this), "https://data.razu.nl/id/adres/hist-"))
+            }
+        """ ;
+    ] ;
+    sh:node ldto_sh:AdresShape ;
+    sh:not [ sh:class bag:Nummeraanduiding ] ;
+    sh:property [ sh:path bag:identificatie ; sh:maxCount 0 ] ;
+    sh:property [
+        sh:path skos:exactMatch ;
+        sh:qualifiedValueShape ldto_sh:NummeraanduidingMatchShape ;
+        sh:qualifiedMaxCount 0 ;
+    ] ;
+    sh:property [
+        sh:path skos:note ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "Licht een historisch adres toe met skos:note."@nl ;
+    ] .
+
+ldto_sh:OpenbareRuimteShape
+    a sh:NodeShape ;
+    sh:name "Openbare ruimte" ;
+    sh:nodeKind sh:BlankNode ;
+    sh:class bag:OpenbareRuimte ;
+    sh:property [
+        sh:path bag:naam ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:pattern "^\\S+( \\S+)*$" ;
+    ] ;
+    sh:property ldto_sh:AdresPlaatsShape ;
+    sh:property [
+        sh:path bag:identificatie ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        sh:pattern "^\\S+$" ;
+    ] ;
+    sh:property [
+        sh:path owl:sameAs ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Als bag:identificatie is ingevuld, moet er ook een owl:sameAs zijn." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id .
+                FILTER NOT EXISTS {
+                    ?this <http://www.w3.org/2002/07/owl#sameAs> ?same .
+                    FILTER (isIRI(?same))
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "owl:sameAs moet gelijk zijn aan http://bag.basisregistraties.overheid.nl/bag/id/openbare-ruimte/{bag:identificatie}." ;
+        sh:select """
+            SELECT ?this
+            WHERE {
+                ?this <http://bag.basisregistraties.overheid.nl/def/bag#identificatie> ?id ;
+                      <http://www.w3.org/2002/07/owl#sameAs> ?same .
+                FILTER (isIRI(?same))
+                BIND(IRI(CONCAT("http://bag.basisregistraties.overheid.nl/bag/id/openbare-ruimte/", STR(?id))) AS ?expected)
+                FILTER (?same != ?expected)
+            }
+        """ ;
+    ] .

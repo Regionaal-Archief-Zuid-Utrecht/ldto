@@ -1,0 +1,28 @@
+@prefix adres:   <https://data.razu.nl/id/adres/> .
+@prefix locatie: <https://data.razu.nl/id/locatie/> .
+@prefix bag:     <http://bag.basisregistraties.overheid.nl/def/bag#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ldto:    <https://data.razu.nl/def/ldto/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix schema:  <http://schema.org/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+
+# Voorlopige lijst-URI en voorbeeldmetadata, geen export uit de BAG.
+adres:adressenlijst
+    a skos:ConceptScheme ;
+    skos:prefLabel "Adressen"@nl ;
+    skos:description "BAG-adressen en historische adressen in het RAZU e-depot."@nl ;
+    dcterms:hasFormat <https://context.data.razu.nl/adres.json> .
+
+adres:hist-8e36341c15a4
+    a schema:PostalAddress, skos:Concept, ldto:Locatie ;
+    skos:inScheme adres:adressenlijst ;
+    skos:prefLabel "Caspargauw 8, Cothen (historisch adres)"@nl ;
+    schema:name "Caspargauw 8"@nl ;
+    bag:huisnummer 8 ;
+    bag:ligtAan [
+        a bag:OpenbareRuimte ;
+        bag:naam "Caspargauw" ;
+        bag:ligtIn locatie:f5ef414df02e8a28bb60055ff6e1c151
+    ] ;
+    bag:ligtIn locatie:f5ef414df02e8a28bb60055ff6e1c151 .

@@ -14,13 +14,35 @@ import time
 
 ALLOWED_EXTENSIONS = {".ttl", ".meta.json"}
 
+SHACL_DIR = Path(__file__).parent.parent / "shacl"
+
 IMPORT_MAP = {
     # Map ontology IRIs used in owl:imports to local SHACL files
+    # (paths relative to SHACL_DIR, which may contain subdirectories)
     "https://data.razu.nl/def/ldto-shacl/core": "ldto-core.ttl",
+    "https://data.razu.nl/def/ldto-shacl/geometrie": "common/ldto-geometrie.ttl",
+    "https://data.razu.nl/def/ldto-shacl/thesauri-locatie-basis": "thesauri/ldto-thesauri-locatie-basis.ttl",
     "https://data.razu.nl/def/ldto-shacl/plus": "ldto-core.ttl",  # plus is opgeheven; verwees naar core
     "https://data.razu.nl/def/ldto-shacl/newspapers": "ldto-newspapers.ttl",
     "https://data.razu.nl/def/ldto-shacl/bouwdossiers": "ldto-bouwdossiers.ttl",
+    "https://data.razu.nl/def/ldto-shacl/thesauri": "thesauri/ldto-thesauri.ttl",
+    "https://data.razu.nl/def/ldto-shacl/thesauri-begrippen": "thesauri/ldto-thesauri-begrippen.ttl",
+    "https://data.razu.nl/def/ldto-shacl/thesauri-pub": "thesauri/ldto-thesauri-pub.ttl",
+    "https://data.razu.nl/def/ldto-shacl/thesauri-adres": "thesauri/ldto-thesauri-adres.ttl",
+    "https://data.razu.nl/def/ldto-shacl/thesauri-locatie": "thesauri/ldto-thesauri-locatie.ttl",
+    "https://data.razu.nl/def/ldto-shacl/thesauri-actor": "thesauri/ldto-thesauri-actor.ttl",
 }
+
+
+def find_shapes_file(shapes_type: str) -> Path:
+    """Locate the shapes file for a variant, searching shacl/ recursively."""
+    matches = sorted(SHACL_DIR.rglob(f"ldto-{shapes_type}.ttl"))
+    if not matches:
+        raise ValueError(
+            f"SHACL shapes file not found for variant '{shapes_type}': "
+            f"{SHACL_DIR}/ldto-{shapes_type}.ttl"
+        )
+    return matches[0]
 
 
 
@@ -92,8 +114,7 @@ def load_shapes_with_imports(shapes_type: str) -> Graph:
     """Load the base SHACL file for the given type and resolve known owl:imports
     to local TTL files in the shacl directory.
     """
-    base_dir = Path(__file__).parent.parent / "shacl"
-    main_file = base_dir / f"ldto-{shapes_type}.ttl"
+    main_file = find_shapes_file(shapes_type)
 
     shapes_graph = Graph()
     shapes_graph.parse(main_file)
@@ -113,7 +134,7 @@ def load_shapes_with_imports(shapes_type: str) -> Graph:
             print(f"Warning: no local mapping for owl:imports <{iri}>; skipping import", file=sys.stderr)
             continue
 
-        import_path = base_dir / filename
+        import_path = SHACL_DIR / filename
         if not import_path.exists():
             print(f"Warning: owl:imports <{iri}> resolves to missing file {import_path}; skipping", file=sys.stderr)
             continue
@@ -325,9 +346,7 @@ def validate_rdf(input_file, shapes_type='core', check_resolvable=False, ignore_
     data_graph.parse(input_file, format=rdf_format)
 
     # Load the SHACL shapes graph
-    shapes_file = Path(__file__).parent.parent / "shacl" / f"ldto-{shapes_type}.ttl"
-    if not shapes_file.exists():
-        raise ValueError(f"SHACL shapes file not found for variant '{shapes_type}': {shapes_file}")
+    shapes_file = find_shapes_file(shapes_type)
 
     shapes_graph = load_shapes_with_imports(shapes_type)
 
@@ -416,9 +435,10 @@ def main():
 
     shapes_type = args.shapes_variant
     # Verify shapes file exists
-    shapes_file = Path(__file__).parent.parent / "shacl" / f"ldto-{shapes_type}.ttl"
-    if not shapes_file.exists():
-        print(f"Error: SHACL shapes file not found for variant '{shapes_type}': {shapes_file}")
+    try:
+        find_shapes_file(shapes_type)
+    except ValueError as e:
+        print(f"Error: {e}")
         return 2
 
     if input_path.is_dir():
