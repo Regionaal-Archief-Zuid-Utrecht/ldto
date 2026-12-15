@@ -97,7 +97,7 @@ ldto_sh:ArchiefstukShape
 # New shapes
 
 # Beperkingen op het gebruik hangen in een krantencollectie alleen aan de
-# aflevering (Archiefstuk), niet aan collectie, titel of component.
+# aflevering (Archiefstuk), niet aan collectie of titel.
 # Hetzelfde geldt voor dekkingInRuimte: die hoort alleen bij de krant (Serie).
 ldto_sh:ArchiefShape
     sh:property [
@@ -125,20 +125,8 @@ ldto_sh:SerieShape
     ] .
 
 ldto_sh:ComponentShape
-    sh:property [
-        a sh:PropertyShape ;
-        sh:path ldto:beperkingGebruik ;
-        sh:maxCount 0 ;
-        sh:severity sh:Warning ;
-        sh:message "beperkingGebruik hoort in een krantencollectie alleen bij de aflevering (Archiefstuk)."@nl ;
-    ] ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:path ldto:dekkingInRuimte ;
-        sh:maxCount 0 ;
-        sh:severity sh:Warning ;
-        sh:message "dekkingInRuimte hoort in een krantencollectie alleen bij de krant (Serie)."@nl ;
-    ] .
+    sh:not [ sh:class ldto:Informatieobject ] ;
+    sh:message "Het aggregatieniveau Component is niet toegestaan bij kranten."@nl .
 
 # Een krantencollectie kent geen dossierniveau: Archief - Serie (krant) -
 # Archiefstuk (aflevering). Elk dossier in de graaf is dus een fout.

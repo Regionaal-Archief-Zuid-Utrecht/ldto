@@ -169,6 +169,16 @@ def test_bouwdossier_integraal(record):
     assert conforms_to(data, "bouwdossiers-integraal")
 
 
+def test_component_only_allowed_in_core():
+    data = Graph().parse(EXAMPLES_DIR / "kranten" / "1_titel.meta.json", format="json-ld")
+    subject = next(data.subjects(LDTO.aggregatieniveau))
+    component = URIRef("https://data.razu.nl/id/aggregatieniveau/2cb05e4bb7830be982f0922fed86b4cd")
+    data.set((subject, LDTO.aggregatieniveau, component))
+    assert conforms_to(data, "core")
+    for profile in ("newspapers", "bouwdossiers", "newspapers-integraal", "bouwdossiers-integraal"):
+        assert not conforms_to(data, profile), profile
+
+
 def test_address_list_is_self_contained():
     assert conforms_to(Graph().parse(ADRESSEN), "thesauri-adres")
 

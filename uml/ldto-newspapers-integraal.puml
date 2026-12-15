@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/integraal/ldto-newspapers-integraal.ttl — gegenereerd 2026-12-15 09:46 UTC
+caption Bron: shacl/integraal/ldto-newspapers-integraal.ttl — gegenereerd 2026-12-15 10:02 UTC
 class "Actor (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {
@@ -29,11 +29,6 @@ class "Bronbestand" <<conditioneel>> {
   premis:originalName : [1..*]
 }
 class "Classificatie (verwijzing)" {
-}
-class "Component" <<conditioneel>> {
-  <i>aggregatieniveau = Component</i>
-  --
-  ldto:isOnderdeelVan : [1..*]
 }
 class "DekkingInTijdType (verwijzing)" {
 }
@@ -154,7 +149,6 @@ class "skos:ConceptScheme" {
 "ldto:Informatieobject" <|-- "Archief"
 "ldto:Informatieobject" <|-- "Archiefstuk"
 "ldto:Informatieobject" --> "Classificatie (verwijzing)" : ldto:classificatie [1..*]
-"ldto:Informatieobject" <|-- "Component"
 "ldto:Informatieobject" <|-- "Serie"
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
 "ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]

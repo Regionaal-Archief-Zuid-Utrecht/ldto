@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/integraal/ldto-bouwdossiers-integraal.ttl — gegenereerd 2026-12-15 09:55 UTC
+caption Bron: shacl/integraal/ldto-bouwdossiers-integraal.ttl — gegenereerd 2026-12-15 10:02 UTC
 class "Actor (verwijzing)" {
 }
 class "Actor-entry" <<conditioneel>> {
@@ -40,11 +40,6 @@ class "Bronbestand" <<conditioneel>> {
   premis:originalName : [1..*]
 }
 class "Classificatie (verwijzing)" {
-}
-class "Component" <<conditioneel>> {
-  <i>aggregatieniveau = Component</i>
-  --
-  ldto:isOnderdeelVan : [1..*]
 }
 class "DekkingInTijdType (verwijzing)" {
 }
@@ -187,7 +182,6 @@ class "skos:ConceptScheme" {
 "Bouwdossierlocatie" --> "bag:Pand" : bag:maaktDeelUitVan [0..1]
 "Bouwdossierlocatie" --> "geo:Geometry" : geo:hasGeometry [1]
 "Bouwdossierlocatie" --> "schema:PostalAddress" : schema:address [1]
-"Component" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "Dossier" --> "Bouwdossierlocatie" : ldto:dekkingInRuimte [1..*]
 "Dossier" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "Dossier" --> "ldto:BetrokkeneGegevens" : ldto:betrokkene [0..*]
@@ -219,7 +213,6 @@ class "skos:ConceptScheme" {
 "ldto:Informatieobject" <|-- "Archief"
 "ldto:Informatieobject" <|-- "Archiefstuk"
 "ldto:Informatieobject" --> "Classificatie (verwijzing)" : ldto:classificatie [1..*]
-"ldto:Informatieobject" <|-- "Component"
 "ldto:Informatieobject" <|-- "Dossier"
 "ldto:Informatieobject" <|-- "Serie"
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]

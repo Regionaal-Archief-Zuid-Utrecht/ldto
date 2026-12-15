@@ -19,6 +19,10 @@ ldto_sh:bouwdossiers
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
     rdfs:comment "SHACL shapes voor bouwdossiers/bouwvergunningen. Importeert ldto-core en verrijkt die met bouwdossier-specifieke shapes. Alle shapes zijn afgebakend op bouwdossiers, zodat dit profiel met andere profielen gecombineerd kan worden." .
 
+ldto_sh:ComponentShape
+    sh:not [ sh:class ldto:Informatieobject ] ;
+    sh:message "Het aggregatieniveau Component is niet toegestaan bij bouwdossiers."@nl .
+
 # In een bouwdossiercollectie is elk dossier een bouwdossier. Daarom geldt
 # hier zonder verdere conditie dat een Dossier classificatie Bouwdossier
 # heeft. Let op: in combinatie met andere profielen gelden deze regels voor
