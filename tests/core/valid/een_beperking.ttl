@@ -1,5 +1,5 @@
 ## Het bestuursarchief van RAZU is als een tijdelijke testcollectie in het e-depot geplaatst geweest.
-## Dit voorbeeld illustreert hoe het met LDTO beschreven werd.
+## De kern schrijft niet voor dat een archiefstuk twee beperkingen heeft.
 
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix ldto: <https://data.razu.nl/def/ldto/> .
@@ -62,10 +62,6 @@
        a ldto:BeperkingGebruikGegevens ; 
        ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/7c06ee72d9cbd6a8ab71f6d409c34a20> 
     ] ;
-    # , [
-    #     a ldto:BeperkingGebruikGegevens ; 
-    #     ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/c9ff6ea52d650cc82c5c04dd054aeb1f>
-    # ] ;
     ldto:classificatie <https://data.razu.nl/id/soort/b514faf97ce3619b6a2d520dee49930f> ;
     ldto:heeftRepresentatie <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-500-999> ;
     ldto:isOnderdeelVan <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-500-32> ;

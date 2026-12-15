@@ -136,6 +136,8 @@ def test_examples_conform_to_their_profile():
             continue
 
         profile = EXAMPLE_PROFILES.get(example_file.parent.name, "core")
+        if example_file.parent == PILOT:
+            profile = "newspapers-collectie" if example_file.name == "records.ttl" else "thesauri"
         status = validate_rdf(str(example_file), profile)
         assert status == 0, (
             f"Expected example {example_file} to conform to '{profile}' profile, "
@@ -144,6 +146,7 @@ def test_examples_conform_to_their_profile():
 
 
 LOCATIES = EXAMPLES_DIR / "thesauri" / "locaties.ttl"
+PILOT = EXAMPLES_DIR / "kranten" / "pilot"
 ADRESSEN = EXAMPLES_DIR / "thesauri" / "adressen.ttl"
 SCHEMA = Namespace("http://schema.org/")
 BAG = Namespace("http://bag.basisregistraties.overheid.nl/def/bag#")
@@ -246,11 +249,156 @@ def test_bag_link_must_match_identification():
 
 
 def test_newspaper_can_cover_a_region_but_requires_its_description_when_merged():
-    data = Graph().parse(EXAMPLES_DIR / "kranten" / "1_titel.meta.json", format="json-ld")
+    data = Graph().parse(PILOT / "records.ttl").parse(PILOT / "thesauri.ttl")
     places = Graph().parse(LOCATIES)
     region = places.value(predicate=SCHEMA.name, object=Literal("Bommelerwaard", lang="nl"))
     serie = next(data.subjects(LDTO.dekkingInRuimte))
     data.set((serie, LDTO.dekkingInRuimte, region))
     assert conforms_to(data, "newspapers")
     assert not conforms_to(data, "newspapers-integraal")
-    assert conforms_to(data + places, "newspapers-integraal")
+    for triple in places.triples((region, None, None)):
+        data.add(triple)
+    geometry = places.value(region, GEO.hasGeometry)
+    data += places.triples((geometry, None, None))
+    assert conforms_to(data, "newspapers-integraal")
+
+
+@pytest.fixture
+def records():
+    return Graph().parse(PILOT / "records.ttl")
+
+
+DEMO = Namespace("https://example.org/krant/")
+IMAGE = DEMO["pagina-1.jp2-record"]
+ALTO = DEMO["pagina-1.alto.xml-record"]
+
+
+@pytest.mark.parametrize("count", [1, 3])
+def test_exactly_two_restrictions_only_for_newspapers(records, count):
+    issue, restriction = next(records.subject_objects(LDTO.beperkingGebruik))
+    if count == 1:
+        records.remove((issue, LDTO.beperkingGebruik, restriction))
+    else:
+        extra = DEMO.extra
+        records.add((issue, LDTO.beperkingGebruik, extra))
+        for pred, obj in list(records.predicate_objects(restriction)):
+            records.add((extra, pred, obj))
+    assert conforms_to(records, "core")
+    assert not conforms_to(records, "newspapers")
+
+
+@pytest.mark.parametrize("defect", [
+    "named_issue", "named_volume", "missing_volume_number", "wrong_volume_title",
+    "missing_position", "zero_position", "two_parents", "archive_parent", "unknown_level",
+])
+def test_invalid_newspaper_record(records, defect):
+    issue = records.value(predicate=RDF.type, object=SCHEMA.PublicationIssue)
+    volume = records.value(predicate=RDF.type, object=SCHEMA.PublicationVolume)
+    serie = next(records.subjects(LDTO.dekkingInRuimte))
+    archive = records.value(serie, LDTO.isOnderdeelVan)
+    if defect in ("named_issue", "named_volume"):
+        node = issue if defect == "named_issue" else volume
+        for subject, pred, obj in list(records):
+            if node in (subject, obj):
+                records.remove((subject, pred, obj))
+                records.add((DEMO.named if subject == node else subject, pred,
+                             DEMO.named if obj == node else obj))
+    elif defect == "missing_volume_number":
+        records.remove((volume, SCHEMA.volumeNumber, None))
+    elif defect == "wrong_volume_title":
+        records.set((volume, SCHEMA.isPartOf, URIRef("https://data.razu.nl/id/pub/other")))
+    elif defect == "missing_position":
+        records.remove((IMAGE, SCHEMA.position, None))
+    elif defect == "zero_position":
+        records.set((IMAGE, SCHEMA.position, Literal(0)))
+    elif defect == "two_parents":
+        records.add((serie, LDTO.isOnderdeelVan, DEMO.other))
+    elif defect == "archive_parent":
+        records.add((archive, LDTO.isOnderdeelVan, serie))
+    else:
+        records.set((archive, LDTO.aggregatieniveau, URIRef("https://data.razu.nl/id/aggregatieniveau/other")))
+    assert not conforms_to(records, "newspapers")
+
+
+@pytest.mark.parametrize("defect", [
+    "missing_archive", "missing_series", "wrong_level", "cycle", "orphan_file",
+    "wrong_title", "no_files", "gap", "wrong_count", "missing_image", "missing_alto",
+    "duplicate_alto", "plain_xml",
+])
+def test_only_collection_detects_broken_relationships(records, defect):
+    issue = records.value(IMAGE, LDTO.isRepresentatieVan)
+    serie = records.value(issue, LDTO.isOnderdeelVan)
+    archive = records.value(serie, LDTO.isOnderdeelVan)
+    if defect == "missing_archive":
+        records.remove((archive, None, None))
+    elif defect == "missing_series":
+        records.remove((serie, None, None))
+    elif defect == "wrong_level":
+        records.set((issue, LDTO.isOnderdeelVan, archive))
+    elif defect == "cycle":
+        records.set((serie, LDTO.isOnderdeelVan, issue))
+    elif defect == "orphan_file":
+        records.set((IMAGE, LDTO.isRepresentatieVan, DEMO.missing))
+    elif defect == "wrong_title":
+        records.set((serie, SCHEMA.mainEntity, URIRef("https://data.razu.nl/id/pub/other")))
+    elif defect == "no_files":
+        for file in list(records.subjects(RDF.type, LDTO.Bestand)):
+            records.remove((file, None, None))
+    elif defect == "gap":
+        for file in (IMAGE, ALTO):
+            records.set((file, SCHEMA.position, Literal(5)))
+    elif defect == "wrong_count":
+        records.set((records.value(issue, SCHEMA.mainEntity), SCHEMA.numberOfPages, Literal(5)))
+    elif defect == "missing_image":
+        records.remove((IMAGE, None, None))
+    elif defect == "missing_alto":
+        records.remove((ALTO, None, None))
+    elif defect == "duplicate_alto":
+        for pred, obj in list(records.predicate_objects(ALTO)):
+            records.add((DEMO.second, pred, obj))
+    else:
+        records.set((ALTO, LDTO.naam, Literal("pagina-1.xml")))
+    assert conforms_to(records, "newspapers")
+    assert not conforms_to(records, "newspapers-collectie")
+
+
+def test_multiple_images_no_volume_and_external_lists(records):
+    volume = records.value(predicate=RDF.type, object=SCHEMA.PublicationVolume)
+    records.remove((None, SCHEMA.isPartOf, volume))
+    records.remove((volume, None, None))
+    for pred, obj in list(records.predicate_objects(IMAGE)):
+        records.add((DEMO.extra, pred, obj))
+    assert conforms_to(records, "newspapers-collectie")
+    assert not conforms_to(records, "newspapers-integraal")
+    records.parse(PILOT / "thesauri.ttl")
+    assert conforms_to(records, "newspapers-integraal")
+
+
+@pytest.mark.parametrize("defect", [
+    "wrong_scheme", "missing_publication", "missing_actor", "wrong_format",
+    "same_category", "overlap", "missing_membership", "untyped_collection",
+])
+def test_only_integral_profile_detects_invalid_references(records, defect):
+    records.parse(PILOT / "thesauri.ttl")
+    first, second = list(records.subjects(RDF.type, SKOS.Collection))
+    member = records.value(first, SKOS.member)
+    if defect == "wrong_scheme":
+        fmt = records.value(IMAGE, LDTO.bestandsformaat)
+        records.set((fmt, SKOS.inScheme, records.value(member, SKOS.inScheme)))
+    elif defect == "missing_publication":
+        records.remove((None, RDF.type, SCHEMA.Newspaper))
+    elif defect == "missing_actor":
+        records.remove((None, RDF.type, LDTO.Actor))
+    elif defect == "wrong_format":
+        records.set((records.value(IMAGE, LDTO.bestandsformaat), SKOS.notation, Literal("pdf")))
+    elif defect == "same_category":
+        records.remove((first, SKOS.member, member))
+        records.add((second, SKOS.member, member))
+    elif defect == "overlap":
+        records.add((second, SKOS.member, member))
+    elif defect == "missing_membership":
+        records.remove((first, SKOS.member, member))
+    else:
+        records.remove((first, RDF.type, SKOS.Collection))
+    assert conforms_to(records, "newspapers-collectie")
+    assert not conforms_to(records, "newspapers-integraal")

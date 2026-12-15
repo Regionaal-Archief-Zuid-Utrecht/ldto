@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/ldto-core.ttl — gegenereerd 2026-12-15 09:46 UTC
+caption Profiel — bron: shacl/ldto-core.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 13:37:53 UTC
 class "Actor (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {
@@ -16,7 +16,7 @@ class "Archief" <<conditioneel>> {
 class "Archiefstuk" <<conditioneel>> {
   <i>aggregatieniveau = Archiefstuk</i>
   --
-  ldto:isOnderdeelVan : [1..*]
+  ldto:isOnderdeelVan : IRI [1..*]
 }
 class "BeperkingGebruikType (verwijzing)" {
 }
@@ -25,23 +25,21 @@ class "Bestandsformaat (verwijzing)" {
 class "Bronbestand" <<conditioneel>> {
   <i>doel van ldto:URLBestand</i>
   --
-  premis:originalName : [1..*]
+  premis:originalName : xsd:string [1]
 }
 class "Classificatie (verwijzing)" {
 }
 class "Component" <<conditioneel>> {
   <i>aggregatieniveau = Component</i>
   --
-  ldto:isOnderdeelVan : [1..*]
+  ldto:isOnderdeelVan : IRI [1..*]
 }
 class "DekkingInTijdType (verwijzing)" {
 }
 class "Dossier" <<conditioneel>> {
   <i>aggregatieniveau = Dossier</i>
   --
-  ldto:isOnderdeelVan : [1..*]
-}
-class "Locatie (verwijzing)" {
+  ldto:isOnderdeelVan : IRI [1..*]
 }
 class "ObjectShape" {
   ldto:naam : xsd:string [1]
@@ -49,33 +47,33 @@ class "ObjectShape" {
 class "Serie" <<conditioneel>> {
   <i>aggregatieniveau = Serie</i>
   --
-  ldto:isOnderdeelVan : [1..*]
+  ldto:isOnderdeelVan : IRI [1..*]
 }
 class "ldto:BeperkingGebruikGegevens" {
 }
 class "ldto:Bestand" {
   ldto:omvang : xsd:integer [1]
+  schema:height : xsd:integer [0..1]
   schema:position : xsd:integer [0..1]
   schema:width : xsd:integer [0..1]
-  schema:height : xsd:integer [0..1]
 }
 class "ldto:ChecksumGegevens" {
-  ldto:checksumWaarde : xsd:string [1]
   ldto:checksumDatum : xsd:dateTime [1]
+  ldto:checksumWaarde : xsd:string [1]
 }
 class "ldto:DekkingInTijdGegevens" {
   ldto:dekkingInTijdBeginDatum : xsd:date or xsd:dateTime or xsd:gYear or xsd:gYearMonth [1]
   ldto:dekkingInTijdEindDatum : xsd:date or xsd:dateTime or xsd:gYear or xsd:gYearMonth [0..1]
 }
 class "ldto:IdentificatieGegevens" {
-  ldto:identificatieKenmerk : xsd:string [1]
   ldto:identificatieBron : xsd:string [1]
+  ldto:identificatieKenmerk : xsd:string [1]
   rdfs:label : [1..*]
 }
 class "ldto:Informatieobject" {
-  ldto:trefwoord : xsd:string [0..*]
   ldto:omschrijving : xsd:string [0..*]
   ldto:raadpleeglocatie : [0..*]
+  ldto:trefwoord : xsd:string [0..*]
 }
 class "ldto:TermijnGegevens" {
   ldto:termijnEinddatum : xsd:date [0..1]
@@ -86,7 +84,7 @@ class "premis:File" {
 }
 "Archief" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
 "Archief" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
-"Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2..*]
+"Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "Component" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "Dossier" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "ObjectShape" <|-- "ldto:Bestand"
@@ -112,7 +110,6 @@ class "premis:File" {
 "ldto:Informatieobject" <|-- "Serie"
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
 "ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]
-"ldto:Locatie" ..|> "Locatie (verwijzing)"
 "premis:File" <|-- "Bronbestand"
 "skos:Concept" ..|> "Actor (verwijzing)"
 "skos:Concept" ..|> "Aggregatieniveau (verwijzing)"

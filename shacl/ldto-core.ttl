@@ -488,6 +488,7 @@ ldto_sh:BestandShape
         sh:maxCount 1
     ] ;
     sh:node [
+        sh:description "Breedte en hoogte worden samen opgegeven of allebei weggelaten."@nl ;
         sh:or (
             [
                 sh:property [
@@ -541,8 +542,7 @@ ldto_sh:BronbestandShape
     ] .
 
 
-# Voor archiefstukken apart de situatie tav openbaarheid en auteursrecht
-# aangeven (zie de [2..*]-eis op ldto_sh:ArchiefstukShape).
+# Het collectieprofiel bepaalt het aantal gebruiksbeperkingen.
 ldto_sh:BeperkingGebruikProp
     sh:name "Beperking gebruik" ;
     sh:description "Een beperking die gesteld is aan het gebruik van het informatieobject." ;
@@ -651,13 +651,7 @@ ldto_sh:ArchiefstukShape
     sh:class ldto:Informatieobject ;
     sh:property ldto_sh:IsOnderdeelVanVerplichtShape ;
     sh:property ldto_sh:GeenArchiefvormerShape ;
-    sh:property ldto_sh:BeperkingGebruikProp ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:path ldto:beperkingGebruik ;
-        sh:minCount 2 ;
-        sh:message "Voor aggregatieniveau 'archiefstuk' moeten er minstens 2 ldto:beperkingGebruik zijn." ;
-    ] .
+    sh:property ldto_sh:BeperkingGebruikProp .
 
 ldto_sh:ComponentShape
     sh:name "Component" ;
@@ -679,9 +673,9 @@ ldto_sh:ComponentShape
     sh:property ldto_sh:BeperkingGebruikProp .
 
 
-# Referentie-shapes: een verwijzing naar een concept uit een referentielijst.
+# Referentie-shapes: een verwijzing naar een concept uit een thesaurus.
 # In de data is dat óf een getypte node, óf een IRI uit de betreffende
-# referentielijst-namespace (die zelf niet getypt in de record-graaf voorkomt).
+# thesaurus-namespace (die zelf niet getypt in de record-graaf voorkomt).
 # Dit is niet zozeer voor validatie toegevoegd maar vooral voor maken van rijkere class diagrams.
 
 ldto_sh:AggregatieniveauRefShape
@@ -781,4 +775,3 @@ ldto_sh:LocatieRefShape
             [ sh:pattern "^https://data\\.razu\\.nl/id/locatie/" ]
         ) ]
     ) .
-

@@ -13,7 +13,7 @@ ldto_sh:thesauri-locatie-basis
 # Geen targetClass ldto:Locatie: een verblijfsobject in een dossier is geen lijstbegrip.
 ldto_sh:LocatieShape
     a sh:NodeShape ;
-    sh:name "Locatie (referentielijst)" ;
+    sh:name "Locatie (thesaurus)" ;
     sh:node ldto_sh:ConceptShape ;
     sh:class ldto:Locatie, skos:Concept ;
     sh:property [

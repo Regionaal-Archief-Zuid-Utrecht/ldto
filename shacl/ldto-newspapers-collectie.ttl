@@ -1,0 +1,7 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ldto_sh: <https://data.razu.nl/def/ldto-shacl/> .
+
+ldto_sh:newspapers-collectie a owl:Ontology ;
+    rdfs:label "Kranten: samengevoegde records"@nl ;
+    owl:imports ldto_sh:newspapers, ldto_sh:newspapers-relaties .

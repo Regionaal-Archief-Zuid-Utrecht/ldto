@@ -9,11 +9,12 @@
 
 ldto_sh:thesauri-pub
     a owl:Ontology ;
-    rdfs:label "LDTO thesauri: publicatie-referentielijst" ;
+    owl:imports ldto_sh:thesauri-begrippen ;
+    rdfs:label "LDTO thesauri: publicatiethesaurus" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:comment "Shapes voor entries in de publicatie-referentielijst (id/pub/), zoals kranten." .
+    rdfs:comment "Shapes voor entries in de publicatiethesaurus (id/pub/), zoals kranten." .
 
-# De publicatie-referentielijst (id/pub/): een krant is een schema:Newspaper
+# De publicatiethesaurus (id/pub/): een krant is een schema:Newspaper
 # die tevens als skos:Concept is getypeerd, met verplichte naam.
 # sh:targetClass dekt beide werelden: in een lijst-export vuurt de shape op
 # elke entry, en onder een *-integraal profiel ook op een inline
@@ -23,12 +24,16 @@ ldto_sh:NewspaperShape
     a sh:NodeShape ;
     sh:targetClass schema:Newspaper ;
     sh:class skos:Concept ;
-    sh:message "Een krant in de publicatie-referentielijst is ook als skos:Concept getypeerd."@nl ;
+    sh:property [
+        sh:path skos:inScheme ;
+        sh:hasValue <https://data.razu.nl/id/pub/f9021d3b9db7ec22f16ac2ecf2b2a757> ;
+    ] ;
+    sh:message "Een krant in de publicatiethesaurus is ook als skos:Concept getypeerd."@nl ;
     sh:property [
         a sh:PropertyShape ;
         sh:path schema:name ;
         sh:datatype xsd:string ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:message "Een krant in de publicatie-referentielijst heeft precies één schema:name."@nl ;
+        sh:message "Een krant in de publicatiethesaurus heeft precies één schema:name."@nl ;
     ] .

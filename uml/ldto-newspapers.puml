@@ -3,73 +3,62 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/ldto-newspapers.ttl — gegenereerd 2026-12-15 10:02 UTC
-class "Actor (verwijzing)" {
-}
-class "Aggregatieniveau (verwijzing)" {
-}
-class "Algoritme (verwijzing)" {
-}
+caption Collectiemodel — bron: shacl/integraal/ldto-newspapers-integraal.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 13:45:27 UTC
+left to right direction
+skinparam classBackgroundColor<<referentie>> #E6F4F0
+class "Aggregatieniveau (verwijzing)" <<referentie>>
+class "Algoritme (verwijzing)" <<referentie>>
 class "Archief" <<conditioneel>> {
   <i>aggregatieniveau = Archief</i>
 }
 class "Archiefstuk" <<conditioneel>> {
   <i>aggregatieniveau = Archiefstuk</i>
   --
-  ldto:classificatie : = <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> [1..*]
-  ldto:isOnderdeelVan : [1..*]
+  ldto:classificatie :\n  = <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> [1..*]
 }
-class "BeperkingGebruikType (verwijzing)" {
-}
-class "Bestandsformaat (verwijzing)" {
-}
+class "BeperkingGebruikType (verwijzing)" <<referentie>>
+class "Bestandsformaat (verwijzing)" <<referentie>>
 class "Bronbestand" <<conditioneel>> {
   <i>doel van ldto:URLBestand</i>
   --
-  premis:originalName : [1..*]
+  premis:originalName : xsd:string [1]
 }
-class "Classificatie (verwijzing)" {
-}
-class "DekkingInTijdType (verwijzing)" {
-}
-class "Locatie (verwijzing)" {
-}
-class "Newspaper (verwijzing)" {
-}
+class "Classificatie (verwijzing)" <<referentie>>
+class "DekkingInTijdType (verwijzing)" <<referentie>>
 class "ObjectShape" {
   ldto:naam : xsd:string [1]
 }
 class "Serie" <<conditioneel>> {
   <i>aggregatieniveau = Serie</i>
   --
-  ldto:classificatie : = <https://data.razu.nl/id/soort/e7f8935f15730273e0b9ab9a0f74b2f8> [1..*]
-  ldto:isOnderdeelVan : [1..*]
+  ldto:classificatie :\n  = <https://data.razu.nl/id/soort/e7f8935f15730273e0b9ab9a0f74b2f8> [1..*]
 }
+class "ldto:Actor" <<referentie>> [[../thesauri/actoren/model.svg]]
 class "ldto:BeperkingGebruikGegevens" {
 }
 class "ldto:Bestand" {
   ldto:omvang : xsd:integer [1]
-  schema:position : xsd:integer [0..1]
-  schema:width : xsd:integer [0..1]
   schema:height : xsd:integer [0..1]
+  schema:position : xsd:integer [1]
+  schema:width : xsd:integer [0..1]
 }
 class "ldto:ChecksumGegevens" {
-  ldto:checksumWaarde : xsd:string [1]
   ldto:checksumDatum : xsd:dateTime [1]
+  ldto:checksumWaarde : xsd:string [1]
 }
 class "ldto:DekkingInTijdGegevens" {
-  ldto:dekkingInTijdBeginDatum : xsd:date or xsd:dateTime or xsd:gYear or xsd:gYearMonth [1]
-  ldto:dekkingInTijdEindDatum : xsd:date or xsd:dateTime or xsd:gYear or xsd:gYearMonth [0..1]
+  ldto:dekkingInTijdBeginDatum :\n  xsd:date or\n  xsd:dateTime or\n  xsd:gYear or\n  xsd:gYearMonth [1]
+  ldto:dekkingInTijdEindDatum :\n  xsd:date or\n  xsd:dateTime or\n  xsd:gYear or\n  xsd:gYearMonth [0..1]
 }
 class "ldto:IdentificatieGegevens" {
-  ldto:identificatieKenmerk : xsd:string [1]
   ldto:identificatieBron : xsd:string [1]
+  ldto:identificatieKenmerk : xsd:string [1]
   rdfs:label : [1..*]
 }
 class "ldto:Informatieobject" {
-  ldto:trefwoord : xsd:string [0..*]
   ldto:omschrijving : xsd:string [0..*]
   ldto:raadpleeglocatie : [0..*]
+  ldto:trefwoord : xsd:string [0..*]
 }
 class "ldto:TermijnGegevens" {
   ldto:termijnEinddatum : xsd:date [0..1]
@@ -78,29 +67,32 @@ class "ldto:TermijnGegevens" {
 class "premis:File" {
   premis:originalName : xsd:string [0..1]
 }
+class "schema:Newspaper" <<referentie>> [[../thesauri/publicaties/model.svg]]
+class "schema:Place" <<referentie>> [[../thesauri/locaties/model.svg]]
 class "schema:PublicationIssue" {
   schema:datePublished : xsd:date [1]
   schema:name : xsd:string [1]
   schema:numberOfPages : xsd:integer [1]
 }
 class "schema:PublicationVolume" {
-  schema:volumeNumber : [0..1]
+  schema:volumeNumber : Literal [1]
 }
-"Archief" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
-"Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2..*]
+"Archief" --> "ldto:Actor" : ldto:archiefvormer [0..*]
+"Archiefstuk" --> "Serie" : ldto:isOnderdeelVan [1]
+"Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2]
 "Archiefstuk" --> "schema:PublicationIssue" : schema:mainEntity [1]
 "ObjectShape" <|-- "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
 "ObjectShape" <|-- "ldto:Informatieobject"
 "ObjectShape" --> "premis:File" : dcterms:hasFormat [1]
-"Serie" --> "Locatie (verwijzing)" : ldto:dekkingInRuimte [1..*]
-"Serie" --> "Newspaper (verwijzing)" : schema:mainEntity [1]
-"ldto:Actor" ..|> "Actor (verwijzing)"
+"Serie" --> "Archief" : ldto:isOnderdeelVan [1]
+"Serie" --> "schema:Newspaper" : schema:mainEntity [1]
+"Serie" --> "schema:Place" : ldto:dekkingInRuimte [1..*]
 "ldto:BeperkingGebruikGegevens" --> "BeperkingGebruikType (verwijzing)" : ldto:beperkingGebruikType [1]
 "ldto:BeperkingGebruikGegevens" --> "ldto:TermijnGegevens" : ldto:beperkingGebruikTermijn [0..1]
+"ldto:Bestand" --> "Archiefstuk" : ldto:isRepresentatieVan [1]
 "ldto:Bestand" --> "Bestandsformaat (verwijzing)" : ldto:bestandsformaat [1]
 "ldto:Bestand" --> "ldto:ChecksumGegevens" : ldto:checksum [1..*]
-"ldto:Bestand" --> "ldto:Informatieobject" : ldto:isRepresentatieVan [1]
 "ldto:Bestand" --> "premis:File" : ldto:URLBestand [1]
 "ldto:ChecksumGegevens" --> "Algoritme (verwijzing)" : ldto:checksumAlgoritme [1]
 "ldto:DekkingInTijdGegevens" --> "DekkingInTijdType (verwijzing)" : ldto:dekkingInTijdType [1]
@@ -110,31 +102,18 @@ class "schema:PublicationVolume" {
 "ldto:Informatieobject" --> "Classificatie (verwijzing)" : ldto:classificatie [1..*]
 "ldto:Informatieobject" <|-- "Serie"
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
-"ldto:Informatieobject" --> "ldto:Informatieobject" : ldto:isOnderdeelVan [0..*]
-"ldto:Locatie" ..|> "Locatie (verwijzing)"
 "premis:File" <|-- "Bronbestand"
-"schema:Newspaper" ..|> "Newspaper (verwijzing)"
-"schema:PublicationIssue" --> "Newspaper (verwijzing)" : schema:isPartOf [1..2]
-"schema:PublicationIssue" --> "schema:PublicationVolume" : schema:isPartOf [1..2]
-"schema:PublicationVolume" --> "Newspaper (verwijzing)" : schema:isPartOf [1]
-"skos:Concept" ..|> "Actor (verwijzing)"
-"skos:Concept" ..|> "Aggregatieniveau (verwijzing)"
-"skos:Concept" ..|> "Algoritme (verwijzing)"
-"skos:Concept" ..|> "BeperkingGebruikType (verwijzing)"
-"skos:Concept" ..|> "Bestandsformaat (verwijzing)"
-"skos:Concept" ..|> "Classificatie (verwijzing)"
-"skos:Concept" ..|> "DekkingInTijdType (verwijzing)"
+"schema:PublicationIssue" --> "schema:Newspaper" : schema:isPartOf [1]
+"schema:PublicationIssue" --> "schema:PublicationVolume" : schema:isPartOf [0..1]
+"schema:PublicationVolume" --> "schema:Newspaper" : schema:isPartOf [1]
 package "Legenda" <<frame>> {
     class "A" as leg0a
     class "B" as leg0b
     class "Subtype" as leg1a
     class "Supertype" as leg1b
-    class "Type" as leg2a
-    class "«Verwijzing»" as leg2b
 }
 leg0a --> leg0b : eigenschap of relatie
 leg1a --|> leg1b : 'is een'
-leg2a ..|> leg2b : is een geldige vorm van
 hide circle
 hide empty members
 @enduml

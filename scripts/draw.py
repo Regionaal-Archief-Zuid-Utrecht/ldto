@@ -19,33 +19,55 @@ which can be published via GitHub Pages.
 Usage:
     python scripts/draw.py                 # all variants, puml into ./uml, svg into ./docs
     python scripts/draw.py core            # one variant
-    python scripts/draw.py core -f png
-    python scripts/draw.py -f puml         # only write PlantUML source (no renderer needed)
+    python scripts/draw.py newspapers --view expanded
+    python scripts/draw.py -f TXT          # only write PlantUML source (no renderer needed)
 """
 
 import argparse
 from collections import Counter
 import os
+import re
 import shutil
 import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from rdflib import OWL, RDF, SH, URIRef, BNode  # noqa: E402
+from rdflib import RDF, SH, SKOS, URIRef, Variable  # noqa: E402
+from rdflib.plugins.sparql import prepareQuery  # noqa: E402
 
-from scripts.validate import SHACL_DIR, find_shapes_file, load_shapes_with_imports  # noqa: E402
+from scripts.validate import SHACL_DIR, find_shapes_file, load_shapes_with_imports, timestamp  # noqa: E402
 
 VARIANTS = [
-    "core", "newspapers", "bouwdossiers",
+    "core", "newspapers", "newspapers-collectie", "bouwdossiers",
     "thesauri", "newspapers-integraal", "bouwdossiers-integraal",
     "thesauri-begrippen", "thesauri-pub", "thesauri-adres",
     "thesauri-locatie", "thesauri-actor",
 ]
+COLLECTIONS = {v.removesuffix("-integraal") for v in VARIANTS if v.endswith("-integraal")}
+MODEL_DIRS = {
+    "core": "core",
+    "newspapers": "kranten",
+    "bouwdossiers": "bouwdossiers",
+    "thesauri": "thesauri",
+    "thesauri-begrippen": "thesauri/begrippen",
+    "thesauri-locatie": "thesauri/locaties",
+    "thesauri-adres": "thesauri/adressen",
+    "thesauri-pub": "thesauri/publicaties",
+    "thesauri-actor": "thesauri/actoren",
+}
+
+
+def diagram_path(output):
+    """Map a PlantUML stem to the published diagram, relative to docs/."""
+    for suffix, name in [("-integraal-profiel", "integraal-profiel"), ("-profiel", "bestand"),
+                         ("-collectie", "collectie"), ("-integraal", "integraal")]:
+        if output.endswith(suffix):
+            return Path(MODEL_DIRS[output.removesuffix(suffix)]) / f"{name}.svg"
+    return Path(MODEL_DIRS[output]) / "model.svg"
 
 PUML_HEADER = """@startuml
 set namespaceSeparator none
@@ -61,9 +83,16 @@ hide empty members
 FORMAT_EXT = {"SVG": "svg", "PNG": "png"}
 
 
-def merged_shapes_graph(shapes_type: str):
+def current(path, expected):
+    """Ignore only a well-formed generation timestamp, never model content."""
+    marker = r"(Automatisch gegenereerd door scripts/(?:document|draw)\.py op )\d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC"
+    return path.is_file() and re.sub(marker, r"\1", path.read_text(encoding="utf-8"), count=1) == re.sub(
+        marker, r"\1", expected, count=1)
+
+
+def merged_shapes_graph(shapes_type: str, origins=None):
     """Load a shapes variant with its local owl:imports resolved."""
-    graph = load_shapes_with_imports(shapes_type)
+    graph = load_shapes_with_imports(shapes_type, origins=origins)
     # rdflib binds schema: to https://schema.org/; our files use http://.
     graph.bind("schema", "http://schema.org/", replace=True)
     return graph
@@ -110,6 +139,113 @@ def class_to_box(graph: "Graph", cls, shape_boxes: dict):
     return prefixed(graph, cls)
 
 
+def level_targets(graph, conditional, boxes):
+    """Index only simple positive SPARQL targets: ?this a C ; P V.
+
+    A filter, union or extra pattern may select a narrower subset. In those
+    cases keep the generic class instead of guessing a specialization.
+    """
+    levels = {}
+    for shape in conditional:
+        for target in graph.objects(shape, SH.target):
+            query = graph.value(target, SH.select)
+            if not query:
+                continue
+            plan = prepareQuery(str(query)).algebra.p
+            if plan.name != "Project" or plan.p.name != "BGP":
+                continue
+            triples = plan.p.triples
+            if len(triples) != 2 or any(s != Variable("this") for s, _, _ in triples):
+                continue
+            classes = [o for _, p, o in triples if p == RDF.type]
+            if len(classes) == 1:
+                for _, path, value in triples:
+                    if path != RDF.type and isinstance(value, URIRef) and shape in boxes:
+                        levels[classes[0], path, value] = boxes[shape]
+    return levels
+
+
+def is_reference(shape):
+    return localname(shape).endswith("RefShape")
+
+
+def node_box(graph, node, boxes):
+    # A reference tightened to a specific class in the full profile can
+    # point directly at that entity rather than an intermediate box.
+    specific = set(graph.objects(node, SH["class"])) - {SKOS.Concept}
+    if is_reference(node) and len(specific) == 1:
+        return class_to_box(graph, specific.pop(), boxes)
+    return boxes[node]
+
+
+def relation_targets(graph, properties, boxes, levels):
+    """Resolve restrictions on the same path before displaying alternatives."""
+    classes = {cls for ps in properties for cls in member_terms(graph, ps, SH["class"])}
+    nodes = {node for ps in properties for node in member_terms(graph, ps, SH.node)}
+    targets = {class_to_box(graph, cls, boxes) for cls in classes}
+    for node in nodes:
+        if node in boxes:
+            targets.add(boxes[node])
+        for prop in graph.objects(node, SH.property):
+            for cls in classes:
+                key = cls, graph.value(prop, SH.path), graph.value(prop, SH.hasValue)
+                if key in levels:
+                    targets.discard(class_to_box(graph, cls, boxes))
+                    targets.add(levels[key])
+
+    # A local RefShape and an integral target constrain the same values.
+    # Never collapse sh:or branches into a single preferred alternative.
+    mandatory = {node for ps in properties for node in graph.objects(ps, SH.node) if node in boxes}
+    if any(not is_reference(node) for node in mandatory):
+        targets -= {boxes[node] for node in mandatory if is_reference(node)}
+
+    aliases = {boxes[node]: node_box(graph, node, boxes) for node in nodes if node in boxes}
+    return {aliases.get(name, name) for name in targets}
+
+
+def cardinality(lo, hi):
+    return f"[{lo}]" if lo == hi else f"[{lo}..{hi if hi is not None else '*'}]"
+
+
+def bounds(graph, constraints):
+    """Intersect counts from property shapes that constrain the same path."""
+    mins = [int(m) for ps in constraints for m in graph.objects(ps, SH.minCount)]
+    maxs = [int(m) for ps in constraints for m in graph.objects(ps, SH.maxCount)]
+    mins.append(len({v for ps in constraints for v in graph.objects(ps, SH.hasValue)}))
+    return max(mins), min(maxs, default=None)
+
+
+def super_shapes(graph, shape):
+    """Follow both explicit sh:node and class-target inheritance, including cycles."""
+    parents = set()
+    pending = [shape]
+    while pending:
+        current = pending.pop()
+        if current in parents:
+            continue
+        parents.add(current)
+        pending.extend(graph.objects(current, SH.node))
+        for cls in graph.objects(current, SH["class"]):
+            pending.extend(graph.subjects(SH.targetClass, cls))
+    return parents
+
+
+def qualified_cards(graph, properties, boxes):
+    """Per-alternative bounds (e.g. one newspaper and an optional volume)."""
+    cards = {}
+    for ps in properties:
+        shape = graph.value(ps, SH.qualifiedValueShape)
+        if shape is None:
+            continue
+        targets = ({node_box(graph, shape, boxes)} if shape in boxes
+                   else relation_targets(graph, [shape], boxes, {}))
+        if len(targets) == 1:
+            hi = graph.value(ps, SH.qualifiedMaxCount)
+            cards[targets.pop()] = cardinality(int(graph.value(ps, SH.qualifiedMinCount) or 0),
+                                              int(hi) if hi is not None else None)
+    return cards
+
+
 def collect_model(graph: "Graph"):
     """Walk the shapes graph and return (boxes, attributes, links, conditions).
 
@@ -120,10 +256,7 @@ def collect_model(graph: "Graph"):
                  whose focus nodes are selected by a sh:target (e.g. all
                  Informatieobjects with a given aggregatieniveau)
     """
-    shapes = set(graph.subjects(RDF.type, SH.NodeShape)) | set(
-        graph.subjects(RDF.type, SH["NodeShape"])
-    )
-    shapes = {s for s in shapes if isinstance(s, URIRef)}
+    shapes = {s for s in graph.subjects(RDF.type, SH.NodeShape) if isinstance(s, URIRef)}
 
     # A conditional shape (sh:target, no sh:targetClass) that is the only one
     # describing its sh:class stands for that class in the diagram; otherwise
@@ -176,6 +309,11 @@ def collect_model(graph: "Graph"):
         if d:
             parts.add(d)
 
+    levels = level_targets(graph, conditional, boxes)
+    subclasses = {}
+    for child in conditional:
+        for cls in graph.objects(child, SH["class"]):
+            subclasses.setdefault(cls, set()).add(child)
     attributes = {s: [] for s in shapes}
     links = []
     prohibited = set()  # box names only reachable via prohibited paths
@@ -207,7 +345,7 @@ def collect_model(graph: "Graph"):
             for member in graph.items(members):
                 for cls in member_terms(graph, member, SH["class"]):
                     dst = class_to_box(graph, cls, boxes)
-                    if dst != src:
+                    if dst != src and cls not in required:
                         links.append((dst, src, "", "..|>"))
 
         # Merge property shapes sharing a path: profiles tighten core
@@ -219,21 +357,15 @@ def collect_model(graph: "Graph"):
             if paths:
                 by_path.setdefault(paths[0], []).append(ps)
 
+        parents = super_shapes(graph, s)
         for path, pss in by_path.items():
             # A specialization can refine an inherited path with just sh:hasValue.
             constraints = [
-                ps for parent in graph.transitive_objects(s, SH.node)
+                ps for parent in parents
                 for ps in graph.objects(parent, SH.property)
                 if (ps, SH.path, path) in graph
             ]
-            mins = [int(m) for ps in constraints
-                    if (m := graph.value(ps, SH.minCount)) is not None]
-            maxs = [int(m) for ps in constraints
-                    if (m := graph.value(ps, SH.maxCount)) is not None]
-            if any((ps, SH.hasValue, None) in graph for ps in constraints):
-                mins.append(1)
-            lo = max(mins) if mins else 0
-            hi = min(maxs) if maxs else None
+            lo, hi = bounds(graph, constraints)
             if hi == 0:
                 # Prohibited here: don't draw the path, and drop its class
                 # targets later if nothing else links to them.
@@ -241,37 +373,43 @@ def collect_model(graph: "Graph"):
                     for cls in member_terms(graph, ps, SH["class"]):
                         prohibited.add(class_to_box(graph, cls, boxes))
                 continue
-            hi_s = str(hi) if hi is not None else "*"
-            card = f"[{lo}..{hi_s}]" if lo != hi or hi is None else f"[{lo}]"
+            card = cardinality(lo, hi)
             label = path_label(graph, path)
-
-            targets = set()
-            for ps in pss:
-                for cls in member_terms(graph, ps, SH["class"]):
-                    targets.add(class_to_box(graph, cls, boxes))
-                for node in member_terms(graph, ps, SH.node):
-                    if node in boxes:
-                        targets.add(boxes[node])
+            targets = relation_targets(graph, pss, boxes, levels)
 
             if targets:
+                # Hide the generic self-loop only if every included level
+                # explicitly refines or prohibits the path.
+                children = subclasses.get(graph.value(s, SH.targetClass))
+                if targets == {src} and children and all(
+                    any((ps, SH.path, path) in graph for ps in graph.objects(child, SH.property))
+                    for child in children
+                ):
+                    continue
+                per_target = qualified_cards(graph, pss, boxes)
+                alternative = len(targets) > 1 and any((ps, SH["or"], None) in graph for ps in pss)
                 for dst in sorted(targets):
-                    links.append((src, dst, f"{label} {card}", "-->"))
+                    target_card = per_target.get(dst, card)
+                    suffix = " (alternatief, totaal)" if alternative and dst not in per_target else ""
+                    links.append((src, dst, f"{label} {target_card}{suffix}", "-->"))
             else:
                 types = {
                     prefixed(graph, d)
-                    for ps in pss
+                    for ps in constraints
                     for d in member_terms(graph, ps, SH.datatype)
                 }
                 if not types:
                     kinds = {
                         k
-                        for ps in pss
+                        for ps in constraints
                         for k in member_terms(graph, ps, SH.nodeKind)
                     }
                     if SH.IRI in kinds or SH.BlankNodeOrIRI in kinds:
                         types = {"IRI"}
                     elif SH.BlankNode in kinds:
                         types = {"bnode"}
+                    elif SH.Literal in kinds:
+                        types = {"Literal"}
                 type_str = " or ".join(sorted(types)) if types else ""
                 values = sorted(prefixed(graph, hv) for ps in pss for hv in graph.objects(ps, SH.hasValue))
                 if values:
@@ -284,29 +422,77 @@ def collect_model(graph: "Graph"):
     linked = {n for l in links for n in (l[0], l[1])}
     for name in prohibited - linked:
         boxes = {s: n for s, n in boxes.items() if n != name}
-    # Drop conditional shapes that have nothing to show: no attributes and
-    # no links (their rules are SPARQL constraints only).
-    linked = {n for l in links for n in (l[0], l[1])}
-    shown = {boxes[s] for s in boxes if attributes[s]} | linked
-    boxes = {s: n for s, n in boxes.items() if n in shown or s not in conditional}
+    # Keep standalone conditional entities (e.g. actor) even without fields.
+    used_refs = {dst for _, dst, _, style in links if style == "-->"}
+    unused = {name for s, name in boxes.items() if is_reference(s) and name not in used_refs}
+    links = [edge for edge in links if not unused.intersection(edge[:2])]
+    boxes = {s: n for s, n in boxes.items() if n not in unused}
     conditions = {n: c for n, c in conditions.items() if n in boxes.values()}
     attributes = {s: a for s, a in attributes.items() if s in boxes}
 
     return boxes, attributes, links, conditions
 
 
-def generate_puml(graph: "Graph", source: str) -> str:
+def thesaurus_model(source):
+    """Shared place constraints are documented within the location thesaurus."""
+    if source.stem in ("ldto-thesauri-plaats", "ldto-thesauri-locatie-basis"):
+        return "ldto-thesauri-locatie"
+    return source.stem
+
+
+def collection_projection(boxes, links, origins, compact):
+    """Follow collection relationships, stopping at managed entries in compact mode."""
+    external = {name: thesaurus_model(origins[shape]) for shape, name in boxes.items()
+                if shape in origins and origins[shape].parent == SHACL_DIR / "thesauri"}
+    refs = {name for shape, name in boxes.items() if is_reference(shape)}
+    endpoints = refs | set(external)
+    visible = set(boxes.values()) - endpoints
+    selected = set()
+    # Relations point to their targets; inheritance points from parent to child.
+    # Do not expand an entire SKOS thesaurus via a shared superclass.
+    while True:
+        before = len(visible)
+        for edge in links:
+            src, dst, _, style = edge
+            origin, target = (src, dst) if style == "-->" else (dst, src)
+            if origin in visible and not (compact and origin in endpoints):
+                selected.add(edge)
+                visible.add(target)
+            if not compact and style == "<|--" and src in visible and src != "skos:Concept":
+                selected.add(edge)
+                visible.add(dst)
+        if len(visible) == before:
+            break
+    stubs = {name: external.get(name) for name in visible & endpoints} if compact else {}
+    return {s: n for s, n in boxes.items() if n in visible}, selected, stubs
+
+
+def generate_puml(graph: "Graph", source: str, *, view="profile", origins=None) -> str:
     boxes, attributes, links, conditions = collect_model(graph)
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    stubs = {}
+    if view in ("compact", "expanded"):
+        if origins is None:
+            raise ValueError("Collection views require module origins")
+        boxes, links, stubs = collection_projection(boxes, links, origins, view == "compact")
 
     lines = [PUML_HEADER]
-    lines.append(f"caption Bron: {source} — gegenereerd {today}")
+    title = {"compact": "Collectiemodel", "expanded": "Uitgeklapt", "profile": "Profiel"}[view]
+    lines.append(f"caption {title} — bron: {source}\\nAutomatisch gegenereerd door scripts/draw.py op {timestamp()}")
+    if stubs:
+        lines.append("left to right direction")
+        lines.append("skinparam classBackgroundColor<<referentie>> #E6F4F0")
     # Emit one class per distinct box name, merging attribute lists.
     merged_attrs = {}
-    for s, attrs in attributes.items():
-        merged_attrs.setdefault(boxes[s], []).extend(attrs)
+    for s, name in boxes.items():
+        merged_attrs.setdefault(name, set()).update(attributes[s])
     for name in sorted(set(boxes.values())):
         attrs = merged_attrs.get(name, [])
+        if name in stubs:
+            module = stubs[name]
+            # Compact diagrams live one directory below the publication root.
+            link = f" [[../{diagram_path(module.removeprefix('ldto-')).as_posix()}]]" if module else ""
+            lines.append(f'class "{name}" <<referentie>>{link}')
+            continue
         if name in conditions:
             lines.append(f'class "{name}" <<conditioneel>> {{')
             if conditions[name]:
@@ -315,7 +501,9 @@ def generate_puml(graph: "Graph", source: str) -> str:
                     lines.append("  --")
         else:
             lines.append(f'class "{name}" {{')
-        for attr in attrs:
+        for attr in sorted(attrs):
+            if view == "compact" and len(attr) > 68:
+                attr = attr.replace(" : ", r" :\n  ", 1).replace(" or ", r" or\n  ")
             lines.append(f"  {attr}")
         lines.append("}")
 
@@ -335,7 +523,7 @@ def generate_puml(graph: "Graph", source: str) -> str:
     used = {l[3] for l in links}
     items = [
         legend["-->"] if "-->" in used else None,
-        legend["tri"] if used & {"<|--", "-up-|>"} else None,
+        legend["tri"] if "<|--" in used else None,
         legend["..|>"] if "..|>" in used else None,
     ]
     items = [i for i in items if i]
@@ -412,6 +600,21 @@ def render(render_fn, puml_path: Path, fmt: str) -> Path:
     return puml_path.with_suffix(f".{FORMAT_EXT[fmt]}")
 
 
+def diagram_spec(variant, view=None):
+    """Return input profile, projection and output stem without overwriting other views."""
+    base = variant.removesuffix("-integraal")
+    if base not in COLLECTIONS:
+        if view not in (None, "profile"):
+            raise ValueError(f"{variant} has no collection projection")
+        return variant, "profile", variant
+    if view is None:
+        view = "expanded" if variant != base else "compact"
+    if view == "profile":
+        return variant, view, f"{variant}-profiel"
+    full = f"{base}-integraal"
+    return full, view, base if view == "compact" else full
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Generate UML diagrams from the LDTO SHACL shapes, fully locally."
@@ -419,9 +622,10 @@ def main():
     parser.add_argument(
         "variants",
         nargs="*",
-        choices=VARIANTS,
-        help="Shapes variant(s) to draw (default: all)",
+        help="Shapes variants (default: all): " + ", ".join(VARIANTS),
     )
+    parser.add_argument("--view", choices=["compact", "expanded", "profile"],
+                        help="Compact or expanded collection model, or the exact validation profile")
     parser.add_argument(
         "-f",
         "--format",
@@ -443,8 +647,11 @@ def main():
         help="Output directory for rendered images (default: ./docs)",
     )
     args = parser.parse_args()
+    default_set = not args.variants and not args.view
     if not args.variants:
-        args.variants = VARIANTS
+        args.variants = sorted(COLLECTIONS) if args.view in ("compact", "expanded") else VARIANTS
+    if set(args.variants) - set(VARIANTS):
+        parser.error("Unknown variant. Choose from " + ", ".join(VARIANTS))
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     args.svg_dir.mkdir(parents=True, exist_ok=True)
@@ -463,18 +670,26 @@ def main():
             return 2
 
     status = 0
-    for variant in args.variants:
+    jobs = [(v, args.view) for v in args.variants]
+    if default_set:
+        jobs.extend((v, "profile") for v in sorted(COLLECTIONS))
+    for variant, requested_view in jobs:
         try:
-            graph = merged_shapes_graph(variant)
+            profile, view, output = diagram_spec(variant, requested_view)
+            origins = {}
+            graph = merged_shapes_graph(profile, origins)
             puml = generate_puml(
-                graph, str(find_shapes_file(variant).relative_to(PROJECT_ROOT))
+                graph, str(find_shapes_file(profile).relative_to(PROJECT_ROOT)),
+                view=view, origins=origins,
             )
-            puml_path = args.output_dir / f"ldto-{variant}.puml"
+            puml_path = args.output_dir / f"ldto-{output}.puml"
             puml_path.write_text(puml, encoding="utf-8")
             print(f"Wrote {puml_path}")
             if args.format != "TXT":
                 out = render(render_fn, puml_path, args.format)
-                out = Path(shutil.move(str(out), args.svg_dir / out.name))
+                destination = args.svg_dir / diagram_path(output).with_suffix(out.suffix)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                out = Path(shutil.move(str(out), destination))
                 print(f"Wrote {out}")
         except subprocess.CalledProcessError as e:
             print(

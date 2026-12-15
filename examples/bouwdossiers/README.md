@@ -4,13 +4,13 @@
 
 1. We willen dat bezoekers kunnen zoeken naar alles wat bij een specifiek adres hoort; dan heeft elk adres een eigen, stabiele URI nodig.
 2. Veel (oudere) adressen staan niet in de BAG, dus we kunnen niet op BAG-URIs bouwen. En ook als alles erin zou staan: bij het indexeren voor Elasticsearch willen we alles lokaal beschikbaar hebben (geen externe lookups).
-3. De adressenlijst en de locatielijst zijn afzonderlijke SKOS-begrippenlijsten. Zo kunnen we adressen hergebruiken zonder dat een adres ook als verspreidingsgebied van een krant geldt.
+3. De adresthesaurus en de locatiethesaurus zijn afzonderlijke SKOS-begrippenlijsten. Zo kunnen we adressen hergebruiken zonder dat een adres ook als verspreidingsgebied van een krant geldt.
 
 ## Wat staat waar?
 
 - **[Bouwdossier](example.ttl):** `ldto:dekkingInRuimte` bevat per locatie een blank node van type `ldto:Locatie` en `bag:Verblijfsobject`. De geometrie hoort bij het verblijfsobject. `schema:address` verwijst naar precies één adres-URI, niet naar een inline adres.
-- **[Adressenlijst](../thesauri/adressen.ttl):** ieder adres is een `schema:PostalAddress`, `ldto:Locatie` en `skos:Concept`. Het heeft een `schema:name` en `skos:prefLabel`. `bag:ligtAan` wijst naar een openbare ruimte als blank node. Het adres en de openbare ruimte verwijzen elk met `bag:ligtIn` naar een plaats.
-- **[Locatielijst](../thesauri/locaties.ttl):** hier staan de plaatsbeschrijvingen. Een verwijzing naar een plaats vereist niet per se een BAG-woonplaats.
+- **[Adresthesaurus](../thesauri/adressen.ttl):** ieder adres is een `schema:PostalAddress`, `ldto:Locatie` en `skos:Concept`. Het heeft een `schema:name` en `skos:prefLabel`. `bag:ligtAan` wijst naar een openbare ruimte als blank node. Het adres en de openbare ruimte verwijzen elk met `bag:ligtIn` naar een plaats.
+- **[Locatiethesaurus](../thesauri/locaties.ttl):** hier staan de plaatsbeschrijvingen. Een verwijzing naar een plaats vereist niet per se een BAG-woonplaats.
 
 De URI `https://data.razu.nl/id/adres/adressenlijst` van het `skos:ConceptScheme` is voorlopig. De voorbeeldgegevens zijn geen geverifieerde BAG-export.
 
@@ -63,6 +63,7 @@ Voer vanuit de projectmap de losse controles uit:
 python scripts/validate.py examples/bouwdossiers bouwdossiers
 python scripts/validate.py examples/thesauri/adressen.ttl thesauri-adres
 python scripts/validate.py examples/thesauri/locaties.ttl thesauri-locatie
+python scripts/validate.py examples/bouwdossiers bouwdossiers-integraal --thesauri examples/thesauri
 ```
 
 Het profiel `bouwdossiers-integraal` verwacht het dossier en beide lijsten
@@ -71,5 +72,5 @@ voegt deze voorbeelden per dossier samen en controleert ook wat er gebeurt
 als een lijst ontbreekt.
 
 Zie de [adresshapes](../../shacl/thesauri/ldto-thesauri-adres.ttl), het
-[adresdiagram](../../docs/ldto-thesauri-adres.svg) en het
-[integrale bouwdossierdiagram](../../docs/ldto-bouwdossiers-integraal.svg).
+[adresdiagram](../../docs/thesauri/adressen/model.svg) en het
+[integrale bouwdossierdiagram](../../docs/bouwdossiers/integraal.svg).

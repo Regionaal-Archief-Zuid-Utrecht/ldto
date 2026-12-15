@@ -1,0 +1,84 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix ldto:    <https://data.razu.nl/def/ldto/> .
+@prefix ldto_sh: <https://data.razu.nl/def/ldto-shacl/> .
+@prefix niveau:  <https://data.razu.nl/id/aggregatieniveau/> .
+@prefix schema:  <http://schema.org/> .
+
+ldto_sh:newspapers-relaties a owl:Ontology .
+
+# Een target selecteert focusnodes, maar toetst bij sh:node niet hun niveau.
+# Eis daarom ook expliciet het niveau van elk doel. Dit sluit cycli uit.
+ldto_sh:TitelOuderShape
+    sh:class ldto:Informatieobject ;
+    sh:node [ sh:property [
+        sh:path ldto:aggregatieniveau ;
+        sh:hasValue niveau:62d05f1b8d586edb7da7f257be926705
+    ] ] ;
+    sh:message "De ouder van een krantentitel moet een aanwezig Archief zijn."@nl .
+
+ldto_sh:AfleveringOuderShape
+    sh:class ldto:Informatieobject ;
+    sh:node [ sh:property [
+        sh:path ldto:aggregatieniveau ;
+        sh:hasValue niveau:cd4b9482eadd1fea35dbf01c9a05b093
+    ] ] ;
+    sh:message "De ouder van een aflevering moet een aanwezige Serie zijn."@nl .
+
+ldto_sh:KrantRepresentatieShape
+    sh:class ldto:Informatieobject ;
+    sh:node [ sh:property [
+        sh:path ldto:aggregatieniveau ;
+        sh:hasValue niveau:96f7399fb1c5d3b7d2acdc48dac3d71e
+    ] ] ;
+    sh:message "Een krantenbestand moet een aanwezige aflevering representeren."@nl .
+
+ldto_sh:ArchiefstukShape
+    sh:sparql [
+        sh:description "De publicatie-URI van de Serie is dezelfde als die van de aflevering."@nl ;
+        sh:message "De aflevering en haar Serie verwijzen naar verschillende kranten."@nl ;
+        sh:select """
+            PREFIX ldto: <https://data.razu.nl/def/ldto/>
+            PREFIX schema: <http://schema.org/>
+            SELECT $this ?value WHERE {
+                $this ldto:isOnderdeelVan/schema:mainEntity ?krant ;
+                      schema:mainEntity/schema:isPartOf ?value .
+                FILTER(isIRI(?value) && ?value != ?krant)
+            }
+        """ ;
+    ] ;
+    # Posities zijn positieve gehele getallen. N verschillende posities met
+    # maximum N vormen dus precies de reeks 1..N. OPTIONAL vangt nul bestanden.
+    sh:sparql [
+        sh:description "Tel de verschillende paginaposities per aflevering. Ze vormen de reeks van 1 tot en met schema:numberOfPages, ongeacht de gedrukte paginanummers."@nl ;
+        sh:message "De paginaposities moeten lopen van 1 tot en met schema:numberOfPages."@nl ;
+        sh:select """
+            PREFIX ldto: <https://data.razu.nl/def/ldto/>
+            PREFIX schema: <http://schema.org/>
+            SELECT $this WHERE {
+                $this schema:mainEntity/schema:numberOfPages ?n .
+                OPTIONAL {
+                    ?bestand a ldto:Bestand ; ldto:isRepresentatieVan $this ; schema:position ?positie .
+                }
+            }
+            GROUP BY $this ?n
+            HAVING (COUNT(DISTINCT ?positie) != ?n || MAX(?positie) != ?n)
+        """ ;
+    ] ;
+    sh:sparql [
+        sh:description "Bestanden bij dezelfde aflevering en positie vormen één pagina. Per pagina is precies één ALTO-XML en minstens één afbeelding vereist. De controle gebruikt de bestandsnaam en het geregistreerde formaat, niet de inhoud."@nl ;
+        sh:message "Een pagina vereist precies één ALTO-XML en minstens één afbeelding. De waarde is de paginapositie."@nl ;
+        sh:select """
+            PREFIX ldto: <https://data.razu.nl/def/ldto/>
+            PREFIX schema: <http://schema.org/>
+            SELECT $this ?value WHERE {
+                ?bestand a ldto:Bestand ; ldto:isRepresentatieVan $this ;
+                    schema:position ?value ; ldto:naam ?naam ; ldto:bestandsformaat ?formaat .
+                BIND(?formaat = <https://data.razu.nl/id/bestandsformaat/63e8775df9a69fa0aadbb461fafe4c1e> AS ?xml)
+                BIND(IF(?xml && STRENDS(LCASE(STR(?naam)), ".alto.xml"), 1, 0) AS ?alto)
+                BIND(IF(!?xml && REGEX(STR(?naam), "[.](jpe?g|jp2|tiff?|png)$", "i"), 1, 0) AS ?beeld)
+            }
+            GROUP BY $this ?value
+            HAVING (SUM(?alto) != 1 || SUM(?beeld) < 1)
+        """ ;
+    ] .

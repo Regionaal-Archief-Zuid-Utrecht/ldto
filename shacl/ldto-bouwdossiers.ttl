@@ -57,7 +57,7 @@ ldto_sh:DossierShape
     ] .
 
 
-# Het verblijfsobject staat in het dossier, het adres in de adressenlijst.
+# Het verblijfsobject staat in het dossier, het adres in de adresthesaurus.
 ldto_sh:BouwdossierLocatieShape
     sh:name "Bouwdossierlocatie" ;
     sh:description "inline locatie (blank node) van een bouwdossier" ;
@@ -141,7 +141,7 @@ ldto_sh:BouwdossierLocatieShape
     ] .
 
 
-# Verwijzingen naar de referentielijsten adres en perceel:
+# Verwijzingen naar de thesauri adres en perceel:
 
 # Rechtstreeks targeten: een waarschuwing binnen sh:node maakt de bovenliggende
 # constraint anders tot een violation.
@@ -160,12 +160,12 @@ ldto_sh:VerblijfsobjectAdresShape
     sh:maxCount 1 ;
     sh:nodeKind sh:IRI ;
     sh:pattern "^https://data\\.razu\\.nl/id/adres/[^/]+$" ;
-    sh:message "Een verblijfsobject verwijst naar precies één adres in de RAZU-adressenlijst."@nl .
+    sh:message "Een verblijfsobject verwijst naar precies één adres in de RAZU-adresthesaurus."@nl .
 
 ldto_sh:PerceelRefShape
     sh:name "Perceel (verwijzing)" ;
     a sh:NodeShape ;
-    rdfs:comment "Verwijzing naar een perceel uit de referentielijst: een schema:Place-node of een IRI uit https://data.razu.nl/id/perceel/." ;
+    rdfs:comment "Verwijzing naar een perceel uit de thesaurus: een schema:Place-node of een IRI uit https://data.razu.nl/id/perceel/." ;
     sh:or (
         [ sh:class schema:Place ]
         [ sh:and (

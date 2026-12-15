@@ -1,0 +1,274 @@
+# Selectie uit RAZU thesauri/rdf voor de pilot. Alleen gebruikte leden zijn opgenomen.
+@prefix bag: <http://bag.basisregistraties.overheid.nl/def/bag#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix ldto: <https://data.razu.nl/def/ldto/> .
+@prefix schema: <http://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e>
+    a skos:ConceptScheme ;
+    skos:prefLabel "Actoren"@nl ;
+    skos:description "Waardenlijst actoren"@nl ;
+    dcterms:hasFormat <https://context.data.razu.nl/actor.json> .
+
+<https://data.razu.nl/id/actor/aafc151236a6978fdf1732dcadb53f2e>
+    a schema:Organization, skos:Concept, ldto:Actor, schema:Place ;
+    skos:prefLabel "Gemeente Utrechtse Heuvelrug"@nl ;
+    skos:inScheme <https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e> .
+
+<https://data.razu.nl/id/actor/54c9a2e607988deae23c920dae4f43e4>
+    a schema:Organization, skos:Concept, ldto:Actor, schema:Place ;
+    skos:prefLabel "Gemeente Wijk bij Duurstede"@nl ;
+    skos:inScheme <https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e> .
+
+<https://data.razu.nl/id/aggregatieniveau/62d05f1b8d586edb7da7f257be926705> a skos:Concept ;
+    skos:inScheme <https://data.razu.nl/id/aggregatieniveau/37b10081ed00e0e430c071ed04c99aee> ;
+    skos:prefLabel "Archief"@nl .
+
+<https://data.razu.nl/id/aggregatieniveau/96f7399fb1c5d3b7d2acdc48dac3d71e> a skos:Concept ;
+    skos:inScheme <https://data.razu.nl/id/aggregatieniveau/37b10081ed00e0e430c071ed04c99aee> ;
+    skos:prefLabel "Archiefstuk"@nl .
+
+<https://data.razu.nl/id/aggregatieniveau/cd4b9482eadd1fea35dbf01c9a05b093> a skos:Concept ;
+    skos:inScheme <https://data.razu.nl/id/aggregatieniveau/37b10081ed00e0e430c071ed04c99aee> ;
+    skos:prefLabel "Serie"@nl .
+
+<https://data.razu.nl/id/algoritme/7f138a09169b250e9dcb378140907378> a skos:Concept ;
+    skos:inScheme <https://data.razu.nl/id/algoritme/15eda032483eb222b6992b55bc0e50ea> ;
+    skos:prefLabel "Message Digest Algorithm 5"@nl .
+
+<https://data.razu.nl/id/beperkinggebruiktype/3e82de530014486e637ea9257088ccea> a skos:Collection ;
+    skos:description "Groepeerde auteursrechtelijke condities gebruik"@nl ;
+    skos:member <https://data.razu.nl/id/beperkinggebruiktype/2a747f5ab4430d474995c8fcd877c7ef> ;
+    skos:prefLabel "Auteursrecht"@nl .
+
+<https://data.razu.nl/id/beperkinggebruiktype/45d3fea5c7895348590a22f5134fd2d7> a skos:Collection ;
+    skos:description "Groepeerde beperkingen openbaarheid"@nl ;
+    skos:member <https://data.razu.nl/id/beperkinggebruiktype/7c06ee72d9cbd6a8ab71f6d409c34a20> ;
+    skos:prefLabel "Openbaarheid"@nl .
+
+<https://data.razu.nl/id/bestandsformaat/63e8775df9a69fa0aadbb461fafe4c1e> a skos:Concept ;
+    skos:inScheme <https://data.razu.nl/id/bestandsformaat/21b73c5c25b191625d98b2b9bd5826ba> ;
+    skos:notation "xml" ;
+    skos:prefLabel "Extensible Markup Language"@en,
+        "Extensible Markup Language"@nl .
+
+<https://data.razu.nl/id/bestandsformaat/77a159c3ab4f439e3f0d4483213c0dd9> a skos:Concept ;
+    skos:inScheme <https://data.razu.nl/id/bestandsformaat/21b73c5c25b191625d98b2b9bd5826ba> ;
+    skos:notation "jp2" ;
+    skos:prefLabel "JP2 (JPEG 2000 part 1)"@en,
+        "JP2 (JPEG 2000 part 1)"@nl .
+
+<https://data.razu.nl/id/dekkingintijdtype/a3e30182626730af3b3c2a7071c58038> a skos:Concept ;
+    skos:inScheme <https://data.razu.nl/id/dekkingintijdtype/21002589a45f08117d01f556b9defa6e> ;
+    skos:prefLabel "Verschijningsperiode"@nl .
+
+<https://data.razu.nl/id/locatie/152aa32fa903d3502880686e0d362668> a bag:Woonplaats,
+        schema:Place,
+        skos:Concept,
+        ldto:Locatie ;
+    bag:identificatie "3587" ;
+    schema:isPartOf <https://data.razu.nl/id/actor/aafc151236a6978fdf1732dcadb53f2e> ;
+    schema:name "Leersum"@nl ;
+    geo:hasGeometry [ a geo:Geometry ;
+            schema:description "Een representatief punt in de plaats Leersum"@nl ;
+            geo:asWKT "POINT(5.428 52.012)"^^geo:wktLiteral ;
+            geo:crs <http://www.opengis.net/def/crs/OGC/1.3/CRS84> ] ;
+    skos:exactMatch <http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/3587>,
+        <http://www.wikidata.org/entity/Q81177> ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> ;
+    skos:prefLabel "Leersum (plaats)"@nl .
+
+<https://data.razu.nl/id/locatie/218bbb2e70cfce022ae09d6a4327b899> a bag:Woonplaats,
+        schema:Place,
+        skos:Concept,
+        ldto:Locatie ;
+    bag:identificatie "3340" ;
+    schema:isPartOf <https://data.razu.nl/id/actor/aafc151236a6978fdf1732dcadb53f2e> ;
+    schema:name "Maarn"@nl ;
+    geo:hasGeometry [ a geo:Geometry ;
+            schema:description "Een representatief punt in de plaats Maarn"@nl ;
+            geo:asWKT "POINT(5.371 52.064)"^^geo:wktLiteral ;
+            geo:crs <http://www.opengis.net/def/crs/OGC/1.3/CRS84> ] ;
+    skos:exactMatch <http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/3340>,
+        <http://www.wikidata.org/entity/Q1616311> ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> ;
+    skos:prefLabel "Maarn (plaats)"@nl .
+
+<https://data.razu.nl/id/locatie/2f3d1d59d29f6f07ac921eb57fe37fbc> a schema:Place,
+        skos:Concept,
+        ldto:Locatie ;
+    schema:isPartOf <https://data.razu.nl/id/actor/aafc151236a6978fdf1732dcadb53f2e> ;
+    schema:name "Driebergen"@nl ;
+    geo:hasGeometry [ a geo:Geometry ;
+            schema:description "Een representatief punt in de plaats Driebergen"@nl ;
+            geo:asWKT "POINT(5.283 52.052)"^^geo:wktLiteral ;
+            geo:crs <http://www.opengis.net/def/crs/OGC/1.3/CRS84> ] ;
+    skos:exactMatch <http://www.wikidata.org/entity/Q1899314> ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> ;
+    skos:prefLabel "Driebergen (plaats)"@nl .
+
+<https://data.razu.nl/id/locatie/a4ed213e4fcc0888b2a88ab1a81847c4> a bag:Woonplaats,
+        schema:Place,
+        skos:Concept,
+        ldto:Locatie ;
+    bag:identificatie "3339" ;
+    schema:isPartOf <https://data.razu.nl/id/actor/aafc151236a6978fdf1732dcadb53f2e> ;
+    schema:name "Doorn"@nl ;
+    geo:hasGeometry [ a geo:Geometry ;
+            schema:description "Een representatief punt in de plaats Doorn"@nl ;
+            geo:asWKT "POINT(5.346 52.033)"^^geo:wktLiteral ;
+            geo:crs <http://www.opengis.net/def/crs/OGC/1.3/CRS84> ] ;
+    skos:exactMatch <http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/3339>,
+        <http://www.wikidata.org/entity/Q1615161> ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> ;
+    skos:prefLabel "Doorn (plaats)"@nl .
+
+<https://data.razu.nl/id/locatie/a56c9792ea7d0614d0770b9bd46e3e56> a bag:Woonplaats,
+        schema:Place,
+        skos:Concept,
+        ldto:Locatie ;
+    bag:identificatie "3341" ;
+    schema:isPartOf <https://data.razu.nl/id/actor/aafc151236a6978fdf1732dcadb53f2e> ;
+    schema:name "Maarsbergen"@nl ;
+    geo:hasGeometry [ a geo:Geometry ;
+            schema:description "Een representatief punt in de plaats Maarsbergen"@nl ;
+            geo:asWKT "POINT(5.404 52.057)"^^geo:wktLiteral ;
+            geo:crs <http://www.opengis.net/def/crs/OGC/1.3/CRS84> ] ;
+    skos:exactMatch <http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/3341>,
+        <http://www.wikidata.org/entity/Q2188096> ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> ;
+    skos:prefLabel "Maarsbergen (plaats)"@nl .
+
+<https://data.razu.nl/id/locatie/bf16fd9ceb0435731ea10b6e92c0848b> a bag:Woonplaats,
+        schema:Place,
+        skos:Concept,
+        ldto:Locatie ;
+    bag:identificatie "3337" ;
+    schema:isPartOf <https://data.razu.nl/id/actor/aafc151236a6978fdf1732dcadb53f2e> ;
+    schema:name "Amerongen"@nl ;
+    geo:hasGeometry [ a geo:Geometry ;
+            schema:description "Een representatief punt in de plaats Amerongen"@nl ;
+            geo:asWKT "POINT(5.459 52.000)"^^geo:wktLiteral ;
+            geo:crs <http://www.opengis.net/def/crs/OGC/1.3/CRS84> ] ;
+    skos:exactMatch <http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/3337>,
+        <http://www.wikidata.org/entity/Q1615400> ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> ;
+    skos:prefLabel "Amerongen (plaats)"@nl .
+
+<https://data.razu.nl/id/locatie/d5acdcc4f873045aaefd2a31af723153> a bag:Woonplaats,
+        schema:Place,
+        skos:Concept,
+        ldto:Locatie ;
+    bag:identificatie "1302" ;
+    schema:isPartOf <https://data.razu.nl/id/actor/54c9a2e607988deae23c920dae4f43e4> ;
+    schema:name "Wijk bij Duurstede"@nl ;
+    geo:hasGeometry [ a geo:Geometry ;
+            schema:description "Een representatief punt in de plaats Wijk bij Duurstede"@nl ;
+            geo:asWKT "POINT(5.344 51.973)"^^geo:wktLiteral ;
+            geo:crs <http://www.opengis.net/def/crs/OGC/1.3/CRS84> ] ;
+    skos:exactMatch <http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/1302>,
+        <http://www.wikidata.org/entity/Q33516912> ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> ;
+    skos:prefLabel "Wijk bij Duurstede (plaats)"@nl .
+
+<https://data.razu.nl/id/locatie/f43ef3ffcb8654ff73a672a05b88b404> a bag:Woonplaats,
+        schema:Place,
+        skos:Concept,
+        ldto:Locatie ;
+    bag:identificatie "1303" ;
+    schema:isPartOf <https://data.razu.nl/id/actor/54c9a2e607988deae23c920dae4f43e4> ;
+    schema:name "Langbroek"@nl ;
+    geo:hasGeometry [ a geo:Geometry ;
+            schema:description "Een representatief punt in de plaats Langbroek"@nl ;
+            geo:asWKT "POINT(5.326 52.011)"^^geo:wktLiteral ;
+            geo:crs <http://www.opengis.net/def/crs/OGC/1.3/CRS84> ] ;
+    skos:exactMatch <http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/1303>,
+        <http://www.wikidata.org/entity/Q3030117> ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> ;
+    skos:prefLabel "Langbroek (plaats)"@nl .
+
+<https://data.razu.nl/id/locatie/f5ef414df02e8a28bb60055ff6e1c151> a bag:Woonplaats,
+        schema:Place,
+        skos:Concept,
+        ldto:Locatie ;
+    bag:identificatie "1304" ;
+    schema:isPartOf <https://data.razu.nl/id/actor/54c9a2e607988deae23c920dae4f43e4> ;
+    schema:name "Cothen"@nl ;
+    geo:hasGeometry [ a geo:Geometry ;
+            schema:description "Een representatief punt in de plaats Cothen"@nl ;
+            geo:asWKT "POINT(5.308 51.997)"^^geo:wktLiteral ;
+            geo:crs <http://www.opengis.net/def/crs/OGC/1.3/CRS84> ] ;
+    skos:exactMatch <http://bag.basisregistraties.overheid.nl/bag/id/woonplaats/1304>,
+        <http://www.wikidata.org/entity/Q2860067> ;
+    skos:inScheme <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> ;
+    skos:prefLabel "Cothen (plaats)"@nl .
+
+<https://data.razu.nl/id/pub/20f3edb47790a8e083c087a9a6d1e460> a schema:Newspaper,
+        skos:Concept ;
+    schema:name "De Amerongsche Courant" ;
+    skos:inScheme <https://data.razu.nl/id/pub/f9021d3b9db7ec22f16ac2ecf2b2a757> ;
+    skos:prefLabel "De Amerongsche Courant"@nl .
+
+<https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> a skos:Concept ;
+    skos:inScheme <https://data.razu.nl/id/soort/bbc3a6702c26cc0f1ca33eb5e80c9d4a> ;
+    skos:prefLabel "Aflevering"@nl .
+
+<https://data.razu.nl/id/soort/89cfa9e6349cc6bdf87135c96cd37e14> a skos:Concept ;
+    skos:inScheme <https://data.razu.nl/id/soort/bbc3a6702c26cc0f1ca33eb5e80c9d4a> ;
+    skos:prefLabel "Bibliografische collectie"@nl .
+
+<https://data.razu.nl/id/soort/e7f8935f15730273e0b9ab9a0f74b2f8> a skos:Concept ;
+    skos:inScheme <https://data.razu.nl/id/soort/bbc3a6702c26cc0f1ca33eb5e80c9d4a> ;
+    skos:prefLabel "Krant"@nl .
+
+<https://data.razu.nl/id/algoritme/15eda032483eb222b6992b55bc0e50ea> a skos:ConceptScheme ;
+    dcterms:hasFormat <https://context.data.razu.nl/algoritme.json> ;
+    skos:description "Begrippenlijst algoritmes"@nl ;
+    skos:prefLabel "Begrippenlijst algoritmes"@nl .
+
+<https://data.razu.nl/id/beperkinggebruiktype/2a747f5ab4430d474995c8fcd877c7ef> a skos:Concept ;
+    skos:inScheme <https://data.razu.nl/id/beperkinggebruiktype/eec50697074c187a5e279dbd44252ad1> ;
+    skos:prefLabel "Auteursrechten verlopen"@nl .
+
+<https://data.razu.nl/id/beperkinggebruiktype/7c06ee72d9cbd6a8ab71f6d409c34a20> a skos:Concept ;
+    skos:description "Er zijn geen beperkingen ten aanzien van de openbaarheid."@nl ;
+    skos:inScheme <https://data.razu.nl/id/beperkinggebruiktype/eec50697074c187a5e279dbd44252ad1> ;
+    skos:prefLabel "Geen openbaarheidsbeperkingen"@nl .
+
+<https://data.razu.nl/id/dekkingintijdtype/21002589a45f08117d01f556b9defa6e> a skos:ConceptScheme ;
+    dcterms:hasFormat <https://context.data.razu.nl/dekkingintijdtype.json> ;
+    skos:description "Nadere typering van het tijdstip of de periode waar de inhoud van het informatieobject betrekking op heeft." ;
+    skos:prefLabel "Type dekking in tijd"@nl .
+
+<https://data.razu.nl/id/pub/f9021d3b9db7ec22f16ac2ecf2b2a757> a skos:ConceptScheme ;
+    dcterms:hasFormat <https://context.data.razu.nl/pub.json> ;
+    skos:description "Publications (works)"@en,
+        "Publicaties (werken)"@nl ;
+    skos:prefLabel "Publicaties"@nl .
+
+<https://data.razu.nl/id/beperkinggebruiktype/eec50697074c187a5e279dbd44252ad1> a skos:ConceptScheme ;
+    dcterms:hasFormat <https://context.data.razu.nl/beperkinggebruiktype.json> ;
+    skos:description "Typering mogelijke beperkingen in het gebruik van, of de toegang tot, een informatieobject."@nl ;
+    skos:prefLabel "Typering mogelijke beperkingen gebruik"@nl .
+
+<https://data.razu.nl/id/bestandsformaat/21b73c5c25b191625d98b2b9bd5826ba> a skos:ConceptScheme ;
+    dcterms:hasFormat <https://context.data.razu.nl/bestandsformaat.json> ;
+    skos:description "Begrippenlijst bestandsformaten, gebaseerd op PRONOM." ;
+    skos:prefLabel "Bestandsformaten"@nl .
+
+<https://data.razu.nl/id/aggregatieniveau/37b10081ed00e0e430c071ed04c99aee> a skos:ConceptScheme ;
+    dcterms:hasFormat <https://context.data.razu.nl/aggregatieniveau.json> ;
+    skos:description "Aggregatieniveaus"@nl ;
+    skos:prefLabel "Aggregatieniveaus"@nl .
+
+<https://data.razu.nl/id/soort/bbc3a6702c26cc0f1ca33eb5e80c9d4a> a skos:ConceptScheme ;
+    dcterms:hasFormat <https://context.data.razu.nl/soort.json> ;
+    skos:description "Type of soort informatieobject"@nl ;
+    skos:prefLabel "Soort"@nl .
+
+<https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> a skos:ConceptScheme ;
+    dcterms:hasFormat <https://context.data.razu.nl/locatie.json> ;
+    skos:description "Waardenlijst locaties"@nl ;
+    skos:prefLabel "Locaties"@nl .

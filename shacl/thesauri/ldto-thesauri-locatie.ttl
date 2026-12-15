@@ -12,67 +12,16 @@
 
 ldto_sh:thesauri-locatie
     a owl:Ontology ;
-    owl:imports ldto_sh:thesauri-locatie-basis, ldto_sh:geometrie ;
-    rdfs:label "LDTO thesauri: locatie-referentielijst" ;
+    owl:imports ldto_sh:thesauri-plaats ;
+    rdfs:label "LDTO thesauri: locatiethesaurus" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:comment "Shapes voor entries in de locatie-referentielijst (id/locatie/). Elke plaats in de thesaurus is een schema:Place, skos:Concept én ldto:Locatie; een deel is daarnaast een bag:Woonplaats. De adres-specialisatie (schema:PostalAddress/bag:Nummeraanduiding) staat in ldto-thesauri-adres." .
-
-# Selecteer ook beschreven locatie-URI's met ontbrekend of verkeerd inScheme,
-# maar niet de lijst zelf of kale verwijzingen vanuit records.
-ldto_sh:PlaatsShape
-    sh:name "Plaats" ;
-    sh:description "begrip in de locatielijst" ;
-    a sh:NodeShape ;
-    sh:target [
-        a sh:SPARQLTarget ;
-        sh:select """
-            SELECT DISTINCT ?this WHERE {
-                {
-                    ?this <http://www.w3.org/2004/02/skos/core#inScheme> <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> .
-                } UNION {
-                    ?this a ?type .
-                    FILTER(?type IN (<http://schema.org/Place>,
-                                     <https://data.razu.nl/def/ldto/Locatie>,
-                                     <http://www.w3.org/2004/02/skos/core#Concept>,
-                                     <http://bag.basisregistraties.overheid.nl/def/bag#Woonplaats>))
-                    FILTER(STRSTARTS(STR(?this), "https://data.razu.nl/id/locatie/"))
-                }
-            }
-            """ ;
-    ] ;
-    sh:node ldto_sh:LocatieShape ;
-    sh:class schema:Place ;
-    sh:pattern "^https://data\\.razu\\.nl/id/locatie/[^/]+$" ;
-    sh:property [
-        sh:path skos:inScheme ;
-        sh:hasValue <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> ;
-        sh:message "Een plaats behoort tot de RAZU-locatielijst."@nl ;
-    ] ;
-    sh:property [
-        sh:path geo:hasGeometry ;
-        sh:node ldto_sh:PlaatsGeometrieShape ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-    ] .
-
-ldto_sh:PlaatsGeometrieShape
-    a sh:NodeShape ;
-    sh:name "Plaatsgeometrie" ;
-    sh:nodeKind sh:BlankNode ;
-    sh:class geo:Geometry ;
-    sh:property ldto_sh:WKTPropertyShape, ldto_sh:CRSPropertyShape ;
-    sh:property [
-        sh:path schema:description ;
-        sh:datatype rdf:langString ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-    ] .
+    rdfs:comment "Shapes voor entries in de locatiethesaurus (id/locatie/). Elke plaats in de thesaurus is een schema:Place, skos:Concept én ldto:Locatie; een deel is daarnaast een bag:Woonplaats. De adres-specialisatie (schema:PostalAddress/bag:Nummeraanduiding) staat in ldto-thesauri-adres." .
 
 # Een plaats in de thesaurus kan daarnaast een bag:Woonplaats zijn; die heeft
 # altijd een bag:identificatie en een skos:exactMatch naar de BAG. De target
 # selecteert lijstbegrippen. Adressen verwijzen naar plaatsen met een IRI.
 ldto_sh:WoonplaatsEntryShape
-    sh:name "Woonplaats (referentielijst)" ;
+    sh:name "Woonplaats (thesaurus)" ;
     sh:description "bag:Woonplaats met skos:inScheme" ;
     a sh:NodeShape ;
     sh:target [

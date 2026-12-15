@@ -1,0 +1,98 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix ldto:    <https://data.razu.nl/def/ldto/> .
+@prefix ldto_sh: <https://data.razu.nl/def/ldto-shacl/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix schema:  <http://schema.org/> .
+@prefix recht:   <https://data.razu.nl/id/beperkinggebruiktype/> .
+
+ldto_sh:newspapers-referenties a owl:Ontology .
+
+# De doelklassen activeren ook de geïmporteerde thesaurusregels.
+ldto_sh:NewspaperRefShape sh:class schema:Newspaper .
+ldto_sh:KrantDekkingInRuimteShape sh:node ldto_sh:PlaatsShape .
+ldto_sh:ActorRefShape
+    sh:class ldto:Actor, skos:Concept ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue <https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e> ] .
+
+ldto_sh:AggregatieniveauRefShape
+    sh:class skos:Concept ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue <https://data.razu.nl/id/aggregatieniveau/37b10081ed00e0e430c071ed04c99aee> ] .
+
+ldto_sh:ClassificatieRefShape
+    sh:class skos:Concept ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue <https://data.razu.nl/id/soort/bbc3a6702c26cc0f1ca33eb5e80c9d4a> ] .
+
+ldto_sh:DekkingInTijdTypeRefShape
+    sh:class skos:Concept ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue <https://data.razu.nl/id/dekkingintijdtype/21002589a45f08117d01f556b9defa6e> ] .
+
+ldto_sh:BestandsformaatRefShape
+    sh:class skos:Concept ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue <https://data.razu.nl/id/bestandsformaat/21b73c5c25b191625d98b2b9bd5826ba> ] .
+
+ldto_sh:AlgoritmeRefShape
+    sh:class skos:Concept ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue <https://data.razu.nl/id/algoritme/15eda032483eb222b6992b55bc0e50ea> ] .
+
+ldto_sh:BeperkingGebruikTypeRefShape
+    sh:class skos:Concept ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue recht:eec50697074c187a5e279dbd44252ad1 ] .
+
+# Tel per beperking, niet per uniek type. Andere SKOS-groepen tellen niet mee.
+ldto_sh:AuteursrechtShape sh:property [
+    sh:path ( ldto:beperkingGebruikType [ sh:inversePath skos:member ] ) ;
+    sh:qualifiedValueShape [
+        sh:class skos:Collection ;
+        sh:in ( recht:3e82de530014486e637ea9257088ccea ) ;
+    ] ;
+    sh:qualifiedMinCount 1 ;
+] .
+
+ldto_sh:OpenbaarheidShape sh:property [
+    sh:path ( ldto:beperkingGebruikType [ sh:inversePath skos:member ] ) ;
+    sh:qualifiedValueShape [
+        sh:class skos:Collection ;
+        sh:in ( recht:45d3fea5c7895348590a22f5134fd2d7 ) ;
+    ] ;
+    sh:qualifiedMinCount 1 ;
+] .
+
+ldto_sh:ArchiefstukShape
+    sh:property [
+        sh:path ldto:beperkingGebruik ;
+        sh:xone ( ldto_sh:AuteursrechtShape ldto_sh:OpenbaarheidShape ) ;
+        sh:description "Het beperkingstype is via skos:member rechtstreeks lid van precies één van de collecties Auteursrecht en Openbaarheid."@nl ;
+        sh:message "Elk beperkingstype hoort bij precies één van Auteursrecht en Openbaarheid."@nl ;
+    ] ;
+    sh:property [
+        sh:path ldto:beperkingGebruik ;
+        sh:qualifiedValueShape ldto_sh:AuteursrechtShape ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "Een aflevering heeft precies één auteursrechtelijke beperking."@nl ;
+    ] ;
+    sh:property [
+        sh:path ldto:beperkingGebruik ;
+        sh:qualifiedValueShape ldto_sh:OpenbaarheidShape ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "Een aflevering heeft precies één archiefwettelijke beperking."@nl ;
+    ] .
+
+ldto_sh:BestandShape sh:sparql [
+    sh:message "De extensie van het paginabestand past niet bij skos:notation van het bestandsformaat."@nl ;
+    sh:select """
+        PREFIX ldto: <https://data.razu.nl/def/ldto/>
+        PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+        SELECT $this ?value WHERE {
+            $this ldto:naam ?naam ; ldto:bestandsformaat ?value .
+            BIND(REPLACE(LCASE(STR(?naam)), "^.*[.]", "") AS ?ext)
+            BIND(IF(?ext = "jpeg", "jpg", IF(?ext = "tiff", "tif", ?ext)) AS ?norm)
+            FILTER NOT EXISTS {
+                ?value skos:notation ?notatie .
+                FILTER(LCASE(STR(?notatie)) = ?norm)
+            }
+        }
+    """ ;
+] .

@@ -3,55 +3,55 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/thesauri/ldto-thesauri-adres.ttl — gegenereerd 2026-12-15 09:55 UTC
+caption Profiel — bron: shacl/thesauri/ldto-thesauri-adres.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 13:38:02 UTC
 class "Historisch adres" <<conditioneel>> {
   <i>adres met hist-URI</i>
   --
-  skos:exactMatch : [0..*]
-  skos:note : [1..*]
+  skos:exactMatch : IRI [0..*]
+  skos:note : rdf:langString or xsd:string [1..*]
 }
-class "Locatie (referentielijst)" {
+class "Locatie (thesaurus)" {
   schema:name : rdf:langString [1..*]
 }
 class "Openbare ruimte" {
-  bag:naam : xsd:string [1]
-  bag:ligtIn : IRI [1]
   bag:identificatie : xsd:string [0..1]
+  bag:ligtIn : IRI [1]
+  bag:naam : xsd:string [1]
   owl:sameAs : IRI [0..1]
 }
 class "bag:Nummeraanduiding" <<conditioneel>> {
   <i>adres met nummeraanduiding</i>
   --
   bag:identificatie : xsd:string [1]
-  skos:exactMatch : [1..*]
+  skos:exactMatch : IRI [1..*]
 }
 class "schema:PostalAddress" {
-  skos:inScheme : = <https://data.razu.nl/id/adres/adressenlijst> [1]
-  bag:ligtIn : IRI [1]
-  bag:huisnummer : xsd:integer [0..1]
   bag:huisletter : xsd:string [0..1]
+  bag:huisnummer : xsd:integer [0..1]
   bag:huisnummertoevoeging : xsd:string [0..1]
+  bag:ligtIn : IRI [1]
   bag:postcode : xsd:string [0..1]
+  skos:inScheme : = <https://data.razu.nl/id/adres/adressenlijst> [1]
 }
 class "skos:Concept" {
-  skos:prefLabel : rdf:langString [1..*]
-  skos:description : rdf:langString or xsd:string [0..*]
   skos:altLabel : rdf:langString or xsd:string [0..*]
-  skos:note : rdf:langString or xsd:string [0..*]
+  skos:description : rdf:langString or xsd:string [0..*]
   skos:exactMatch : IRI [0..*]
+  skos:note : rdf:langString or xsd:string [0..*]
+  skos:prefLabel : rdf:langString [1..*]
 }
 class "skos:ConceptScheme" {
-  skos:prefLabel : rdf:langString or xsd:string [1..*]
-  skos:description : rdf:langString or xsd:string [1..*]
   dcterms:hasFormat : IRI [1]
+  skos:description : rdf:langString or xsd:string [1..*]
+  skos:prefLabel : rdf:langString or xsd:string [1..*]
 }
-"Locatie (referentielijst)" <|-- "schema:PostalAddress"
+"Locatie (thesaurus)" <|-- "schema:PostalAddress"
 "bag:OpenbareRuimte" <|-- "Openbare ruimte"
-"ldto:Locatie" <|-- "Locatie (referentielijst)"
+"ldto:Locatie" <|-- "Locatie (thesaurus)"
 "schema:PostalAddress" <|-- "Historisch adres"
 "schema:PostalAddress" --> "Openbare ruimte" : bag:ligtAan [1]
 "schema:PostalAddress" <|-- "bag:Nummeraanduiding"
-"skos:Concept" <|-- "Locatie (referentielijst)"
+"skos:Concept" <|-- "Locatie (thesaurus)"
 "skos:Concept" --> "skos:ConceptScheme" : skos:inScheme [1]
 package "Legenda" <<frame>> {
     class "A" as leg0a

@@ -14,7 +14,7 @@ ldto_sh:thesauri-adres
     rdfs:label "LDTO thesauri: adressen"@nl ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> .
 
-# Beide ligtIn-relaties verwijzen naar de afzonderlijke locatielijst.
+# Beide ligtIn-relaties verwijzen naar de afzonderlijke locatiethesaurus.
 ldto_sh:AdresPlaatsShape
     a sh:PropertyShape ;
     sh:path bag:ligtIn ;

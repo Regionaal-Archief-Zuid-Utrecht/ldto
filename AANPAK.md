@@ -16,7 +16,7 @@ van een los bestand verandert niet het model, maar wat we ervan kunnen toetsen.
 | --- | --- | --- |
 | Ontologie | Wat betekenen de klassen en eigenschappen? | [LDTO](def/ldto.ttl), afgeleid van MDTO, en aanvullende vocabularia zoals Schema.org, SKOS, BAG en PREMIS |
 | Applicatieprofiel | Wat vereisen, accepteren of verbieden we voor deze informatiesoort? | Algemene en collectiespecifieke [SHACL-shapes](shacl/) |
-| Referentielijst | Wat is een geldige plaats, actor, publicatie of andere referentie-entiteit? | Zelfstandige [thesaurusmodules](shacl/thesauri/) en beheerde RDF-data |
+| Thesaurus | Wat is een geldige plaats, actor, publicatie of andere referentie-entiteit? | Zelfstandige [thesaurusmodules](shacl/thesauri/) en beheerde RDF-data |
 | Validatieprofiel | Welke regels kunnen we met de beschikbare gegevens toetsen? | Combinatie van modules via `owl:imports` |
 | Documentatie | Hoe leggen we het model aan mensen uit? | Gegenereerde diagrammen en tabellen, met getoetste [voorbeelden](examples/) |
 
@@ -33,7 +33,7 @@ zichzelf niets over het bestaan of type van de doelentiteit.
 | --- | --- | --- |
 | A. Bestand | Eén bestand met zijn blank nodes | Verplichte en verboden eigenschappen, cardinaliteiten, datatypes, classificaties, inline structuren en vorm van verwijzingen |
 | B. Collectie | De samengevoegde records | Bestaan en type van interne doelen, aggregatieniveaus, hiërarchie en ongewenste cycli |
-| C. Integraal | De collectie met de relevante versies van beheerde referentielijsten | Lidmaatschap van de juiste lijst en de vereiste eigenschappen van de doelentiteiten |
+| C. Integraal | De collectie met de relevante versies van beheerde thesauri | Lidmaatschap van de juiste lijst en de vereiste eigenschappen van de doelentiteiten |
 
 Elke fase neemt de regels van de vorige fase mee. Een bestand dat A doorstaat
 is dus nog niet goedgekeurd voor ingest. Rapporteer fouten in A per bronbestand.
@@ -78,7 +78,7 @@ ldto_sh:KrantDekkingInRuimteShape
 
 De validator voegt beide grafen samen. Pad, cardinaliteit en beschrijving
 hoeven niet opnieuw te worden vastgelegd. De controle van de doelshape wordt
-pas geladen als ook die shape en de referentiedata beschikbaar zijn.
+pas geladen als ook die shape en de thesaurusgegevens beschikbaar zijn.
 Voor interne relaties werkt dit in fase B op dezelfde manier, bijvoorbeeld
 voor `ldto:isOnderdeelVan` van een aflevering naar een Serie.
 
@@ -119,17 +119,17 @@ kan niet als verspreidingsgebied van een krant dienen.
 | --- | --- |
 | `ConceptShape` | Algemene regels voor begrippen, waaronder label en lijstlidmaatschap |
 | `LocatieShape` | `ConceptShape` plus `skos:Concept`, `ldto:Locatie` en `schema:name` naast `skos:prefLabel` |
-| `PlaatsShape` | `LocatieShape` plus `schema:Place`, lidmaatschap van de locatielijst en een representatieve geometrie |
+| `PlaatsShape` | `LocatieShape` plus `schema:Place`, lidmaatschap van de locatiethesaurus en een representatieve geometrie |
 | `WoonplaatsEntryShape` | `PlaatsShape` plus `bag:Woonplaats`, BAG-identificatie, bijbehorende `skos:exactMatch` en `schema:isPartOf` |
-| `AdresShape` | `LocatieShape` plus `schema:PostalAddress`, lidmaatschap van de adressenlijst, `bag:ligtAan` en `bag:ligtIn` |
+| `AdresShape` | `LocatieShape` plus `schema:PostalAddress`, lidmaatschap van de adresthesaurus, `bag:ligtAan` en `bag:ligtIn` |
 | `BAGAdresShape` | `AdresShape` plus `bag:Nummeraanduiding`, BAG-identificatie en bijbehorende `skos:exactMatch` |
 | `HistorischAdresShape` | `AdresShape` zonder BAG-nummeraanduiding, met een aanbevolen toelichting in `skos:note` |
 
-### Grens tussen bouwdossier en adressenlijst
+### Grens tussen bouwdossier en adresthesaurus
 
 Het dossier bevat het verblijfsobject als **blank node**. De geometrie van
 het verblijfsobject blijft in het dossier. `schema:address` verwijst met een
-IRI naar de adressenlijst; de adresbeschrijving staat uitsluitend daar.
+IRI naar de adresthesaurus; de adresbeschrijving staat uitsluitend daar.
 
 ```turtle
 # Fragment van het bouwdossier
@@ -140,14 +140,14 @@ IRI naar de adressenlijst; de adresbeschrijving staat uitsluitend daar.
 ] .
 ```
 
-De adressenlijst bevat ook de openbare ruimte als blank node. Zowel het
-adres als de openbare ruimte verwijst via `bag:ligtIn` naar de locatielijst.
+De adresthesaurus bevat ook de openbare ruimte als blank node. Zowel het
+adres als de openbare ruimte verwijst via `bag:ligtIn` naar de locatiethesaurus.
 Bij een historisch adres kan dat een historische plaats zonder BAG-typering
 zijn. Behoud de [URI-systematiek voor BAG-adressen en historische adressen](examples/bouwdossiers/README.md#normalisatieregel-en-hash).
 
 Bij bestandsvalidatie controleren we de blank node en de vorm van de
 adresverwijzing. Bij integrale validatie controleren we of het adres in de
-beheerde adressenlijst voorkomt en voldoet aan de juiste adresvariant.
+beheerde adresthesaurus voorkomt en voldoet aan de juiste adresvariant.
 
 ## Krantenpilot: inhoudelijke besluiten
 
@@ -172,14 +172,14 @@ gegenereerde modeldocumentatie.
 Elke krantenaflevering vermeldt precies twee gebruiksbeperkingen: één
 auteursrechtelijke en één archiefwettelijke. Deze aantallen horen in het
 krantenprofiel, niet in de LDTO-kern. Andere informatiesoorten kunnen andere
-eisen stellen. De referentielijst groepeert de typen per `skos:Collection`.
+eisen stellen. De thesaurus groepeert de typen per `skos:Collection`.
 De collectie verwijst met `skos:member` naar het **type** van de beperking,
 niet naar de `ldto:BeperkingGebruikGegevens` van de aflevering.
 
 | Categorie | URI van de beheerde `skos:Collection` |
 | --- | --- |
 | Auteursrecht | `https://data.razu.nl/id/beperkinggebruiktype/3e82de530014486e637ea9257088ccea` |
-| Archiefwet | Nog vast te stellen uit de referentielijst |
+| Archiefwet (`Openbaarheid`) | `https://data.razu.nl/id/beperkinggebruiktype/45d3fea5c7895348590a22f5134fd2d7` |
 
 In fase A controleren we het aantal beperkingen (`[2]`) en de vorm van hun
 `ldto:beperkingGebruikType`. In fase C moet elke beperking via haar type aan
@@ -203,8 +203,9 @@ ook geheel ontbrekende pagina's te kunnen signaleren.
 De bestandsformatenlijst registreert ALTO als generiek XML:
 `https://data.razu.nl/id/bestandsformaat/63e8775df9a69fa0aadbb461fafe4c1e`
 (PRONOM `fmt/101`, `skos:notation "xml"`). Het formaat alleen bewijst dus
-niet dat een bestand ALTO bevat. Het huidige voorbeeld gebruikt de uitgang
-`.alto.xml`. Beslis of die naamconventie de rol in de metadata bepaalt.
+niet dat een bestand ALTO bevat. De [pilot](examples/kranten/README.md#validatie-in-drie-fasen)
+gebruikt voorlopig ook de uitgang `.alto.xml`. Bevestig deze naamconventie
+en de gebruikte afbeeldingsextensies voordat we ze als definitief beschouwen.
 Voor controle van de inhoud is toegang tot het XML-bestand zelf nodig.
 
 ### Bibliografische beschrijving
@@ -218,35 +219,38 @@ heeft wel een beheerde URI.
 
 ## Modules en imports
 
-Mogelijke indeling, niet bedoeld als opdracht om nu alle bestanden te verplaatsen:
+Huidige indeling. Open voor de uitvoerbare profielen het [overzicht per fase](docs/README.md).
 
 ```text
 shacl/
-  core/                         algemene LDTO-regels
+  ldto-core.ttl                 algemene LDTO-regels
+  ldto-newspapers.ttl           A: bestand
+  ldto-newspapers-collectie.ttl B: collectie
+  ldto-bouwdossiers.ttl         A: bestand
+  common/                       gedeelde geometrie
   thesauri/                     begrippen, locaties, adressen, actoren, publicaties, ...
   collections/
     newspapers/
       model.ttl                 lokaal toetsbare regels
       relaties.ttl              aanvullende interne relatie-eisen
-      referenties.ttl           koppelingen naar doelshapes in referentielijsten
-    bouwdossiers/               dezelfde verdeling
-  profiles/                     toegangspunten met imports en metadata
-    newspapers.ttl
-    newspapers-collectie.ttl
-    newspapers-integraal.ttl
-    bouwdossiers.ttl
-    bouwdossiers-collectie.ttl
-    bouwdossiers-integraal.ttl
-    thesauri.ttl
+      koppelingen.ttl           koppelingen naar doelshapes in thesauri
+  integraal/                    C: integraal
+    ldto-newspapers-integraal.ttl
+    ldto-bouwdossiers-integraal.ttl
 ```
 
-Voor kranten zou de keten van `owl:imports` er zo uitzien:
+Voor kranten is de keten van `owl:imports` geïmplementeerd met de bestaande
+profielpaden en de [drie modules](shacl/collections/newspapers/):
 
 | Profiel | Importeert |
 | --- | --- |
 | `newspapers` | Kern en krantenmodel |
 | `newspapers-collectie` | `newspapers` en interne relaties |
-| `newspapers-integraal` | `newspapers-collectie`, externe verwijzingen en alleen de benodigde thesaurusmodules |
+| `newspapers-integraal` | `newspapers-collectie`, koppelingen en de thesaurusmodules voor begrippen, publicaties, plaatsen en actoren |
+
+`thesauri-plaats` is het gedeelde deel van de locatiethesaurus, geen tweede
+thesaurus. `thesauri-locatie` voegt de BAG-eisen voor woonplaatsen toe.
+Alleen de volledige locatiethesaurus en bouwdossiers toetsen die extra eisen.
 
 Elke module importeert haar eigen afhankelijkheden. Zo kan de locatiemodule
 de begrippenmodule hergebruiken. Laat [de validator](scripts/validate.py)
@@ -254,10 +258,10 @@ en [de diagramgenerator](scripts/draw.py) dezelfde imports recursief en
 lokaal oplossen. Meld ontbrekende imports en ongedefinieerde doelshapes als
 fout. Genereer zo nodig een samengevoegd SHACL-bestand voor andere validators.
 
-## Referentiedata en reproduceerbaarheid
+## Thesaurusgegevens en reproduceerbaarheid
 
 `owl:imports` voegt **regels** toe aan de shapes graph, niet de **gegevens**
-aan de data graph. Voor fase C moeten we de bijbehorende referentiedata
+aan de data graph. Voor fase C moeten we de bijbehorende thesaurusgegevens
 afzonderlijk aanbieden. Valideer de beheerde lijsten voor gebruik en leg vast
 welke versie de ingest gebruikt.
 
@@ -268,19 +272,19 @@ beheerde lijst of met afzonderlijke named graphs en een geschikte query.
 Een HTTP-bereikbaarheidscontrole vervangt deze controle niet.
 
 Bewaar per ingest het profiel, de modelversie of Git-revisie, de versies van
-de referentiedata, de validatorversie, de inferentie-instellingen en het
+de thesaurusgegevens, de validatorversie, de inferentie-instellingen en het
 validatierapport, bij voorkeur ook als RDF.
 
 ## Documentatie uit dezelfde specificatie
 
-Genereer de standaarddocumentatie uit het volledige applicatieprofiel, niet
-uit de beperktere bestandsvalidatie. Kies de weergave onafhankelijk van de
-validatiefase:
+De [modeldocumentatie](docs/README.md) wordt gegenereerd uit het volledige
+applicatieprofiel, niet uit de beperktere bestandsvalidatie. De weergave
+is onafhankelijk van de validatiefase:
 
 1. **Collectiediagram:** begin bij de collectie-entiteiten en volg de relaties.
    Toon een externe doelshape als benoemd eindpunt, bijvoorbeeld
    `Serie → PlaatsShape`, met een link naar het betreffende deelmodel.
-2. **Thesaurusdiagram:** toon de interne structuur van een referentielijst,
+2. **Thesaurusdiagram:** toon de interne structuur van een thesaurus,
    inclusief gedeelde regels en specialisaties.
 3. **Uitgeklapt diagram:** volg de relaties verder naar de relevante
    doelshapes voor analyse van het geheel.
@@ -291,15 +295,15 @@ doelen (`sh:or`) van gelijktijdige eisen. Teken niet iedere geïmporteerde
 shape als losse klasse. Pas bij een onduidelijk diagram de generator aan,
 niet de inhoudelijke regels.
 
-Genereer naast UML ook tabellen per entiteit met eigenschappen, cardinaliteiten,
-doelshapes, voorwaarden, verboden en waarschuwingen. Gebruik `sh:name`,
-`sh:description`, `sh:order`, `sh:group` en de definities uit de ontologie.
-Koppel de tabellen aan getoetste voorbeelden. Licht complexe SPARQL-regels
-in de shape zelf toe als ze niet rechtstreeks in UML uit te drukken zijn.
+[De documentgenerator](scripts/document.py) maakt tabellen per entiteit met
+eigenschappen, cardinaliteiten, doelshapes en voorwaarden. De pagina's linken
+naar voorbeelden en onderscheiden verboden van waarschuwingen. De fase volgt
+uit de eerste import van de module die een regel toevoegt. De beschrijvingen
+komen uit SHACL en de LDTO-ontologie. Licht complexe SPARQL-regels toe in de
+shape zelf: `sh:description` heeft voorrang op de foutmelding `sh:message`.
 
-Behoud [uml/](uml/) voor PlantUML-bronnen en [docs/](docs/) voor publicatie.
-Laat op termijn CI de voorbeelden testen en de documentatie bij wijzigingen
-opnieuw genereren of controleren op afwijkingen.
+De tests controleren de actualiteit van Markdown en PlantUML en de lokale
+documentatielinks. Voor gewijzigde SVG's blijft lokaal renderen nodig.
 
 ## Stappenplan
 
@@ -319,7 +323,7 @@ we haar verder uitrollen.
    ontbrekende Serie, verkeerd aggregatieniveau, verkeerde lijst en ongeschikte
    doelentiteit. Leg vast in welke fase elk geval moet falen.
 5. **Validator uitbreiden.** Ondersteun afzonderlijke bestanden, samengevoegde
-   records en versiegebonden referentiedata. Controleer dat een kale verwijzing
+   records en versiegebonden thesaurusgegevens. Controleer dat een kale verwijzing
    in A mag slagen maar bij een ontbrekend doel in B of C faalt.
 6. **Diagramgenerator aanpassen.** Maak de compacte, zelfstandige en uitgeklapte
    weergaven. Controleer dat één relatie niet onbedoeld dubbel wordt getekend.

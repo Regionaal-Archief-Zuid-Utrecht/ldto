@@ -3,20 +3,20 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/thesauri/ldto-thesauri.ttl — gegenereerd 2026-12-15 09:55 UTC
+caption Profiel — bron: shacl/thesauri/ldto-thesauri.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 13:37:57 UTC
 class "Historisch adres" <<conditioneel>> {
   <i>adres met hist-URI</i>
   --
-  skos:exactMatch : [0..*]
-  skos:note : [1..*]
+  skos:exactMatch : IRI [0..*]
+  skos:note : rdf:langString or xsd:string [1..*]
 }
-class "Locatie (referentielijst)" {
+class "Locatie (thesaurus)" {
   schema:name : rdf:langString [1..*]
 }
 class "Openbare ruimte" {
-  bag:naam : xsd:string [1]
-  bag:ligtIn : IRI [1]
   bag:identificatie : xsd:string [0..1]
+  bag:ligtIn : IRI [1]
+  bag:naam : xsd:string [1]
   owl:sameAs : IRI [0..1]
 }
 class "Plaatsgeometrie" {
@@ -28,54 +28,58 @@ class "bag:Nummeraanduiding" <<conditioneel>> {
   <i>adres met nummeraanduiding</i>
   --
   bag:identificatie : xsd:string [1]
-  skos:exactMatch : [1..*]
+  skos:exactMatch : IRI [1..*]
 }
 class "bag:Woonplaats" <<conditioneel>> {
   <i>bag:Woonplaats met skos:inScheme</i>
   --
   bag:identificatie : xsd:string [1]
   schema:isPartOf : IRI [1]
-  skos:exactMatch : [1..*]
+  skos:exactMatch : IRI [1..*]
+}
+class "ldto:Actor" <<conditioneel>> {
+  <i>entry in de actor-begrippenlijst</i>
 }
 class "schema:Newspaper" {
   schema:name : xsd:string [1]
+  skos:inScheme : = <https://data.razu.nl/id/pub/f9021d3b9db7ec22f16ac2ecf2b2a757> [1]
 }
 class "schema:Place" <<conditioneel>> {
-  <i>begrip in de locatielijst</i>
+  <i>begrip in de locatiethesaurus</i>
   --
   skos:inScheme : = <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> [1]
 }
 class "schema:PostalAddress" {
-  skos:inScheme : = <https://data.razu.nl/id/adres/adressenlijst> [1]
-  bag:ligtIn : IRI [1]
-  bag:huisnummer : xsd:integer [0..1]
   bag:huisletter : xsd:string [0..1]
+  bag:huisnummer : xsd:integer [0..1]
   bag:huisnummertoevoeging : xsd:string [0..1]
+  bag:ligtIn : IRI [1]
   bag:postcode : xsd:string [0..1]
+  skos:inScheme : = <https://data.razu.nl/id/adres/adressenlijst> [1]
 }
 class "skos:Concept" {
-  skos:prefLabel : rdf:langString [1..*]
-  skos:description : rdf:langString or xsd:string [0..*]
   skos:altLabel : rdf:langString or xsd:string [0..*]
-  skos:note : rdf:langString or xsd:string [0..*]
+  skos:description : rdf:langString or xsd:string [0..*]
   skos:exactMatch : IRI [0..*]
+  skos:note : rdf:langString or xsd:string [0..*]
+  skos:prefLabel : rdf:langString [1..*]
 }
 class "skos:ConceptScheme" {
-  skos:prefLabel : rdf:langString or xsd:string [1..*]
-  skos:description : rdf:langString or xsd:string [1..*]
   dcterms:hasFormat : IRI [1]
+  skos:description : rdf:langString or xsd:string [1..*]
+  skos:prefLabel : rdf:langString or xsd:string [1..*]
 }
-"Locatie (referentielijst)" <|-- "schema:Place"
-"Locatie (referentielijst)" <|-- "schema:PostalAddress"
+"Locatie (thesaurus)" <|-- "schema:Place"
+"Locatie (thesaurus)" <|-- "schema:PostalAddress"
 "bag:OpenbareRuimte" <|-- "Openbare ruimte"
 "geo:Geometry" <|-- "Plaatsgeometrie"
-"ldto:Locatie" <|-- "Locatie (referentielijst)"
+"ldto:Locatie" <|-- "Locatie (thesaurus)"
 "schema:Place" --> "Plaatsgeometrie" : geo:hasGeometry [1]
 "schema:Place" <|-- "bag:Woonplaats"
 "schema:PostalAddress" <|-- "Historisch adres"
 "schema:PostalAddress" --> "Openbare ruimte" : bag:ligtAan [1]
 "schema:PostalAddress" <|-- "bag:Nummeraanduiding"
-"skos:Concept" <|-- "Locatie (referentielijst)"
+"skos:Concept" <|-- "Locatie (thesaurus)"
 "skos:Concept" <|-- "schema:Newspaper"
 "skos:Concept" --> "skos:ConceptScheme" : skos:inScheme [1]
 package "Legenda" <<frame>> {

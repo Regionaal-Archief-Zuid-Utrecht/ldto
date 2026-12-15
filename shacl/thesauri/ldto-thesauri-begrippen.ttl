@@ -11,7 +11,7 @@ ldto_sh:thesauri-begrippen
     a owl:Ontology ;
     rdfs:label "LDTO thesauri: begrippenlijsten (skos)" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:comment "Generieke skos-shapes: elke begrippenlijst (skos:ConceptScheme) en elk begrip (skos:Concept) in de RAZU-referentielijsten." .
+    rdfs:comment "Generieke skos-shapes: elke begrippenlijst (skos:ConceptScheme) en elk begrip (skos:Concept) in de RAZU-thesauri." .
 
 # Begrippenlijsten: elke skos:Concept-entry heeft een Nederlandse prefLabel
 # en hoort in precies één schema.

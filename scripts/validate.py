@@ -1,20 +1,31 @@
 #!/usr/bin/env python3
 
-import sys
 import argparse
+import hashlib
+import json
 import re
-import urllib.request
+import sys
+import time
 import urllib.error
+import urllib.request
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
-import pyshacl
-from rdflib import BNode, Graph, OWL, URIRef
-from rdflib.namespace import RDF, RDFS, SH
-import time
 
-ALLOWED_EXTENSIONS = {".ttl", ".meta.json"}
+import pyshacl
+import rdflib
+from rdflib import BNode, Graph, OWL, URIRef
+from rdflib.namespace import RDF, RDFS, SH, SKOS
+from rdflib.util import guess_format
+
+ALLOWED_EXTENSIONS = {".ttl", ".meta.json", ".jsonld"}
+INFERENCE = "rdfs"
 
 SHACL_DIR = Path(__file__).parent.parent / "shacl"
+
+
+def timestamp():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 IMPORT_MAP = {
     # Map ontology IRIs used in owl:imports to local SHACL files
@@ -24,6 +35,11 @@ IMPORT_MAP = {
     "https://data.razu.nl/def/ldto-shacl/thesauri-locatie-basis": "thesauri/ldto-thesauri-locatie-basis.ttl",
     "https://data.razu.nl/def/ldto-shacl/plus": "ldto-core.ttl",  # plus is opgeheven; verwees naar core
     "https://data.razu.nl/def/ldto-shacl/newspapers": "ldto-newspapers.ttl",
+    "https://data.razu.nl/def/ldto-shacl/newspapers-collectie": "ldto-newspapers-collectie.ttl",
+    "https://data.razu.nl/def/ldto-shacl/newspapers-model": "collections/newspapers/model.ttl",
+    "https://data.razu.nl/def/ldto-shacl/newspapers-relaties": "collections/newspapers/relaties.ttl",
+    "https://data.razu.nl/def/ldto-shacl/newspapers-referenties": "collections/newspapers/koppelingen.ttl",
+    "https://data.razu.nl/def/ldto-shacl/thesauri-plaats": "thesauri/ldto-thesauri-plaats.ttl",
     "https://data.razu.nl/def/ldto-shacl/bouwdossiers": "ldto-bouwdossiers.ttl",
     "https://data.razu.nl/def/ldto-shacl/thesauri": "thesauri/ldto-thesauri.ttl",
     "https://data.razu.nl/def/ldto-shacl/thesauri-begrippen": "thesauri/ldto-thesauri-begrippen.ttl",
@@ -110,43 +126,53 @@ def get_external_uris(graph: Graph) -> set:
     return external_uris
 
 
-def load_shapes_with_imports(shapes_type: str) -> Graph:
+def load_shapes_with_imports(shapes_type: str, versions=None, *, origins=None, sources=None,
+                             thesauri_only=False) -> Graph:
     """Load the base SHACL file for the given type and resolve known owl:imports
     to local TTL files in the shacl directory.
     """
-    main_file = find_shapes_file(shapes_type)
-
     shapes_graph = Graph()
-    shapes_graph.parse(main_file)
-
-    # Collect owl:imports from the graph and resolve them via IMPORT_MAP
-    to_process = [str(iri) for iri in shapes_graph.objects(None, OWL.imports)]
+    profile = find_shapes_file(shapes_type)
+    to_process = [profile]
     seen = set()
-
     while to_process:
-        iri = to_process.pop()
-        if iri in seen:
+        path = to_process.pop()
+        if path in seen:
             continue
-        seen.add(iri)
+        seen.add(path)
+        source = path.read_bytes()
+        if versions is not None:
+            versions[str(path.relative_to(SHACL_DIR))] = hashlib.sha256(source).hexdigest()
+        module = Graph().parse(data=source, format="turtle", publicID=path.as_uri())
+        if sources is not None:
+            for triple in module:
+                sources[triple] = path
+        if origins is not None:
+            for shape in module.subjects(RDF.type, SH.NodeShape):
+                if isinstance(shape, URIRef):
+                    origins[shape] = path
+        if not thesauri_only or path != profile:
+            shapes_graph += module
+        for prefix, namespace in module.namespaces():
+            shapes_graph.bind(prefix, namespace)
+        for iri in module.objects(None, OWL.imports):
+            if str(iri) not in IMPORT_MAP:
+                raise ValueError(f"No local mapping for owl:imports <{iri}> in {path}")
+            imported = SHACL_DIR / IMPORT_MAP[str(iri)]
+            # Start only at this profile's thesauri, then follow their full dependencies.
+            if not thesauri_only or path != profile or imported.parent == SHACL_DIR / "thesauri":
+                to_process.append(imported)
 
-        filename = IMPORT_MAP.get(iri)
-        if not filename:
-            print(f"Warning: no local mapping for owl:imports <{iri}>; skipping import", file=sys.stderr)
-            continue
-
-        import_path = SHACL_DIR / filename
-        if not import_path.exists():
-            print(f"Warning: owl:imports <{iri}> resolves to missing file {import_path}; skipping", file=sys.stderr)
-            continue
-
-        shapes_graph.parse(import_path)
-
-        # Also process imports that may be introduced by the newly parsed file
-        for imported_iri in shapes_graph.objects(None, OWL.imports):
-            imported_iri_str = str(imported_iri)
-            if imported_iri_str not in seen:
-                to_process.append(imported_iri_str)
-
+    if not shapes_graph:
+        raise ValueError(f"No shapes loaded for {shapes_type}")
+    targets = {target for predicate in (SH.node, SH.property, SH.qualifiedValueShape, SH["not"])
+               for target in shapes_graph.objects(None, predicate)}
+    for predicate in (SH["and"], SH["or"], SH.xone):
+        for head in shapes_graph.objects(None, predicate):
+            targets.update(shapes_graph.items(head))
+    for target in targets:
+        if isinstance(target, URIRef) and (target, None, None) not in shapes_graph:
+            raise ValueError(f"Undefined shape <{target}> in {shapes_type}")
     return shapes_graph
 
 def _iter_leaf_results(results_graph: Graph):
@@ -340,23 +366,50 @@ def summary_report(results_graph: Graph, data_graph: Graph = None, include_warni
     return "\n".join(lines)
 
 
+def read_graph(path, rdf_format=None, versions=None):
+    """Parse one document, retaining its own base IRI and blank-node scope."""
+    try:
+        source = path.read_bytes()
+        if versions is not None:
+            versions[str(path)] = hashlib.sha256(source).hexdigest()
+        if not rdf_format:
+            rdf_format = "json-ld" if path.name.endswith((".meta.json", ".jsonld")) else guess_format(path.name)
+        graph = Graph().parse(data=source, publicID=path.absolute().as_uri(), format=rdf_format)
+        if not graph:
+            raise ValueError("Empty RDF graph")
+        return graph
+    except Exception as exc:
+        raise ValueError(f"Cannot read {path}: {exc}") from exc
+
+
+def merge_document(target, document):
+    # JSON-LD may preserve explicit labels like _:b0 across independent parses.
+    labels = {node: BNode() for node in document.all_nodes() if isinstance(node, BNode)}
+    for s, p, o in document:
+        target.add((labels.get(s, s), p, labels.get(o, o)))
+
+
 def validate_rdf(input_file, shapes_type='core', check_resolvable=False, ignore_patterns=None, rdf_format=None, verbose=False, include_warnings=True, summary=False):
-    # Load the data graph from the input file
-    data_graph = Graph()
-    data_graph.parse(input_file, format=rdf_format)
+    try:
+        graph = read_graph(Path(input_file), rdf_format)
+        shapes = load_shapes_with_imports(shapes_type)
+    except Exception as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+    return validate_graph(graph, input_file, shapes_type, shapes, check_resolvable,
+                          ignore_patterns, verbose, include_warnings, summary)
 
-    # Load the SHACL shapes graph
-    shapes_file = find_shapes_file(shapes_type)
 
-    shapes_graph = load_shapes_with_imports(shapes_type)
-
-    # Perform the validation
+def validate_graph(data_graph, input_file, shapes_type, shapes_graph, check_resolvable=False,
+                   ignore_patterns=None, verbose=False, include_warnings=True, summary=False,
+                   report_path=None):
     try:
         validation_result = pyshacl.validate(
             data_graph,
             shacl_graph=shapes_graph,
-            inference='rdfs',
+            inference=INFERENCE,
             advanced=True,
+            allow_warnings=True,
             abort_on_first=False,
             meta_shacl=False,
             debug=False
@@ -364,14 +417,12 @@ def validate_rdf(input_file, shapes_type='core', check_resolvable=False, ignore_
         
         conforms, results_graph, results_text = validation_result
 
-        # Per the SHACL spec only sh:Violation results break conformance;
-        # pyshacl's `conforms` is False whenever any result (incl. warnings)
-        # exists, so recompute it from the result severities.
-        conforms = not any(
-            sev in (None, SH.Violation)
-            for r in results_graph.subjects(RDF.type, SH.ValidationResult)
-            for sev in [results_graph.value(r, SH.resultSeverity)]
-        )
+        if not isinstance(results_graph, Graph):
+            raise ValueError(results_text)
+        if report_path:
+            with report_path.open("w", encoding="utf-8") as report_file:
+                report_file.write(f"# Automatisch gegenereerd door scripts/validate.py op {timestamp()}\n")
+                report_file.write(results_graph.serialize(format="turtle"))
 
         resolvable_ok = True
         if check_resolvable:
@@ -415,44 +466,150 @@ def validate_rdf(input_file, shapes_type='core', check_resolvable=False, ignore_
         print(f"Error during validation: {str(e)}")
         return 2
 
-def main():
+def input_files(path):
+    if not path.exists():
+        raise ValueError(f"Path {path} does not exist")
+    if not path.is_dir():
+        return [path]
+    files = sorted(p for p in path.rglob("*")
+                   if p.is_file() and p.name.endswith(tuple(ALLOWED_EXTENSIONS)))
+    if not files:
+        raise ValueError(f"No RDF files in {path}")
+    return files
+
+
+def check_sources(records, references):
+    """A record must not supply missing list membership or enrich a managed entry."""
+    for predicate in (SKOS.inScheme, SKOS.member):
+        if (None, predicate, None) in records:
+            raise ValueError(f"List statements ({predicate}) belong in --references, not in records")
+    for subject in set(references.subjects()):
+        if isinstance(subject, URIRef) and (subject, None, None) in records:
+            if any(triple not in references for triple in records.triples((subject, None, None))):
+                raise ValueError(f"Record adds data to managed entry <{subject}>")
+
+
+def run_validation(args, manifest):
+    files = input_files(args.input_path)
+    refs = sorted({p for root in args.references for p in input_files(root)})
+    if {p.resolve() for p in files} & {p.resolve() for p in refs}:
+        raise ValueError("Records and --references must be separate inputs")
+
+    profile = args.shapes_variant
+    shapes = {}
+
+    def check(graph, label, variant):
+        if variant not in shapes:
+            shapes[variant] = load_shapes_with_imports(variant, manifest["shapes"])
+        checks = manifest["checks"]
+        report = f"{len(checks) + 1:05d}-{variant}.ttl"
+        code = validate_graph(
+            graph, label, variant, shapes[variant], args.check_resolvable,
+            args.ignore_pattern, args.verbose, not args.no_warnings, args.summary,
+            args.report_dir / report if args.report_dir else None,
+        )
+        checks.append({"input": str(label), "profile": variant, "report": report, "status": code})
+        return code
+
+    merge = args.merge or args.stages or bool(refs)
+    records = Graph()
+    status = 0
+    for path in files:
+        try:
+            graph = read_graph(path, args.format, manifest["records"])
+        except ValueError as exc:
+            manifest.setdefault("input_errors", []).append(str(exc))
+            print(f"Error: {exc}", file=sys.stderr)
+            status = 2
+            continue
+        if args.stages or not merge:
+            status = max(status, check(graph, path, profile))
+        if merge and not status:
+            merge_document(records, graph)
+    if status or not merge:
+        return status
+
+    if args.stages:
+        status = check(records, "B: collection", f"{profile}-collectie")
+        if status or not refs:
+            return status
+        profile = f"{profile}-integraal"
+
+    if refs:
+        references = Graph()
+        for path in refs:
+            merge_document(references, read_graph(path, versions=manifest["references"]))
+        if args.reference_manifest:
+            expected = json.loads(args.reference_manifest.read_text())["references"]
+            if sorted(expected.values()) != sorted(manifest["references"].values()):
+                raise ValueError("Reference files differ from the SHA-256 versions in the supplied manifest")
+        check_sources(records, references)
+        shapes["thesauri"] = load_shapes_with_imports(profile, manifest["shapes"], thesauri_only=True)
+        status = check(references, f"Thesauri ({profile})", "thesauri")
+        if status:
+            return status
+        records += references
+    return check(records, "C: collection + references" if refs else "Merged records", profile)
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description="Validate RDF files against SHACL shapes.")
     parser.add_argument("input_path", type=Path, help="RDF file or directory to validate")
     parser.add_argument("shapes_variant", nargs="?", default="core", help="Shapes variant (default: core)")
     parser.add_argument("--check-resolvable", action="store_true", help="Check if external URIs are resolvable")
     parser.add_argument("--ignore-pattern", action="append", help="Substring patterns to ignore when checking resolvability (can be used multiple times)")
-    parser.add_argument("--format", choices=["turtle"], default=None, help="Force RDF parse format (e.g. turtle)")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--merge", action="store_true", help="Validate all records as one graph")
+    mode.add_argument("--stages", action="store_true", help="Run record and collection profiles, then integral if references are supplied")
+    parser.add_argument("--thesauri", "--references", dest="references", type=Path, action="append",
+                        default=[], help="Managed thesaurus file or directory, implies merging (repeatable)")
+    parser.add_argument("--reference-manifest", type=Path, help="Require the same reference contents as a previous manifest.json")
+    parser.add_argument("--report-dir", type=Path, help="New directory for RDF reports and a JSON manifest with SHA-256 versions")
+    parser.add_argument("--format", choices=["turtle", "json-ld"], default=None, help="Force record format (not reference format)")
     parser.add_argument("--verbose", action="store_true", help="Print the full pySHACL report instead of a compact summary")
     parser.add_argument("--summary", action="store_true", help="Group identical results: show a count plus one example per group")
     parser.add_argument("--no-warnings", action="store_true", help="Hide sh:Warning results (only show violations)")
     
-    args = parser.parse_args()
-
-    input_path = args.input_path
-    if not input_path.exists():
-        print(f"Error: Path {input_path} does not exist")
-        return 2
-
-    shapes_type = args.shapes_variant
-    # Verify shapes file exists
+    args = parser.parse_args(argv)
+    manifest = {
+        "pyshacl": pyshacl.__version__, "rdflib": rdflib.__version__, "inference": INFERENCE,
+        "validator_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "profile": args.shapes_variant, "stages": args.stages, "format": args.format,
+        "merge": args.merge or args.stages or bool(args.references),
+        "check_resolvable": args.check_resolvable, "ignore_patterns": args.ignore_pattern,
+        "records": {}, "references": {}, "shapes": {}, "checks": [],
+    }
+    created = False
     try:
-        find_shapes_file(shapes_type)
-    except ValueError as e:
-        print(f"Error: {e}")
-        return 2
-
-    if input_path.is_dir():
-        overall_status = 0
-        for file_path in sorted(
-            p for p in input_path.rglob("*")
-            if p.is_file() and any(str(p).endswith(ext) for ext in ALLOWED_EXTENSIONS)
-        ):
-            status = validate_rdf(str(file_path), shapes_type, args.check_resolvable, args.ignore_pattern, args.format, args.verbose, not args.no_warnings, args.summary)
-            if status > overall_status:
-                overall_status = status
-        return overall_status
-    else:
-        return validate_rdf(str(input_path), shapes_type, args.check_resolvable, args.ignore_pattern, args.format, args.verbose, not args.no_warnings, args.summary)
+        if args.reference_manifest and not args.references:
+            raise ValueError("--reference-manifest requires --references")
+        if args.stages:
+            find_shapes_file(f"{args.shapes_variant}-collectie")
+            if args.references:
+                find_shapes_file(f"{args.shapes_variant}-integraal")
+        elif args.references and not args.shapes_variant.endswith("-integraal"):
+            raise ValueError("--references requires an integral profile or --stages")
+        if args.report_dir:
+            for source in [args.input_path, *args.references]:
+                if source.resolve() in args.report_dir.resolve().parents:
+                    raise ValueError("Keep --report-dir outside the input directories")
+            args.report_dir.mkdir(parents=True)
+            created = True
+        status = run_validation(args, manifest)
+    except Exception as exc:
+        manifest["error"] = str(exc)
+        print(f"Error: {exc}", file=sys.stderr)
+        status = 2
+    if created:
+        manifest["generated_by"] = "scripts/validate.py"
+        manifest["generated_at"] = timestamp()
+        manifest["status"] = status
+        try:
+            (args.report_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        except OSError as exc:
+            print(f"Cannot write manifest: {exc}", file=sys.stderr)
+            return 2
+    return status
 
 if __name__ == "__main__":
     sys.exit(main())

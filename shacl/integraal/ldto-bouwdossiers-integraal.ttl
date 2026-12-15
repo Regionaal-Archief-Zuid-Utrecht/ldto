@@ -15,7 +15,7 @@ ldto_sh:bouwdossiers-integraal
         ldto_sh:thesauri-actor ;
     rdfs:label "LDTO bouwdossiers + thesauri SHACL shapes (integraal)" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:comment "Integraalprofiel voor bouwdossier-exports die naast de records ook de referentielijst-entries bevatten. Combineert het bouwdossiersprofiel met de thesauri-modules die bouwdossiers gebruiken: begrippen, adressen/BAG, locaties en actoren. De publicatie-module hoort niet bij bouwdossiers." .
+    rdfs:comment "Integraalprofiel voor bouwdossier-exports die naast de records ook de thesaurusbegrippen bevatten. Combineert het bouwdossiersprofiel met de thesauri-modules die bouwdossiers gebruiken: begrippen, adressen/BAG, locaties en actoren. De publicatie-module hoort niet bij bouwdossiers." .
 
 ldto_sh:VerblijfsobjectAdresShape sh:node ldto_sh:AdresShape .
 ldto_sh:AdresPlaatsShape sh:node ldto_sh:PlaatsShape .

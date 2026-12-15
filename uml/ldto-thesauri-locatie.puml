@@ -3,8 +3,8 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/thesauri/ldto-thesauri-locatie.ttl — gegenereerd 2026-12-15 09:46 UTC
-class "Locatie (referentielijst)" {
+caption Profiel — bron: shacl/thesauri/ldto-thesauri-locatie.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 13:38:03 UTC
+class "Locatie (thesaurus)" {
   schema:name : rdf:langString [1..*]
 }
 class "Plaatsgeometrie" {
@@ -17,31 +17,31 @@ class "bag:Woonplaats" <<conditioneel>> {
   --
   bag:identificatie : xsd:string [1]
   schema:isPartOf : IRI [1]
-  skos:exactMatch : [1..*]
+  skos:exactMatch : IRI [1..*]
 }
 class "schema:Place" <<conditioneel>> {
-  <i>begrip in de locatielijst</i>
+  <i>begrip in de locatiethesaurus</i>
   --
   skos:inScheme : = <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> [1]
 }
 class "skos:Concept" {
-  skos:prefLabel : rdf:langString [1..*]
-  skos:description : rdf:langString or xsd:string [0..*]
   skos:altLabel : rdf:langString or xsd:string [0..*]
-  skos:note : rdf:langString or xsd:string [0..*]
+  skos:description : rdf:langString or xsd:string [0..*]
   skos:exactMatch : IRI [0..*]
+  skos:note : rdf:langString or xsd:string [0..*]
+  skos:prefLabel : rdf:langString [1..*]
 }
 class "skos:ConceptScheme" {
-  skos:prefLabel : rdf:langString or xsd:string [1..*]
-  skos:description : rdf:langString or xsd:string [1..*]
   dcterms:hasFormat : IRI [1]
+  skos:description : rdf:langString or xsd:string [1..*]
+  skos:prefLabel : rdf:langString or xsd:string [1..*]
 }
-"Locatie (referentielijst)" <|-- "schema:Place"
+"Locatie (thesaurus)" <|-- "schema:Place"
 "geo:Geometry" <|-- "Plaatsgeometrie"
-"ldto:Locatie" <|-- "Locatie (referentielijst)"
+"ldto:Locatie" <|-- "Locatie (thesaurus)"
 "schema:Place" --> "Plaatsgeometrie" : geo:hasGeometry [1]
 "schema:Place" <|-- "bag:Woonplaats"
-"skos:Concept" <|-- "Locatie (referentielijst)"
+"skos:Concept" <|-- "Locatie (thesaurus)"
 "skos:Concept" --> "skos:ConceptScheme" : skos:inScheme [1]
 package "Legenda" <<frame>> {
     class "A" as leg0a

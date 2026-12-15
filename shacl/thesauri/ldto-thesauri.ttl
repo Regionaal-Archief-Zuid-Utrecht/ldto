@@ -11,6 +11,6 @@ ldto_sh:thesauri
         ldto_sh:thesauri-adres ,
         ldto_sh:thesauri-locatie ,
         ldto_sh:thesauri-actor ;
-    rdfs:label "LDTO thesauri/referentielijsten SHACL shapes" ;
+    rdfs:label "LDTO thesauri SHACL shapes" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:comment "Aggregator voor alle referentielijst-shapes: importeert alle thesauri-modules. Zelfstandig te gebruiken om een kale lijst-export te valideren; de *-integraal profielen importeren alleen de modules die hun collectie gebruikt." .
+    rdfs:comment "Aggregator voor alle thesaurusshapes: importeert alle thesauri-modules. Zelfstandig te gebruiken om een kale lijst-export te valideren; de *-integraal profielen importeren alleen de modules die hun collectie gebruikt." .

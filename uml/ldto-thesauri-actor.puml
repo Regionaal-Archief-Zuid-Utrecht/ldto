@@ -3,7 +3,10 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/thesauri/ldto-thesauri-actor.ttl — gegenereerd 2026-12-14 15:16 UTC
+caption Profiel — bron: shacl/thesauri/ldto-thesauri-actor.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 13:38:04 UTC
+class "ldto:Actor" <<conditioneel>> {
+  <i>entry in de actor-begrippenlijst</i>
+}
 hide circle
 hide empty members
 @enduml

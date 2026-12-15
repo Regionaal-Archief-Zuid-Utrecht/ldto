@@ -1,0 +1,252 @@
+@prefix niveau:   <https://data.razu.nl/id/aggregatieniveau/> .
+@prefix sh:       <http://www.w3.org/ns/shacl#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix ldto:     <https://data.razu.nl/def/ldto/> .
+@prefix ldto_sh:  <https://data.razu.nl/def/ldto-shacl/> .
+@prefix schema:   <http://schema.org/> .
+
+ldto_sh:newspapers-model a owl:Ontology .
+
+ldto_sh:InformatieobjectShape sh:property [
+    sh:path ldto:aggregatieniveau ;
+    sh:in ( niveau:62d05f1b8d586edb7da7f257be926705
+            niveau:cd4b9482eadd1fea35dbf01c9a05b093
+            niveau:96f7399fb1c5d3b7d2acdc48dac3d71e ) ;
+    sh:message "Alleen Archief, Serie en Archiefstuk zijn toegestaan bij kranten."@nl ;
+] .
+
+ldto_sh:GeenVerspreidingsgebiedShape
+    a sh:PropertyShape ;
+    sh:path ldto:dekkingInRuimte ;
+    sh:maxCount 0 ;
+    sh:message "Alleen een Serie heeft een verspreidingsgebied."@nl .
+
+# Het minimum van één ouder staat al in de kern.
+ldto_sh:KrantOuderShape
+    a sh:PropertyShape ;
+    sh:path ldto:isOnderdeelVan ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 .
+
+ldto_sh:BestandShape
+    sh:property ldto_sh:KrantRepresentatieShape ;
+    sh:property [
+        sh:path schema:position ;
+        sh:minCount 1 ;
+        sh:minInclusive 1 ;
+    ] .
+
+ldto_sh:KrantRepresentatieShape
+    a sh:PropertyShape ;
+    sh:path ldto:isRepresentatieVan ;
+    sh:nodeKind sh:IRI .
+
+ldto_sh:TitelOuderShape a sh:PropertyShape ; sh:path ldto:isOnderdeelVan .
+ldto_sh:AfleveringOuderShape a sh:PropertyShape ; sh:path ldto:isOnderdeelVan .
+
+ldto_sh:GeenBetrokkeneShape
+    a sh:PropertyShape ;
+    sh:path ldto:betrokkene ;
+    sh:maxCount 0 ;
+    sh:message "Betrokkene wordt bij kranten niet gebruikt."@nl .
+
+# In een krantencollectie is elke serie de titelbeschrijving van een krant.
+# Daarom geldt hier zonder verdere conditie dat een Serie classificatie Krant
+# heeft en naar de krant verwijst. Let op: in ldto-all.ttl gelden deze regels
+# dan voor elke serie in de graaf, ook van andere collecties.
+ldto_sh:SerieShape
+    sh:property ldto_sh:KrantOuderShape, ldto_sh:TitelOuderShape ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:classificatie ;
+        sh:minCount 1 ;
+        sh:hasValue <https://data.razu.nl/id/soort/e7f8935f15730273e0b9ab9a0f74b2f8> ;
+        sh:message "Een serie in een krantencollectie heeft classificatie Krant."@nl ;
+    ] ;
+    sh:property [
+        sh:name "Hoofdonderwerp" ;
+        a sh:PropertyShape ;
+        sh:path schema:mainEntity ;
+        sh:node ldto_sh:NewspaperRefShape ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Een krant heeft precies één schema:mainEntity, die naar de krant (schema:Newspaper) verwijst."@nl ;
+    ] ;
+    sh:property ldto_sh:KrantDekkingInRuimteShape ;
+    sh:property ldto_sh:GeenBetrokkeneShape .
+
+ldto_sh:KrantDekkingInRuimteShape
+    a sh:PropertyShape ;
+    sh:description "Het verspreidingsgebied van de krant."@nl ;
+    sh:path ldto:dekkingInRuimte ;
+    sh:minCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:node ldto_sh:LocatieRefShape ;
+    sh:message "Een krant verwijst naar minstens één plaats uit de locatiethesaurus."@nl .
+
+# In een krantencollectie is elk archiefstuk een aflevering van een krant.
+# Daarom geldt hier zonder verdere conditie dat een Archiefstuk classificatie
+# Krantenaflevering heeft en naar een schema:PublicationIssue verwijst.
+# Let op: in combinatie met andere profielen gelden deze regels voor elk
+# archiefstuk in de graaf, ook van andere collecties.
+ldto_sh:ArchiefstukShape
+    sh:property ldto_sh:KrantOuderShape, ldto_sh:AfleveringOuderShape, ldto_sh:GeenVerspreidingsgebiedShape ;
+    sh:property [
+        sh:path ldto:beperkingGebruik ;
+        sh:minCount 2 ;
+        sh:maxCount 2 ;
+        sh:message "Een aflevering heeft precies twee gebruiksbeperkingen."@nl ;
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:classificatie ;
+        sh:minCount 1 ;
+        sh:hasValue <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> ;
+        sh:message "Een archiefstuk in een krantencollectie heeft classificatie Krantenaflevering."@nl ;
+    ] ;
+    sh:property [
+        sh:name "Hoofdonderwerp" ;
+        a sh:PropertyShape ;
+        sh:path schema:mainEntity ;
+        sh:class schema:PublicationIssue ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Een krantenaflevering heeft precies één schema:mainEntity, die naar een schema:PublicationIssue verwijst."@nl ;
+    ] ;
+    sh:property ldto_sh:GeenBetrokkeneShape .
+
+# Beperkingen op het gebruik hangen in een krantencollectie alleen aan de
+# aflevering (Archiefstuk), niet aan collectie of titel.
+ldto_sh:ArchiefShape
+    sh:property ldto_sh:GeenVerspreidingsgebiedShape ;
+    sh:property [ sh:path ldto:isOnderdeelVan ; sh:maxCount 0 ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:beperkingGebruik ;
+        sh:maxCount 0 ;
+        sh:severity sh:Warning ;
+        sh:message "beperkingGebruik hoort in een krantencollectie alleen bij de aflevering (Archiefstuk)."@nl ;
+    ] .
+
+ldto_sh:SerieShape
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path ldto:beperkingGebruik ;
+        sh:maxCount 0 ;
+        sh:severity sh:Warning ;
+        sh:message "beperkingGebruik hoort in een krantencollectie alleen bij de aflevering (Archiefstuk)."@nl ;
+    ] .
+
+ldto_sh:ComponentShape
+    sh:not [ sh:class ldto:Informatieobject ] ;
+    sh:message "Het aggregatieniveau Component is niet toegestaan bij kranten."@nl .
+
+# Een krantencollectie kent geen dossierniveau: Archief - Serie (krant) -
+# Archiefstuk (aflevering). Elk dossier in de graaf is dus een fout.
+ldto_sh:DossierShape
+    sh:not [ sh:class ldto:Informatieobject ] ;
+    sh:message "Een krantencollectie heeft geen dossierniveau."@nl .
+
+# - bibliographical shapes, based on schema.org:
+
+# De beschrijving van de krant staat in de publicatielijst.
+ldto_sh:NewspaperRefShape
+    sh:name "Newspaper (verwijzing)" ;
+    a sh:NodeShape ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "^https://data\\.razu\\.nl/id/pub/[^/]+$" .
+
+ldto_sh:PublicationIssueShape
+    sh:name "PublicationIssue" ;
+    sh:description "Bibliografische beschrijving van één aflevering binnen het Archiefstuk."@nl ;
+    a sh:NodeShape ;
+    sh:targetClass schema:PublicationIssue ;
+    sh:nodeKind sh:BlankNode ;
+    sh:sparql [
+        sh:message "Aflevering en jaargang moeten naar dezelfde krant verwijzen."@nl ;
+        sh:select """
+            PREFIX schema: <http://schema.org/>
+            SELECT $this ?value WHERE {
+                $this schema:isPartOf ?volume, ?krant .
+                ?volume a schema:PublicationVolume ; schema:isPartOf ?value .
+                FILTER(isIRI(?krant) && ?value != ?krant)
+            }
+        """ ;
+    ] ;
+    rdfs:comment "In dit model is een archiefstuk zelf geen issue, maar heeft het betrekking op een issue. De relatie wordt gelegd via schema:mainEntity" ;
+    sh:property [
+        sh:name "Publicatiedatum" ;
+        a sh:PropertyShape ;
+        sh:path schema:datePublished ;
+        sh:datatype xsd:date ;
+        sh:minCount 1 ;
+        sh:maxCount 1 
+    ] ;
+    sh:property [
+        sh:name "Naam" ;
+        a sh:PropertyShape ;
+        sh:path schema:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1;
+        sh:maxCount 1 
+    ] ;
+    sh:property [
+        sh:name "Is deel van" ;
+        a sh:PropertyShape ;
+        rdfs:comment "Een aflevering hoort bij een krant (publicatie-IRI) en eventueel bij een jaargang." ;
+        sh:path schema:isPartOf ;
+        sh:minCount 1;
+        sh:maxCount 2 ;
+        # elke waarde is een krant-verwijzing of een PublicationVolume
+        sh:or (
+            [ sh:node ldto_sh:NewspaperRefShape ]
+            [ sh:class schema:PublicationVolume ]
+        ) ;
+        # en precies één waarde is een krant-verwijzing
+        sh:qualifiedValueShape ldto_sh:NewspaperRefShape ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1
+    ] ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:path schema:isPartOf ;
+        # hoogstens één waarde is een PublicationVolume
+        sh:qualifiedValueShape [ sh:class schema:PublicationVolume ] ;
+        sh:qualifiedMaxCount 1
+    ] ;
+    sh:property [
+        sh:name "Omvang in pagina's" ;
+        a sh:PropertyShape ;
+        sh:path schema:numberOfPages ;
+        sh:minInclusive 1 ;
+        sh:datatype xsd:integer ;
+        sh:minCount 1;
+        sh:maxCount 1
+    ] .
+
+ldto_sh:PublicationVolumeShape
+    sh:name "Jaargang" ;
+    sh:description "Optionele jaargang binnen de aflevering, met het jaargangnummer zoals vermeld in de publicatie."@nl ;
+    a sh:NodeShape ;
+    sh:targetClass schema:PublicationVolume ;
+    sh:nodeKind sh:BlankNode ;
+    rdfs:comment "Een jaargang bevat een aaneengesloten jaar aan issues, doorgaans maar niet per sé binnen één kalenderjaar." ; 
+    sh:property [
+        a sh:PropertyShape ;
+        rdfs:comment "Een jaargang hoort altijd bij één krant." ;
+        sh:path schema:isPartOf ;
+        sh:node ldto_sh:NewspaperRefShape ;
+        sh:minCount 1;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:name "Nummer jaargang" ;
+        a sh:PropertyShape ;
+        rdfs:comment "Neem de waarde over die de publicatie zelf aangeeft of tel vanaf 1. In praktijk een weinig betrouwbare waarde. Kan ook niet-getallen bevatten." ; 
+        sh:path schema:volumeNumber;
+        sh:nodeKind sh:Literal ;
+        sh:minCount 1 ;
+        sh:maxCount 1 
+    ] .

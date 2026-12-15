@@ -14,7 +14,7 @@
     rdfs:comment "The RDF ontology of LDTO (Linked Data Sustainable Accessible Government Information). This Ontology is used by RAZU describe digital archival records long term preservation and access. Its core is based on MDTO, the National Archives'standard for recording and exchanging metadata, referenced here via skos:closeMatch property. Other ontologies and vocabularies, such as schema and premis, are reused to describe domain-specific content related information. Note that LDTO will be extended progressively to describe new types of records ingested."@en ;
     rdfs:label "LDTO" ;
     owl:versionInfo "1.0.0" ;
-    sh:suggestedShapesGraph <https://raw.githubusercontent.com/Regionaal-Archief-Zuid-Utrecht/ldto/refs/heads/main/shacl/ldto-plus.ttl> .
+    sh:suggestedShapesGraph <https://raw.githubusercontent.com/Regionaal-Archief-Zuid-Utrecht/ldto/refs/heads/main/shacl/ldto-core.ttl> .
 
 #### Classes
 # MDTO derived classes: for easy comparison, they follow the same order used in mdto-rdf-1.0.ttl https://www.nationaalarchief.nl/archiveren/mdto/rdf-ontologie
@@ -541,7 +541,6 @@ ldto:trefwoord
     skos:definition "A keyword assigned to the IO."@en ;
     rdfs:comment "We prefer to use thesauri, but this can be used for all terms that can't simply be structured into a thesarus. And to possibly implement keyword search in the future."@en ;
     skos:closeMatch mdto:trefwoord .
-
 
 
 

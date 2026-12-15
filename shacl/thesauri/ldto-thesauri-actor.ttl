@@ -7,9 +7,9 @@
 
 ldto_sh:thesauri-actor
     a owl:Ontology ;
-    rdfs:label "LDTO thesauri: actor-referentielijst" ;
+    rdfs:label "LDTO thesauri: actorthesaurus" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:comment "Shapes voor entries in de actor-referentielijst (id/actor/)." .
+    rdfs:comment "Shapes voor entries in de actorthesaurus (id/actor/)." .
 
 # Elke entry in de actor-begrippenlijst is getypeerd als ldto:Actor.
 ldto_sh:ActorSchemeEntryShape

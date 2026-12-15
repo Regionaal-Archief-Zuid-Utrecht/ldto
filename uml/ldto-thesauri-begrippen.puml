@@ -3,18 +3,18 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bron: shacl/thesauri/ldto-thesauri-begrippen.ttl — gegenereerd 2026-12-14 15:16 UTC
+caption Profiel — bron: shacl/thesauri/ldto-thesauri-begrippen.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 13:38:01 UTC
 class "skos:Concept" {
-  skos:prefLabel : rdf:langString [1..*]
-  skos:description : rdf:langString or xsd:string [0..*]
   skos:altLabel : rdf:langString or xsd:string [0..*]
-  skos:note : rdf:langString or xsd:string [0..*]
+  skos:description : rdf:langString or xsd:string [0..*]
   skos:exactMatch : IRI [0..*]
+  skos:note : rdf:langString or xsd:string [0..*]
+  skos:prefLabel : rdf:langString [1..*]
 }
 class "skos:ConceptScheme" {
-  skos:prefLabel : rdf:langString or xsd:string [1..*]
-  skos:description : rdf:langString or xsd:string [1..*]
   dcterms:hasFormat : IRI [1]
+  skos:description : rdf:langString or xsd:string [1..*]
+  skos:prefLabel : rdf:langString or xsd:string [1..*]
 }
 "skos:Concept" --> "skos:ConceptScheme" : skos:inScheme [1]
 package "Legenda" <<frame>> {

@@ -1,0 +1,227 @@
+# Afgeleid van records 0-2. De acht paginabestanden en checksums zijn fictief.
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix demo: <https://example.org/krant/> .
+@prefix ldto: <https://data.razu.nl/def/ldto/> .
+@prefix premis: <http://www.loc.gov/premis/rdf/v3/> .
+@prefix schema: <http://schema.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+demo:pagina-1.alto.xml-record a ldto:Bestand ;
+    dcterms:hasFormat demo:pagina-1.alto.xml.meta.json ;
+    schema:height 6510 ;
+    schema:position 1 ;
+    schema:width 4703 ;
+    ldto:URLBestand demo:pagina-1.alto.xml ;
+    ldto:bestandsformaat <https://data.razu.nl/id/bestandsformaat/63e8775df9a69fa0aadbb461fafe4c1e> ;
+    ldto:checksum [ a ldto:ChecksumGegevens ;
+            ldto:checksumAlgoritme <https://data.razu.nl/id/algoritme/7f138a09169b250e9dcb378140907378> ;
+            ldto:checksumDatum "2025-05-02T11:09:34"^^xsd:dateTime ;
+            ldto:checksumWaarde "00000000000000000000000000000012" ] ;
+    ldto:isRepresentatieVan <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-200> ;
+    ldto:naam "pagina-1.alto.xml" ;
+    ldto:omvang 1000 .
+
+demo:pagina-1.jp2-record a ldto:Bestand ;
+    dcterms:hasFormat demo:pagina-1.jp2.meta.json ;
+    schema:height 6510 ;
+    schema:position 1 ;
+    schema:width 4703 ;
+    ldto:URLBestand demo:pagina-1.jp2 ;
+    ldto:bestandsformaat <https://data.razu.nl/id/bestandsformaat/77a159c3ab4f439e3f0d4483213c0dd9> ;
+    ldto:checksum [ a ldto:ChecksumGegevens ;
+            ldto:checksumAlgoritme <https://data.razu.nl/id/algoritme/7f138a09169b250e9dcb378140907378> ;
+            ldto:checksumDatum "2025-05-02T11:09:34"^^xsd:dateTime ;
+            ldto:checksumWaarde "0000000000000000000000000000000d" ] ;
+    ldto:isRepresentatieVan <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-200> ;
+    ldto:naam "pagina-1.jp2" ;
+    ldto:omvang 1000 .
+
+demo:pagina-2.alto.xml-record a ldto:Bestand ;
+    dcterms:hasFormat demo:pagina-2.alto.xml.meta.json ;
+    schema:height 6510 ;
+    schema:position 2 ;
+    schema:width 4703 ;
+    ldto:URLBestand demo:pagina-2.alto.xml ;
+    ldto:bestandsformaat <https://data.razu.nl/id/bestandsformaat/63e8775df9a69fa0aadbb461fafe4c1e> ;
+    ldto:checksum [ a ldto:ChecksumGegevens ;
+            ldto:checksumAlgoritme <https://data.razu.nl/id/algoritme/7f138a09169b250e9dcb378140907378> ;
+            ldto:checksumDatum "2025-05-02T11:09:34"^^xsd:dateTime ;
+            ldto:checksumWaarde "0000000000000000000000000000001c" ] ;
+    ldto:isRepresentatieVan <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-200> ;
+    ldto:naam "pagina-2.alto.xml" ;
+    ldto:omvang 2000 .
+
+demo:pagina-2.jp2-record a ldto:Bestand ;
+    dcterms:hasFormat demo:pagina-2.jp2.meta.json ;
+    schema:height 6510 ;
+    schema:position 2 ;
+    schema:width 4703 ;
+    ldto:URLBestand demo:pagina-2.jp2 ;
+    ldto:bestandsformaat <https://data.razu.nl/id/bestandsformaat/77a159c3ab4f439e3f0d4483213c0dd9> ;
+    ldto:checksum [ a ldto:ChecksumGegevens ;
+            ldto:checksumAlgoritme <https://data.razu.nl/id/algoritme/7f138a09169b250e9dcb378140907378> ;
+            ldto:checksumDatum "2025-05-02T11:09:34"^^xsd:dateTime ;
+            ldto:checksumWaarde "00000000000000000000000000000017" ] ;
+    ldto:isRepresentatieVan <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-200> ;
+    ldto:naam "pagina-2.jp2" ;
+    ldto:omvang 2000 .
+
+demo:pagina-3.alto.xml-record a ldto:Bestand ;
+    dcterms:hasFormat demo:pagina-3.alto.xml.meta.json ;
+    schema:height 6510 ;
+    schema:position 3 ;
+    schema:width 4703 ;
+    ldto:URLBestand demo:pagina-3.alto.xml ;
+    ldto:bestandsformaat <https://data.razu.nl/id/bestandsformaat/63e8775df9a69fa0aadbb461fafe4c1e> ;
+    ldto:checksum [ a ldto:ChecksumGegevens ;
+            ldto:checksumAlgoritme <https://data.razu.nl/id/algoritme/7f138a09169b250e9dcb378140907378> ;
+            ldto:checksumDatum "2025-05-02T11:09:34"^^xsd:dateTime ;
+            ldto:checksumWaarde "00000000000000000000000000000026" ] ;
+    ldto:isRepresentatieVan <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-200> ;
+    ldto:naam "pagina-3.alto.xml" ;
+    ldto:omvang 3000 .
+
+demo:pagina-3.jp2-record a ldto:Bestand ;
+    dcterms:hasFormat demo:pagina-3.jp2.meta.json ;
+    schema:height 6510 ;
+    schema:position 3 ;
+    schema:width 4703 ;
+    ldto:URLBestand demo:pagina-3.jp2 ;
+    ldto:bestandsformaat <https://data.razu.nl/id/bestandsformaat/77a159c3ab4f439e3f0d4483213c0dd9> ;
+    ldto:checksum [ a ldto:ChecksumGegevens ;
+            ldto:checksumAlgoritme <https://data.razu.nl/id/algoritme/7f138a09169b250e9dcb378140907378> ;
+            ldto:checksumDatum "2025-05-02T11:09:34"^^xsd:dateTime ;
+            ldto:checksumWaarde "00000000000000000000000000000021" ] ;
+    ldto:isRepresentatieVan <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-200> ;
+    ldto:naam "pagina-3.jp2" ;
+    ldto:omvang 3000 .
+
+demo:pagina-4.alto.xml-record a ldto:Bestand ;
+    dcterms:hasFormat demo:pagina-4.alto.xml.meta.json ;
+    schema:height 6510 ;
+    schema:position 4 ;
+    schema:width 4703 ;
+    ldto:URLBestand demo:pagina-4.alto.xml ;
+    ldto:bestandsformaat <https://data.razu.nl/id/bestandsformaat/63e8775df9a69fa0aadbb461fafe4c1e> ;
+    ldto:checksum [ a ldto:ChecksumGegevens ;
+            ldto:checksumAlgoritme <https://data.razu.nl/id/algoritme/7f138a09169b250e9dcb378140907378> ;
+            ldto:checksumDatum "2025-05-02T11:09:34"^^xsd:dateTime ;
+            ldto:checksumWaarde "00000000000000000000000000000030" ] ;
+    ldto:isRepresentatieVan <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-200> ;
+    ldto:naam "pagina-4.alto.xml" ;
+    ldto:omvang 4000 .
+
+demo:pagina-4.jp2-record a ldto:Bestand ;
+    dcterms:hasFormat demo:pagina-4.jp2.meta.json ;
+    schema:height 6510 ;
+    schema:position 4 ;
+    schema:width 4703 ;
+    ldto:URLBestand demo:pagina-4.jp2 ;
+    ldto:bestandsformaat <https://data.razu.nl/id/bestandsformaat/77a159c3ab4f439e3f0d4483213c0dd9> ;
+    ldto:checksum [ a ldto:ChecksumGegevens ;
+            ldto:checksumAlgoritme <https://data.razu.nl/id/algoritme/7f138a09169b250e9dcb378140907378> ;
+            ldto:checksumDatum "2025-05-02T11:09:34"^^xsd:dateTime ;
+            ldto:checksumWaarde "0000000000000000000000000000002b" ] ;
+    ldto:isRepresentatieVan <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-200> ;
+    ldto:naam "pagina-4.jp2" ;
+    ldto:omvang 4000 .
+
+<https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-1> a ldto:Informatieobject ;
+    dcterms:hasFormat <https://k50907905.opslag.razu.nl/nl-wbdrazu/k50907905/689/000/000/nl-wbdrazu-k50907905-689-1.meta.json> ;
+    ldto:aggregatieniveau <https://data.razu.nl/id/aggregatieniveau/62d05f1b8d586edb7da7f257be926705> ;
+    ldto:classificatie <https://data.razu.nl/id/soort/89cfa9e6349cc6bdf87135c96cd37e14> ;
+    ldto:dekkingInTijd [ a ldto:DekkingInTijdGegevens ;
+            ldto:dekkingInTijdBeginDatum "1855"^^xsd:gYear ;
+            ldto:dekkingInTijdEindDatum "2013"^^xsd:gYear ;
+            ldto:dekkingInTijdType <https://data.razu.nl/id/dekkingintijdtype/a3e30182626730af3b3c2a7071c58038> ] ;
+    ldto:naam "Collectie kranten RAZU" .
+
+<https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-11> a ldto:Informatieobject ;
+    dcterms:hasFormat <https://k50907905.opslag.razu.nl/nl-wbdrazu/k50907905/689/000/000/nl-wbdrazu-k50907905-689-11.meta.json> ;
+    schema:mainEntity <https://data.razu.nl/id/pub/20f3edb47790a8e083c087a9a6d1e460> ;
+    ldto:aggregatieniveau <https://data.razu.nl/id/aggregatieniveau/cd4b9482eadd1fea35dbf01c9a05b093> ;
+    ldto:classificatie <https://data.razu.nl/id/soort/e7f8935f15730273e0b9ab9a0f74b2f8> ;
+    ldto:dekkingInRuimte <https://data.razu.nl/id/locatie/152aa32fa903d3502880686e0d362668>,
+        <https://data.razu.nl/id/locatie/218bbb2e70cfce022ae09d6a4327b899>,
+        <https://data.razu.nl/id/locatie/2f3d1d59d29f6f07ac921eb57fe37fbc>,
+        <https://data.razu.nl/id/locatie/a4ed213e4fcc0888b2a88ab1a81847c4>,
+        <https://data.razu.nl/id/locatie/a56c9792ea7d0614d0770b9bd46e3e56>,
+        <https://data.razu.nl/id/locatie/bf16fd9ceb0435731ea10b6e92c0848b>,
+        <https://data.razu.nl/id/locatie/d5acdcc4f873045aaefd2a31af723153>,
+        <https://data.razu.nl/id/locatie/f43ef3ffcb8654ff73a672a05b88b404>,
+        <https://data.razu.nl/id/locatie/f5ef414df02e8a28bb60055ff6e1c151> ;
+    ldto:dekkingInTijd [ a ldto:DekkingInTijdGegevens ;
+            ldto:dekkingInTijdBeginDatum "1878-04-04"^^xsd:date ;
+            ldto:dekkingInTijdEindDatum "1929-12-31"^^xsd:date ;
+            ldto:dekkingInTijdType <https://data.razu.nl/id/dekkingintijdtype/a3e30182626730af3b3c2a7071c58038> ] ;
+    ldto:isOnderdeelVan <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-1> ;
+    ldto:naam "De Amerongsche Courant" .
+
+demo:pagina-1.alto.xml a premis:File ;
+    premis:originalName "pagina-1.alto.xml" .
+
+demo:pagina-1.alto.xml.meta.json a premis:File .
+
+demo:pagina-1.jp2 a premis:File ;
+    premis:originalName "pagina-1.jp2" .
+
+demo:pagina-1.jp2.meta.json a premis:File .
+
+demo:pagina-2.alto.xml a premis:File ;
+    premis:originalName "pagina-2.alto.xml" .
+
+demo:pagina-2.alto.xml.meta.json a premis:File .
+
+demo:pagina-2.jp2 a premis:File ;
+    premis:originalName "pagina-2.jp2" .
+
+demo:pagina-2.jp2.meta.json a premis:File .
+
+demo:pagina-3.alto.xml a premis:File ;
+    premis:originalName "pagina-3.alto.xml" .
+
+demo:pagina-3.alto.xml.meta.json a premis:File .
+
+demo:pagina-3.jp2 a premis:File ;
+    premis:originalName "pagina-3.jp2" .
+
+demo:pagina-3.jp2.meta.json a premis:File .
+
+demo:pagina-4.alto.xml a premis:File ;
+    premis:originalName "pagina-4.alto.xml" .
+
+demo:pagina-4.alto.xml.meta.json a premis:File .
+
+demo:pagina-4.jp2 a premis:File ;
+    premis:originalName "pagina-4.jp2" .
+
+demo:pagina-4.jp2.meta.json a premis:File .
+
+<https://k50907905.opslag.razu.nl/nl-wbdrazu/k50907905/689/000/000/nl-wbdrazu-k50907905-689-1.meta.json> a premis:File .
+
+<https://k50907905.opslag.razu.nl/nl-wbdrazu/k50907905/689/000/000/nl-wbdrazu-k50907905-689-11.meta.json> a premis:File .
+
+<https://k50907905.opslag.razu.nl/nl-wbdrazu/k50907905/689/000/000/nl-wbdrazu-k50907905-689-200.meta.json> a premis:File .
+
+<https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-200> a ldto:Informatieobject ;
+    dcterms:hasFormat <https://k50907905.opslag.razu.nl/nl-wbdrazu/k50907905/689/000/000/nl-wbdrazu-k50907905-689-200.meta.json> ;
+    schema:mainEntity [ a schema:PublicationIssue ;
+            schema:datePublished "1882-05-04"^^xsd:date ;
+            schema:isPartOf [ a schema:PublicationVolume ;
+                    schema:isPartOf <https://data.razu.nl/id/pub/20f3edb47790a8e083c087a9a6d1e460> ;
+                    schema:volumeNumber "8" ],
+                <https://data.razu.nl/id/pub/20f3edb47790a8e083c087a9a6d1e460> ;
+            schema:name "De Amerongsche Courant, 4 mei 1882 (jrg. 8)" ;
+            schema:numberOfPages 4 ] ;
+    ldto:aggregatieniveau <https://data.razu.nl/id/aggregatieniveau/96f7399fb1c5d3b7d2acdc48dac3d71e> ;
+    ldto:beperkingGebruik [ a ldto:BeperkingGebruikGegevens ;
+            ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/7c06ee72d9cbd6a8ab71f6d409c34a20> ],
+        [ a ldto:BeperkingGebruikGegevens ;
+            ldto:beperkingGebruikType <https://data.razu.nl/id/beperkinggebruiktype/2a747f5ab4430d474995c8fcd877c7ef> ] ;
+    ldto:classificatie <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> ;
+    ldto:dekkingInTijd [ a ldto:DekkingInTijdGegevens ;
+            ldto:dekkingInTijdBeginDatum "1882-05-04"^^xsd:date ;
+            ldto:dekkingInTijdType <https://data.razu.nl/id/dekkingintijdtype/a3e30182626730af3b3c2a7071c58038> ] ;
+    ldto:isOnderdeelVan <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-11> ;
+    ldto:naam "De Amerongsche Courant, 4 mei 1882 (jrg. 8)" .
+
