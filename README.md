@@ -1,6 +1,6 @@
 # LDTO · Informatiemodellen voor het RAZU e-depot
 
-[Documentatie](#documentatie) · [Architectuur](ARCHITECTUUR.md) · [Van MDTO naar LDTO](def/README.md) · [Installatie](#installatie) · [Modelbeheer](#modelbeheer) · [Valideren](#valideren)
+[Documentatie](#documentatie) · [Architectuur](ARCHITECTUUR.md) · [Van MDTO naar LDTO](def/README.md) · [Installatie](#installatie) · [Modelbeheer](#modelbeheer) · [RDF valideren](#rdf-valideren)
 
 Hoe leg je vast dat een krantenaflevering bij een bepaalde krantentitel hoort?
 Hoe beschrijf je een bedrijf dat bij een bouwdossier betrokken is? Hoe verwijs
@@ -33,13 +33,34 @@ Zo voorkomen we dat de documentatie en de formele specificatie van elkaar afwijk
 
 ## Installatie
 
-Installeer voor modelbeheer en validatie de Python-bibliotheken vanuit de projectmap (Linux of macOS):
+Installeer vanuit de projectmap de versies uit [requirements.txt](requirements.txt).
+De volgende opdrachten zijn getest met Python 3.12.3 op Linux:
 
 ```bash
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
+
+Dit volstaat voor RDF-validatie, tests, Markdown en het genereren van
+PlantUML-bronbestanden (`.puml`). De bestaande SVG’s kun je zonder installatie
+in een browser bekijken.
+
+### Klassendiagrammen tekenen
+
+Om zelf SVG- of PNG-afbeeldingen te maken heb je ook **PlantUML** nodig.
+Dat programma wordt niet door `pip` geïnstalleerd. Kies een van deze opties:
+
+- **Met Docker:** start Docker en voer eenmalig `docker pull plantuml/plantuml:1.2026.10`
+  uit. De image bevat ook Java en de software voor de grafische indeling.
+- **Zonder Docker:** installeer Java, PlantUML 1.2026.10 en Graphviz (`dot`). Zorg dat
+  `plantuml` op het zoekpad staat of stel `PLANTUML_JAR` in op het volledige
+  pad naar het JAR-bestand.
+
+Controleer de installatie met `python scripts/draw.py core`. Dit genereert
+het [klassendiagram van de LDTO-kern](docs/core/model.svg) opnieuw.
+Gebruik `python scripts/draw.py -f TXT` als je alleen de PlantUML-bronnen
+wilt maken, zonder afbeeldingen.
 
 ## Modelbeheer
 
@@ -76,7 +97,10 @@ python scripts/draw.py thesauri-locatie thesauri-adres
 python scripts/draw.py -f TXT     # alleen PlantUML-broncode (geen renderer nodig)
 ```
 
-Voor de rendering (SVG/PNG) gebruikt het script bij voorkeur de [plantuml/plantuml](https://hub.docker.com/r/plantuml/plantuml) Docker-image (`docker pull plantuml/plantuml`; aan te passen via `PLANTUML_DOCKER_IMAGE`). Zonder Docker wordt een lokale PlantUML gezocht via de omgevingsvariabele `PLANTUML_JAR`, `plantuml` op `PATH`, of `tools/plantuml.jar`.
+Het script zoekt eerst naar de lokale Docker-image `plantuml/plantuml:1.2026.10`
+(aan te passen via `PLANTUML_DOCKER_IMAGE`). Is die niet beschikbaar, dan
+probeert het achtereenvolgens `PLANTUML_JAR`, `plantuml` op `PATH` en
+`tools/plantuml.jar`. Zie [Klassendiagrammen tekenen](#klassendiagrammen-tekenen).
 
 De tests gebruiken `tests/<profiel>/valid/` voor geldige gegevens, `invalid/`
 voor overtredingen en `warning/` voor geldige gegevens met een waarschuwing.

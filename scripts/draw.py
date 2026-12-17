@@ -563,7 +563,7 @@ def generate_puml(graph: "Graph", source: str, *, view="profile", origins=None) 
     return "\n".join(lines) + "\n"
 
 
-DOCKER_IMAGE = os.environ.get("PLANTUML_DOCKER_IMAGE", "plantuml/plantuml")
+DOCKER_IMAGE = os.environ.get("PLANTUML_DOCKER_IMAGE", "plantuml/plantuml:1.2026.10")
 
 
 def find_renderer(work_dir: Path):
@@ -686,7 +686,7 @@ def main():
         if render_fn is None:
             print(
                 "Error: no PlantUML renderer found. Run docker pull "
-                "plantuml/plantuml, put plantuml.jar in tools/, set PLANTUML_JAR, "
+                f"{DOCKER_IMAGE}, put plantuml.jar in tools/, set PLANTUML_JAR, "
                 "or install plantuml. Use -f TXT to only generate the PlantUML "
                 "source.",
                 file=sys.stderr,

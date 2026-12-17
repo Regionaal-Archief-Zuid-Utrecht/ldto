@@ -68,7 +68,7 @@ en naar de plaatsen waar de krant werd verspreid. In dat bestand zien we
 Het model blijft hetzelfde. Elk volgend profiel bevat ook de regels van het
 vorige. Een geldig bestand kan dus alsnog worden afgekeurd als het bijbehorende
 archief ontbreekt. Zie de [profielen per fase](docs/README.md#valideren-in-drie-stappen)
-en de [opdrachten voor validatie](README.md#valideren).
+en de [opdrachten voor validatie](README.md#rdf-valideren).
 
 ## Wat staat in het RDF-bestand en waarnaar verwijzen we?
 

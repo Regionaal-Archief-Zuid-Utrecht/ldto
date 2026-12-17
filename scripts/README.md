@@ -1,7 +1,7 @@
 # Een eigen levering valideren
 
 Voer de opdrachten uit vanuit de hoofdmap van de repository. Zie de
-[installatie](../README.md#installatie), de [voorbeelden](../README.md#valideren) en het
+[installatie](../README.md#installatie), de [voorbeelden](../README.md#rdf-valideren) en het
 [overzicht van de validatieprofielen](../docs/README.md#valideren-in-drie-stappen).
 
 De [validator](validate.py) gebruikt standaard `core`. Een map wordt
