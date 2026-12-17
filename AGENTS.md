@@ -2,7 +2,7 @@
 
 Deze instructies gelden voor de hele repository van het RAZU e-depot.
 Schrijf toelichtingen, validatiemeldingen en modeldocumentatie in het Nederlands.
-Volg in Python de bestaande stijl. Gebruik **thesaurus** en **thesauri**.
+Volg in Python de bestaande stijl. Gebruik **thesaurus** en **thesauri**. Spreek van **RDF-bestanden** voor de metadata van een collectie. Onderscheid die van de bestanden die ze beschrijven.
 
 ## Begin bij de bron
 
@@ -33,8 +33,8 @@ dan de generator. Leg dezelfde modelregel niet ook in Python of proza vast.
 | Fase | Profiel | Beschikbare gegevens |
 | --- | --- | --- |
 | A · Bestand | `<collectie>` | Eén RDF-bestand met lokale blank nodes. Controleer structuur, aantallen, typen en URI-vorm. |
-| B · Collectie | `<collectie>-collectie` | Alle records samen. Controleer interne doelen, hiërarchie en volledigheid. |
-| C · Integraal | `<collectie>-integraal` | Records plus onafhankelijk gevalideerde thesauri. Controleer lidmaatschap en eisen aan externe doelen. |
+| B · Collectie | `<collectie>-collectie` | De RDF-bestanden van de collectie in samenhang. Controleer interne doelen, hiërarchie en volledigheid. |
+| C · Integraal | `<collectie>-integraal` | De collectie in samenhang met de gekoppelde thesauri. Controleer lidmaatschap en eisen aan externe doelen. |
 
 - B importeert A; C importeert B en alleen de benodigde thesaurusmodules.
   `owl:imports` laadt regels, geen gegevens. Imports voegen eisen toe en
@@ -49,7 +49,7 @@ dan de generator. Leg dezelfde modelregel niet ook in Python of proza vast.
   `sh:Warning` blokkeert de ingest niet, `sh:Violation` wel.
 - Gebruik de validator om bestanden samen te voegen, niet `cat`. Blank nodes
   zijn documentgebonden. Lever beheerde gegevens apart aan met `--thesauri`.
-  Laat records nooit zelf lidmaatschap bewijzen via `skos:member` of
+  Laat RDF-bestanden van de collectie nooit zelf lidmaatschap bewijzen via `skos:member` of
   `skos:inScheme`. Een bereikbare URI bewijst geen lidmaatschap.
 
 ## Bewaak de grenzen van het model
@@ -68,7 +68,7 @@ dan de generator. Leg dezelfde modelregel niet ook in Python of proza vast.
 
 ## Een collectie of thesaurus toevoegen
 
-1. Gebruik [kranten](shacl/collections/newspapers/) als voorbeeld van een
+1. Gebruik [kranten](shacl/collections/kranten/) als voorbeeld van een
    profielketen. Splits lokale regels, interne relaties en koppelingen. Gebruik
    unieke profielbestandsnamen `ldto-<profiel>.ttl`. Geef een nieuwe thesaurus
    een zelfstandig profiel en importeer dit in `shacl/thesauri/ldto-thesauri.ttl`
@@ -84,17 +84,17 @@ dan de generator. Leg dezelfde modelregel niet ook in Python of proza vast.
 ## Testen en opleveren
 
 Werk vanuit de projectmap. Activeer de bestaande omgeving met `. .venv/bin/activate`.
-Ontbreekt die, volg dan de [installatie-instructies](README.md#valideren).
+Ontbreekt die, volg dan de [installatie-instructies](README.md#installatie).
 
 - Test een gewijzigde regel met een geldig geval en een afwijking die om de
   bedoelde reden faalt. Gebruik `tests/<profiel>/valid/`, `invalid/` of
   `warning/`. Voeg voor fasegrenzen een test toe die laat zien dat de eerdere
   fase slaagt en de bedoelde fase faalt. Verzwak geen tests om ze groen te maken.
 - Draai de betreffende pilot na een modelwijziging. Zonder `--thesauri` stopt
-  `--stages` na B. Gebruik niet de hele map `examples/kranten` als recordinvoer.
+  `--stages` na B. Gebruik niet de hele map `examples/kranten` als invoer voor de collectie.
 
 ```bash
-python scripts/validate.py examples/kranten/pilot/records.ttl newspapers --stages --thesauri examples/kranten/pilot/thesauri.ttl
+python scripts/validate.py examples/kranten/pilot/records.ttl kranten --stages --thesauri examples/kranten/pilot/thesauri.ttl
 python scripts/validate.py examples/bouwdossiers bouwdossiers --stages --thesauri examples/thesauri
 ```
 

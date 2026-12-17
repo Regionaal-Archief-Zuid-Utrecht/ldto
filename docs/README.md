@@ -1,10 +1,10 @@
 # Informatiemodellen RAZU
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-15 14:51:14 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-17 09:36:58 UTC. Wijzig de bron, niet dit bestand.
 
-Begin bij de collectie die je wilt beschrijven. De **LDTO-kern** bevat de gedeelde eisen. Een **collectiemodel** vult die aan. Een **thesaurus** beschrijft de begrippen waarnaar de records via URI’s verwijzen.
+Begin bij de collectie die je wilt beschrijven. De **LDTO-kern** bevat de gedeelde eisen. Een **collectiemodel** vult die aan. Een **thesaurus** beschrijft de begrippen waarnaar de RDF-bestanden van de collectie via URI’s verwijzen.
 
-Nieuw bij LDTO? Lees [van MDTO naar LDTO](../def/README.md) of volg [één krantentitel van record naar thesaurus](core/README.md#aggregatieniveau).
+Nieuw bij LDTO? Lees [van MDTO naar LDTO](../def/README.md) of volg [één krantentitel van RDF-bestand naar thesaurus](core/README.md#aggregatieniveau).
 
 ## Collectiemodellen en kern
 
@@ -18,6 +18,20 @@ De kern is ook zelfstandig te gebruiken:
 | Model | Diagram | Voorbeeld |
 | --- | --- | --- |
 | [LDTO-kern](core/README.md) | [SVG](core/model.svg) | [Voorbeeld](../examples/kranten/pilot/records.ttl) |
+
+## Welk diagram kies je?
+
+**Vier diagrammen, drie validatiefasen.** De twee modeldiagrammen gebruiken hetzelfde integrale profiel. Alleen het detailniveau verschilt. De twee profieldiagrammen tonen wat je al kunt toetsen zonder thesauri.
+
+| Diagram | Fasen | Wat zie je? | Kranten | Bouwdossiers |
+| --- | --- | --- | --- | --- |
+| `model.svg` | A + B + C | De collectie met verwijzingen naar thesauri. Begin hier voor het overzicht. | [SVG](kranten/model.svg) | [SVG](bouwdossiers/model.svg) |
+| `model-uitgeklapt.svg` | A + B + C | Ook de eigenschappen en relaties van de relevante thesaurusbegrippen. | [SVG](kranten/model-uitgeklapt.svg) | [SVG](bouwdossiers/model-uitgeklapt.svg) |
+| `profiel-bestand.svg` | A | De structuur van één RDF-bestand, inclusief lokale blank nodes. | [SVG](kranten/profiel-bestand.svg) | [SVG](bouwdossiers/profiel-bestand.svg) |
+| `profiel-collectie.svg` | A + B | De RDF-bestanden van de collectie in samenhang, inclusief de archivistische hiërarchie. | [SVG](kranten/profiel-collectie.svg) | [SVG](bouwdossiers/profiel-collectie.svg) |
+
+Open de compacte SVG rechtstreeks om via `«referentie»` door te klikken naar een beschikbaar thesaurusdiagram. Raadpleeg de tabellen voor regels die niet in het diagram passen, zoals SPARQL-controles.
+
 
 ## Thesauri
 
@@ -39,18 +53,18 @@ Het **model** beschrijft wat uiteindelijk moet kloppen. Het **profiel** bepaalt 
 
 | Stap | Invoer en controle | Kranten | Bouwdossiers |
 | --- | --- | --- | --- |
-| A · Bestand | Elk record apart: structuur, waarden en vorm van URI’s. | [`newspapers`](../shacl/ldto-newspapers.ttl) | [`bouwdossiers`](../shacl/ldto-bouwdossiers.ttl) |
-| B · Collectie | Records samen: kloppen hiërarchie en bestandsrelaties? Bij kranten ook paginavolledigheid. | [`newspapers-collectie`](../shacl/ldto-newspapers-collectie.ttl) | [`bouwdossiers-collectie`](../shacl/ldto-bouwdossiers-collectie.ttl) |
-| C · Integraal | Records met de benodigde thesauri: bestaan de doelen in de juiste thesaurus? | [`newspapers-integraal`](../shacl/integraal/ldto-newspapers-integraal.ttl) | [`bouwdossiers-integraal`](../shacl/integraal/ldto-bouwdossiers-integraal.ttl) |
+| A · Bestand | Elk RDF-bestand van de collectie afzonderlijk: kloppen de structuur, waarden en URI’s? | [`kranten`](../shacl/ldto-kranten.ttl) | [`bouwdossiers`](../shacl/ldto-bouwdossiers.ttl) |
+| B · Collectie | De RDF-bestanden van de collectie in samenhang: kloppen de onderlinge relaties en de hiërarchie? | [`kranten-collectie`](../shacl/ldto-kranten-collectie.ttl) | [`bouwdossiers-collectie`](../shacl/ldto-bouwdossiers-collectie.ttl) |
+| C · Integraal | De collectie in samenhang met de gekoppelde thesauri: verwijzen de URI’s naar de juiste begrippen? | [`kranten-integraal`](../shacl/integraal/ldto-kranten-integraal.ttl) | [`bouwdossiers-integraal`](../shacl/integraal/ldto-bouwdossiers-integraal.ttl) |
 
 Voor de [krantenpilot](../examples/kranten/README.md) voer je A, B en C vanuit de projectmap in één keer uit:
 
 ```bash
-python scripts/validate.py examples/kranten/pilot/records.ttl newspapers --stages \
+python scripts/validate.py examples/kranten/pilot/records.ttl kranten --stages \
   --thesauri examples/kranten/pilot/thesauri.ttl
 ```
 
-Vervang bij een levering `records.ttl` door een map met alleen records. Zonder `--thesauri` stopt `--stages` na B. De thesauri blijven aparte invoer; `owl:imports` laadt alleen regels, geen gegevens.
+De pilot bundelt de metadata in één RDF-bestand. Geef bij een levering de map met de afzonderlijke RDF-bestanden van de collectie op. Zonder `--thesauri` stopt `--stages` na B. De thesauri blijven aparte invoer; `owl:imports` laadt alleen regels, geen gegevens.
 
 Bij kranten volstaat een plaats of regio in de locatiethesaurus. De extra BAG-eisen voor woonplaatsen gelden bij zelfstandige validatie met `thesauri-locatie` en bij `bouwdossiers-integraal`. Gebruik `thesauri` voor de volledige, zelfstandige controle.
 
@@ -64,15 +78,6 @@ Bij kranten volstaat een plaats of regio in de locatiethesaurus. De extra BAG-ei
 | [scripts/](../scripts) en [tests/](../tests) | Validatie, generatie en controles. | Ja. |
 | [uml/](../uml) | PlantUML-bronnen voor de diagrammen. | Nee, gegenereerd. |
 | [docs/](README.md) | De handleiding die je nu leest en de SVG-diagrammen. | Nee, gegenereerd. |
-
-## Waarom meerdere diagrammen?
-
-De diagrammen zijn geen opeenvolgende versies. Open per map `README.md` voor de uitleg en `model.svg` voor het overzicht. Bij collecties toont `bestand.svg` alleen A, `collectie.svg` A en B (indien beschikbaar) en `integraal.svg` het model met de thesauri. Voor kranten:
-
-- [Compact model](kranten/model.svg)
-- [A · Bestand](kranten/bestand.svg)
-- [B · Collectie](kranten/collectie.svg)
-- [C · Integraal](kranten/integraal.svg)
 
 ## Onderhoud
 

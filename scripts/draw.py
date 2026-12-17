@@ -19,7 +19,7 @@ which can be published via GitHub Pages.
 Usage:
     python scripts/draw.py                 # all variants, puml into ./uml, svg into ./docs
     python scripts/draw.py core            # one variant
-    python scripts/draw.py newspapers --view expanded
+    python scripts/draw.py kranten --view expanded
     python scripts/draw.py -f TXT          # only write PlantUML source (no renderer needed)
 """
 
@@ -39,18 +39,18 @@ if str(PROJECT_ROOT) not in sys.path:
 from rdflib import RDF, SH, SKOS, URIRef, Variable  # noqa: E402
 from rdflib.plugins.sparql import prepareQuery  # noqa: E402
 
-from scripts.validate import SHACL_DIR, find_shapes_file, load_shapes_with_imports, timestamp  # noqa: E402
+from scripts.validate import SHACL_DIR, find_shapes_file, load_shapes_with_imports, profile_name, timestamp  # noqa: E402
 
 VARIANTS = [
-    "core", "newspapers", "newspapers-collectie", "bouwdossiers", "bouwdossiers-collectie",
-    "thesauri", "newspapers-integraal", "bouwdossiers-integraal",
+    "core", "kranten", "kranten-collectie", "bouwdossiers", "bouwdossiers-collectie",
+    "thesauri", "kranten-integraal", "bouwdossiers-integraal",
     "thesauri-begrippen", "thesauri-pub", "thesauri-adres",
     "thesauri-locatie", "thesauri-actor", "thesauri-betrokkenheid",
 ]
 COLLECTIONS = {v.removesuffix("-integraal") for v in VARIANTS if v.endswith("-integraal")}
 MODEL_DIRS = {
     "core": "core",
-    "newspapers": "kranten",
+    "kranten": "kranten",
     "bouwdossiers": "bouwdossiers",
     "thesauri": "thesauri",
     "thesauri-begrippen": "thesauri/begrippen",
@@ -64,8 +64,8 @@ MODEL_DIRS = {
 
 def diagram_path(output):
     """Map a PlantUML stem to the published diagram, relative to docs/."""
-    for suffix, name in [("-integraal-profiel", "integraal-profiel"), ("-profiel", "bestand"),
-                         ("-collectie", "collectie"), ("-integraal", "integraal")]:
+    for suffix, name in [("-integraal-profiel", "profiel-integraal"), ("-profiel", "profiel-bestand"),
+                         ("-collectie", "profiel-collectie"), ("-integraal", "model-uitgeklapt")]:
         if output.endswith(suffix):
             return Path(MODEL_DIRS[output.removesuffix(suffix)]) / f"{name}.svg"
     return Path(MODEL_DIRS[output]) / "model.svg"
@@ -490,7 +490,16 @@ def generate_puml(graph: "Graph", source: str, *, view="profile", origins=None) 
         boxes, links, stubs = collection_projection(boxes, links, origins, view == "compact")
 
     lines = [PUML_HEADER]
-    title = {"compact": "Collectiemodel", "expanded": "Uitgeklapt", "profile": "Profiel"}[view]
+    title = {"compact": "Compact model (A + B + C)", "expanded": "Uitgeklapt model (A + B + C)",
+             "profile": "Profiel"}[view]
+    if view == "profile":
+        profile = Path(source).stem.removeprefix("ldto-")
+        if profile in COLLECTIONS:
+            title = "Bestandsprofiel (A)"
+        elif profile.endswith("-collectie"):
+            title = "Collectieprofiel (A + B)"
+        elif profile.endswith("-integraal"):
+            title = "Integraal profiel (A + B + C)"
     lines.append(f"caption {title} — bron: {source}\\nAutomatisch gegenereerd door scripts/draw.py op {timestamp()}")
     if stubs:
         lines.append("left to right direction")
@@ -636,6 +645,7 @@ def main():
     parser.add_argument(
         "variants",
         nargs="*",
+        type=profile_name,
         help="Shapes variants (default: all): " + ", ".join(VARIANTS),
     )
     parser.add_argument("--view", choices=["compact", "expanded", "profile"],

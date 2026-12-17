@@ -19,7 +19,7 @@ def diagram(variant, view=None):
 
 @pytest.mark.parametrize("view", ["compact", "expanded"])
 def test_newspaper_relations(view):
-    text = diagram("newspapers", view)
+    text = diagram("kranten", view)
     assert '"Serie" --> "Archief" : ldto:isOnderdeelVan [1]' in text
     assert '"Archiefstuk" --> "Serie" : ldto:isOnderdeelVan [1]' in text
     assert '"ldto:Bestand" --> "Archiefstuk" : ldto:isRepresentatieVan [1]' in text
@@ -32,7 +32,7 @@ def test_newspaper_relations(view):
 
 
 def test_hierarchy_follows_the_constraint_not_the_profile_name():
-    graph = draw.merged_shapes_graph("newspapers-collectie")
+    graph = draw.merged_shapes_graph("kranten-collectie")
     prop = URIRef("https://data.razu.nl/def/ldto-shacl/KrantRepresentatieShape")
     node = graph.value(prop, draw.SH.node)
     level = graph.value(node, draw.SH.property)
@@ -42,8 +42,8 @@ def test_hierarchy_follows_the_constraint_not_the_profile_name():
 
 
 def test_compact_links_and_expansion():
-    compact = diagram("newspapers")
-    expanded = diagram("newspapers-integraal")
+    compact = diagram("kranten")
+    expanded = diagram("kranten-integraal")
     assert '<<referentie>> [[../thesauri/locaties/model.svg]]' in compact
     assert '<<referentie>> [[../thesauri/publicaties/model.svg]]' in compact
     assert "bag:Woonplaats" not in compact
@@ -67,8 +67,8 @@ def test_building_address_boundary():
 
 
 def test_profile_does_not_borrow_integral_rules():
-    local = diagram("newspapers", "profile")
+    local = diagram("kranten", "profile")
     assert '"Newspaper (verwijzing)"' in local
     assert 'class "schema:Place"' not in local
     assert '"Serie" --> "Archief"' not in local
-    assert draw.diagram_spec("newspapers", "profile")[2] != draw.diagram_spec("newspapers")[2]
+    assert draw.diagram_spec("kranten", "profile")[2] != draw.diagram_spec("kranten")[2]

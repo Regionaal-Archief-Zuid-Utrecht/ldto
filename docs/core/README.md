@@ -1,6 +1,6 @@
 # LDTO-kern
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-15 14:51:14 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-17 09:36:58 UTC. Wijzig de bron, niet dit bestand.
 
 [Alle modellen en werkwijze](../README.md) · [Voorbeeld](../../examples/kranten/pilot/records.ttl) · [Diagram openen](model.svg)
 
@@ -8,11 +8,11 @@
 
 ## Hoe werkt een aggregatieniveau?
 
-**De Amerongsche Courant** is de titel van een krant. Het record verwijst naar twee verschillende dingen: het bovenliggende archief **Collectie kranten RAZU** en het begrip **Serie**. De pijlen hieronder volgen de richting van de RDF-relaties.
+**De Amerongsche Courant** is de titel van een krant. De beschrijving van de Serie verwijst naar twee verschillende dingen: het bovenliggende archief **Collectie kranten RAZU** en het begrip **Serie**. De pijlen hieronder volgen de richting van de RDF-relaties.
 
 ```mermaid
 flowchart LR
-    subgraph records["Collectierecords"]
+    subgraph collectie["RDF-bestanden van de collectie"]
         krant["De Amerongsche Courant"] -->|ldto:isOnderdeelVan| archief["Collectie kranten RAZU"]
     end
     subgraph concepts["Thesaurus"]
@@ -23,7 +23,7 @@ flowchart LR
 
 In de [ontologie](../../def/ldto.ttl) is `ldto:aggregatieniveau` een `owl:ObjectProperty` met domein `ldto:Informatieobject` en bereik `rdfs:Resource`. De ontologie beschrijft de betekenis van de relatie. SHACL bepaalt welke waarden zijn toegestaan.
 
-Het [record](../../examples/kranten/pilot/records.ttl) bevat de URI van het begrip, niet de tekst ‘Serie’. Het label en het lidmaatschap staan in de [thesaurusgegevens](../../examples/kranten/pilot/thesauri.ttl).
+Het [RDF-bestand](../../examples/kranten/pilot/records.ttl) bevat de URI van het begrip, niet de tekst ‘Serie’. Het label en het lidmaatschap staan in de [thesaurusgegevens](../../examples/kranten/pilot/thesauri.ttl).
 
 ```turtle
 <https://data.razu.nl/id/object/nl-wbdrazu-k50907905-689-11>

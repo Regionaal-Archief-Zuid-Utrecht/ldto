@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Collectiemodel — bron: shacl/integraal/ldto-newspapers-integraal.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 14:32:57 UTC
+caption Compact model (A + B + C) — bron: shacl/integraal/ldto-kranten-integraal.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-17 09:08:30 UTC
 left to right direction
 skinparam classBackgroundColor<<referentie>> #E6F4F0
 class "Aggregatieniveau (verwijzing)" <<referentie>>

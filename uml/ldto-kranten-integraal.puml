@@ -3,12 +3,12 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Profiel — bron: shacl/ldto-newspapers-collectie.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 14:32:58 UTC
-class "Actor (verwijzing)" {
-}
+caption Uitgeklapt model (A + B + C) — bron: shacl/integraal/ldto-kranten-integraal.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-17 09:08:32 UTC
 class "Aggregatieniveau (verwijzing)" {
+  skos:inScheme : = niveau:37b10081ed00e0e430c071ed04c99aee [1..*]
 }
 class "Algoritme (verwijzing)" {
+  skos:inScheme : = <https://data.razu.nl/id/algoritme/15eda032483eb222b6992b55bc0e50ea> [1..*]
 }
 class "Archief" <<conditioneel>> {
   <i>aggregatieniveau = Archief</i>
@@ -18,9 +18,20 @@ class "Archiefstuk" <<conditioneel>> {
   --
   ldto:classificatie : = <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> [1..*]
 }
+class "Beheerd begrip" <<conditioneel>> {
+  <i>Beheerd begrip met eigen URI en thesauruslidmaatschap.</i>
+  --
+  skos:altLabel : rdf:langString or xsd:string [0..*]
+  skos:description : rdf:langString or xsd:string [0..*]
+  skos:exactMatch : IRI [0..*]
+  skos:note : rdf:langString or xsd:string [0..*]
+  skos:prefLabel : rdf:langString [1..*]
+}
 class "BeperkingGebruikType (verwijzing)" {
+  skos:inScheme : = recht:eec50697074c187a5e279dbd44252ad1 [1..*]
 }
 class "Bestandsformaat (verwijzing)" {
+  skos:inScheme : = <https://data.razu.nl/id/bestandsformaat/21b73c5c25b191625d98b2b9bd5826ba> [1..*]
 }
 class "Bronbestand" <<conditioneel>> {
   <i>doel van ldto:URLBestand</i>
@@ -28,20 +39,31 @@ class "Bronbestand" <<conditioneel>> {
   premis:originalName : xsd:string [1]
 }
 class "Classificatie (verwijzing)" {
+  skos:inScheme : = <https://data.razu.nl/id/soort/bbc3a6702c26cc0f1ca33eb5e80c9d4a> [1..*]
 }
 class "DekkingInTijdType (verwijzing)" {
+  skos:inScheme : = <https://data.razu.nl/id/dekkingintijdtype/21002589a45f08117d01f556b9defa6e> [1..*]
 }
-class "Locatie (verwijzing)" {
-}
-class "Newspaper (verwijzing)" {
+class "Locatie (thesaurus)" {
+  schema:name : rdf:langString [1..*]
 }
 class "ObjectShape" {
   ldto:naam : xsd:string [1]
+}
+class "Plaatsgeometrie" {
+  geo:asWKT : geo:wktLiteral [1]
+  geo:crs : = <http://www.opengis.net/def/crs/OGC/1.3/CRS84> [1]
+  schema:description : rdf:langString [1]
 }
 class "Serie" <<conditioneel>> {
   <i>aggregatieniveau = Serie</i>
   --
   ldto:classificatie : = <https://data.razu.nl/id/soort/e7f8935f15730273e0b9ab9a0f74b2f8> [1..*]
+}
+class "ldto:Actor" <<conditioneel>> {
+  <i>Beheerde actor met een eigen URI in de actorthesaurus.</i>
+  --
+  skos:inScheme : = <https://data.razu.nl/id/actor/bd4867122112bf6248d97334ea20479e> [1]
 }
 class "ldto:BeperkingGebruikGegevens" {
 }
@@ -76,6 +98,15 @@ class "ldto:TermijnGegevens" {
 class "premis:File" {
   premis:originalName : xsd:string [0..1]
 }
+class "schema:Newspaper" {
+  schema:name : xsd:string [1]
+  skos:inScheme : = <https://data.razu.nl/id/pub/f9021d3b9db7ec22f16ac2ecf2b2a757> [1]
+}
+class "schema:Place" <<conditioneel>> {
+  <i>begrip in de locatiethesaurus</i>
+  --
+  skos:inScheme : = <https://data.razu.nl/id/locatie/00c28ef1f380c89a94e3b00e5c865a43> [1]
+}
 class "schema:PublicationIssue" {
   schema:datePublished : xsd:date [1]
   schema:name : xsd:string [1]
@@ -84,18 +115,28 @@ class "schema:PublicationIssue" {
 class "schema:PublicationVolume" {
   schema:volumeNumber : Literal [1]
 }
-"Archief" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
+class "skos:ConceptScheme" {
+  dcterms:hasFormat : IRI [1]
+  skos:description : rdf:langString or xsd:string [1..*]
+  skos:prefLabel : rdf:langString or xsd:string [1..*]
+}
+"Archief" --> "ldto:Actor" : ldto:archiefvormer [0..*]
 "Archiefstuk" --> "Serie" : ldto:isOnderdeelVan [1]
 "Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2]
 "Archiefstuk" --> "schema:PublicationIssue" : schema:mainEntity [1]
+"Beheerd begrip" <|-- "Locatie (thesaurus)"
+"Beheerd begrip" <|-- "ldto:Actor"
+"Beheerd begrip" <|-- "schema:Newspaper"
+"Beheerd begrip" --> "skos:ConceptScheme" : skos:inScheme [1]
+"Locatie (thesaurus)" <|-- "schema:Place"
 "ObjectShape" <|-- "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
 "ObjectShape" <|-- "ldto:Informatieobject"
 "ObjectShape" --> "premis:File" : dcterms:hasFormat [1]
 "Serie" --> "Archief" : ldto:isOnderdeelVan [1]
-"Serie" --> "Locatie (verwijzing)" : ldto:dekkingInRuimte [1..*]
-"Serie" --> "Newspaper (verwijzing)" : schema:mainEntity [1]
-"ldto:Actor" ..|> "Actor (verwijzing)"
+"Serie" --> "schema:Newspaper" : schema:mainEntity [1]
+"Serie" --> "schema:Place" : ldto:dekkingInRuimte [1..*]
+"geo:Geometry" <|-- "Plaatsgeometrie"
 "ldto:BeperkingGebruikGegevens" --> "BeperkingGebruikType (verwijzing)" : ldto:beperkingGebruikType [1]
 "ldto:BeperkingGebruikGegevens" --> "ldto:TermijnGegevens" : ldto:beperkingGebruikTermijn [0..1]
 "ldto:Bestand" --> "Archiefstuk" : ldto:isRepresentatieVan [1]
@@ -110,29 +151,29 @@ class "schema:PublicationVolume" {
 "ldto:Informatieobject" --> "Classificatie (verwijzing)" : ldto:classificatie [1..*]
 "ldto:Informatieobject" <|-- "Serie"
 "ldto:Informatieobject" --> "ldto:DekkingInTijdGegevens" : ldto:dekkingInTijd [1..*]
-"ldto:Locatie" ..|> "Locatie (verwijzing)"
+"ldto:Locatie" <|-- "Locatie (thesaurus)"
 "premis:File" <|-- "Bronbestand"
-"schema:PublicationIssue" --> "Newspaper (verwijzing)" : schema:isPartOf [1]
+"schema:Place" --> "Plaatsgeometrie" : geo:hasGeometry [1]
+"schema:PublicationIssue" --> "schema:Newspaper" : schema:isPartOf [1]
 "schema:PublicationIssue" --> "schema:PublicationVolume" : schema:isPartOf [0..1]
-"schema:PublicationVolume" --> "Newspaper (verwijzing)" : schema:isPartOf [1]
-"skos:Concept" ..|> "Actor (verwijzing)"
-"skos:Concept" ..|> "Aggregatieniveau (verwijzing)"
-"skos:Concept" ..|> "Algoritme (verwijzing)"
-"skos:Concept" ..|> "BeperkingGebruikType (verwijzing)"
-"skos:Concept" ..|> "Bestandsformaat (verwijzing)"
-"skos:Concept" ..|> "Classificatie (verwijzing)"
-"skos:Concept" ..|> "DekkingInTijdType (verwijzing)"
+"schema:PublicationVolume" --> "schema:Newspaper" : schema:isPartOf [1]
+"skos:Concept" <|-- "Aggregatieniveau (verwijzing)"
+"skos:Concept" <|-- "Algoritme (verwijzing)"
+"skos:Concept" <|-- "Beheerd begrip"
+"skos:Concept" <|-- "BeperkingGebruikType (verwijzing)"
+"skos:Concept" <|-- "Bestandsformaat (verwijzing)"
+"skos:Concept" <|-- "Classificatie (verwijzing)"
+"skos:Concept" <|-- "DekkingInTijdType (verwijzing)"
+"skos:Concept" <|-- "Locatie (thesaurus)"
+"skos:Concept" <|-- "schema:Newspaper"
 package "Legenda" <<frame>> {
     class "A" as leg0a
     class "B" as leg0b
     class "Subtype" as leg1a
     class "Supertype" as leg1b
-    class "Type" as leg2a
-    class "«Verwijzing»" as leg2b
 }
 leg0a --> leg0b : eigenschap of relatie
 leg1a --|> leg1b : 'is een'
-leg2a ..|> leg2b : is een geldige vorm van
 hide circle
 hide empty members
 @enduml

@@ -26,7 +26,7 @@ De URI `https://data.razu.nl/id/adres/adressenlijst` van het `skos:ConceptScheme
 
 ## Normalisatieregel en hash
 
-Van elke bronrecord construeren we een normalisatiesleutel:
+Voor elk adres in de brongegevens maken we een normalisatiesleutel:
 
 1. Velden, in vaste volgorde, gescheiden met `|`: `woonplaats|straatnaam|huisnummer|huisletter|huisnummertoevoeging`.
 2. Elke waarde: trimmen, lowercase, diakritieten naar ASCII (é→e, ï→i); ontbrekende velden blijven leeg (dus `cothen|caspargauw|8||`).
@@ -110,7 +110,7 @@ afzonderlijke controle toe zodra de thesaurus daarvoor een collectie bevat.
 
 Een Dossier heeft precies één ouder: een Archief of een Serie binnen een
 Archief. Een Archiefstuk hoort altijd bij een Dossier. Een Bestand verwijst
-naar één Archiefstuk. Zie het [collectiediagram](../../docs/bouwdossiers/collectie.svg).
+naar één Archiefstuk. Zie het [collectieprofiel](../../docs/bouwdossiers/profiel-collectie.svg).
 
 ```text
 Archief → Dossier → Archiefstuk → Bestand
@@ -138,11 +138,11 @@ python scripts/validate.py examples/thesauri/betrokkenheid.ttl thesauri-betrokke
 python scripts/validate.py examples/bouwdossiers bouwdossiers-integraal --thesauri examples/thesauri
 ```
 
-Het profiel `bouwdossiers-integraal` verwacht de records en de benodigde thesauri
+Het profiel `bouwdossiers-integraal` verwacht de RDF-bestanden van de collectie en de gekoppelde thesauri
 in één datagraaf. De test `pytest -q tests/test_shacl.py -k bouwdossier_integraal`
 voegt deze voorbeelden per dossier samen en controleert ook wat er gebeurt
-als een lijst ontbreekt.
+als een thesaurus ontbreekt.
 
 Zie de [adresshapes](../../shacl/thesauri/ldto-thesauri-adres.ttl), het
 [adresdiagram](../../docs/thesauri/adressen/model.svg) en het
-[integrale bouwdossierdiagram](../../docs/bouwdossiers/integraal.svg).
+[uitgeklapte bouwdossiermodel](../../docs/bouwdossiers/model-uitgeklapt.svg).

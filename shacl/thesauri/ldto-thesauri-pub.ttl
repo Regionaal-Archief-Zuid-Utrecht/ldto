@@ -18,7 +18,7 @@ ldto_sh:thesauri-pub
 # die tevens als skos:Concept is getypeerd, met verplichte naam.
 # sh:targetClass dekt beide werelden: in een lijst-export vuurt de shape op
 # elke entry, en onder een *-integraal profiel ook op een inline
-# schema:Newspaper-node in een record.
+# schema:Newspaper-node in een RDF-bestand van de collectie.
 ldto_sh:NewspaperShape
     sh:name "Newspaper" ;
     a sh:NodeShape ;

@@ -14,6 +14,6 @@ ldto_sh:newspapers-integraal
         ldto_sh:thesauri-pub ,
         ldto_sh:thesauri-plaats ,
         ldto_sh:thesauri-actor ;
-    rdfs:label "LDTO newspapers + thesauri SHACL shapes (integraal)" ;
+    rdfs:label "LDTO kranten en thesauri (integraal)"@nl ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:comment "Integraalprofiel voor kranten-exports die naast de records ook de thesaurusbegrippen bevatten. Combineert het krantenprofiel met de thesauri-modules die kranten gebruiken: begrippen, publicaties (id/pub/), locaties en actoren. De adres/BAG-module hoort niet bij kranten." .
+    rdfs:comment "Valideert de krantencollectie in samenhang met de gekoppelde thesauri. Combineert het krantenprofiel met de thesauri-modules die kranten gebruiken: begrippen, publicaties (id/pub/), locaties en actoren. De adres/BAG-module hoort niet bij kranten." .

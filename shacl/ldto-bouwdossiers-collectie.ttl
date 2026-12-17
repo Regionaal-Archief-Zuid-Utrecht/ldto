@@ -3,5 +3,5 @@
 @prefix ldto_sh: <https://data.razu.nl/def/ldto-shacl/> .
 
 ldto_sh:bouwdossiers-collectie a owl:Ontology ;
-    rdfs:label "Bouwdossiers: samengevoegde records"@nl ;
+    rdfs:label "Bouwdossiers: RDF-bestanden in samenhang"@nl ;
     owl:imports ldto_sh:bouwdossiers, ldto_sh:bouwdossiers-relaties .

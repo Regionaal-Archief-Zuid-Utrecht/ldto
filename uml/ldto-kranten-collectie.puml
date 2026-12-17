@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Profiel — bron: shacl/ldto-newspapers.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 14:33:11 UTC
+caption Collectieprofiel (A + B) — bron: shacl/ldto-kranten-collectie.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-17 09:08:31 UTC
 class "Actor (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {
@@ -17,7 +17,6 @@ class "Archiefstuk" <<conditioneel>> {
   <i>aggregatieniveau = Archiefstuk</i>
   --
   ldto:classificatie : = <https://data.razu.nl/id/soort/30d2cbfabc5d7cf795d3ddb00b1e8260> [1..*]
-  ldto:isOnderdeelVan : IRI [1]
 }
 class "BeperkingGebruikType (verwijzing)" {
 }
@@ -43,7 +42,6 @@ class "Serie" <<conditioneel>> {
   <i>aggregatieniveau = Serie</i>
   --
   ldto:classificatie : = <https://data.razu.nl/id/soort/e7f8935f15730273e0b9ab9a0f74b2f8> [1..*]
-  ldto:isOnderdeelVan : IRI [1]
 }
 class "ldto:BeperkingGebruikGegevens" {
 }
@@ -87,20 +85,22 @@ class "schema:PublicationVolume" {
   schema:volumeNumber : Literal [1]
 }
 "Archief" --> "Actor (verwijzing)" : ldto:archiefvormer [0..*]
+"Archiefstuk" --> "Serie" : ldto:isOnderdeelVan [1]
 "Archiefstuk" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [2]
 "Archiefstuk" --> "schema:PublicationIssue" : schema:mainEntity [1]
 "ObjectShape" <|-- "ldto:Bestand"
 "ObjectShape" --> "ldto:IdentificatieGegevens" : ldto:identificatie [0..*]
 "ObjectShape" <|-- "ldto:Informatieobject"
 "ObjectShape" --> "premis:File" : dcterms:hasFormat [1]
+"Serie" --> "Archief" : ldto:isOnderdeelVan [1]
 "Serie" --> "Locatie (verwijzing)" : ldto:dekkingInRuimte [1..*]
 "Serie" --> "Newspaper (verwijzing)" : schema:mainEntity [1]
 "ldto:Actor" ..|> "Actor (verwijzing)"
 "ldto:BeperkingGebruikGegevens" --> "BeperkingGebruikType (verwijzing)" : ldto:beperkingGebruikType [1]
 "ldto:BeperkingGebruikGegevens" --> "ldto:TermijnGegevens" : ldto:beperkingGebruikTermijn [0..1]
+"ldto:Bestand" --> "Archiefstuk" : ldto:isRepresentatieVan [1]
 "ldto:Bestand" --> "Bestandsformaat (verwijzing)" : ldto:bestandsformaat [1]
 "ldto:Bestand" --> "ldto:ChecksumGegevens" : ldto:checksum [1..*]
-"ldto:Bestand" --> "ldto:Informatieobject" : ldto:isRepresentatieVan [1]
 "ldto:Bestand" --> "premis:File" : ldto:URLBestand [1]
 "ldto:ChecksumGegevens" --> "Algoritme (verwijzing)" : ldto:checksumAlgoritme [1]
 "ldto:DekkingInTijdGegevens" --> "DekkingInTijdType (verwijzing)" : ldto:dekkingInTijdType [1]

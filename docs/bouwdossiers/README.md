@@ -1,12 +1,25 @@
 # Bouwdossiers
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-15 14:51:14 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-17 09:36:58 UTC. Wijzig de bron, niet dit bestand.
 
 [Alle modellen en werkwijze](../README.md) · [Voorbeeld](../../examples/bouwdossiers/README.md) · [Diagram openen](model.svg)
 
-![Klassendiagram: Bouwdossiers](model.svg)
+## Welk diagram kies je?
 
-[A · Bestand](bestand.svg) · [B · Collectie](collectie.svg) · [C · Integraal](integraal.svg)
+**Vier diagrammen, drie validatiefasen.** De twee modeldiagrammen gebruiken hetzelfde integrale profiel. Alleen het detailniveau verschilt. De twee profieldiagrammen tonen wat je al kunt toetsen zonder thesauri.
+
+| Diagram | Fasen | Wat zie je? |
+| --- | --- | --- |
+| [Compact model](model.svg) | A + B + C | De collectie met verwijzingen naar thesauri. Begin hier voor het overzicht. |
+| [Uitgeklapt model](model-uitgeklapt.svg) | A + B + C | Ook de eigenschappen en relaties van de relevante thesaurusbegrippen. |
+| [Bestandsprofiel](profiel-bestand.svg) | A | De structuur van één RDF-bestand, inclusief lokale blank nodes. |
+| [Collectieprofiel](profiel-collectie.svg) | A + B | De RDF-bestanden van de collectie in samenhang, inclusief de archivistische hiërarchie. |
+
+Open de compacte SVG rechtstreeks om via `«referentie»` door te klikken naar een beschikbaar thesaurusdiagram. Raadpleeg de tabellen voor regels die niet in het diagram passen, zoals SPARQL-controles.
+
+## Compact model
+
+![Klassendiagram: Bouwdossiers](model.svg)
 
 ## Inhoud
 

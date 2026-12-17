@@ -1,12 +1,25 @@
 # Kranten
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-15 14:51:13 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-17 09:36:58 UTC. Wijzig de bron, niet dit bestand.
 
 [Alle modellen en werkwijze](../README.md) · [Voorbeeld](../../examples/kranten/README.md) · [Diagram openen](model.svg)
 
-![Klassendiagram: Kranten](model.svg)
+## Welk diagram kies je?
 
-[A · Bestand](bestand.svg) · [B · Collectie](collectie.svg) · [C · Integraal](integraal.svg)
+**Vier diagrammen, drie validatiefasen.** De twee modeldiagrammen gebruiken hetzelfde integrale profiel. Alleen het detailniveau verschilt. De twee profieldiagrammen tonen wat je al kunt toetsen zonder thesauri.
+
+| Diagram | Fasen | Wat zie je? |
+| --- | --- | --- |
+| [Compact model](model.svg) | A + B + C | De collectie met verwijzingen naar thesauri. Begin hier voor het overzicht. |
+| [Uitgeklapt model](model-uitgeklapt.svg) | A + B + C | Ook de eigenschappen en relaties van de relevante thesaurusbegrippen. |
+| [Bestandsprofiel](profiel-bestand.svg) | A | De structuur van één RDF-bestand, inclusief lokale blank nodes. |
+| [Collectieprofiel](profiel-collectie.svg) | A + B | De RDF-bestanden van de collectie in samenhang, inclusief de archivistische hiërarchie. |
+
+Open de compacte SVG rechtstreeks om via `«referentie»` door te klikken naar een beschikbaar thesaurusdiagram. Raadpleeg de tabellen voor regels die niet in het diagram passen, zoals SPARQL-controles.
+
+## Compact model
+
+![Klassendiagram: Kranten](model.svg)
 
 ## Inhoud
 
@@ -51,46 +64,46 @@ De kolom **Fase** vermeldt wanneer eisen worden toegevoegd. Elke volgende fase b
 
 ### A · Bestand
 
-Profiel: [`newspapers`](../../shacl/ldto-newspapers.ttl)
+Profiel: [`kranten`](../../shacl/ldto-kranten.ttl)
 
 | Onderdeel | Controle | Regel |
 | --- | --- | --- |
-| ComponentShape | [Verboden](../../shacl/collections/newspapers/model.ttl) | Het aggregatieniveau Component is niet toegestaan bij kranten. |
-| DossierShape | [Verboden](../../shacl/collections/newspapers/model.ttl) | Een krantencollectie heeft geen dossierniveau. |
-| [Archief](#archiefshape) · `ldto:beperkingGebruik` | [Waarschuwing](../../shacl/collections/newspapers/model.ttl) | beperkingGebruik hoort in een krantencollectie alleen bij de aflevering (Archiefstuk). |
+| ComponentShape | [Verboden](../../shacl/collections/kranten/model.ttl) | Het aggregatieniveau Component is niet toegestaan bij kranten. |
+| DossierShape | [Verboden](../../shacl/collections/kranten/model.ttl) | Een krantencollectie heeft geen dossierniveau. |
+| [Archief](#archiefshape) · `ldto:beperkingGebruik` | [Waarschuwing](../../shacl/collections/kranten/model.ttl) | beperkingGebruik hoort in een krantencollectie alleen bij de aflevering (Archiefstuk). |
 | [Archiefstuk](#archiefstukshape) · `ldto:archiefvormer` | [Waarschuwing](../../shacl/ldto-core.ttl) | ldto:archiefvormer hoort alleen op een informatieobject met ldto:aggregatieniveau 'archief' (<https://data.razu.nl/id/aggregatieniveau/62d05f1b8d586edb7da7f257be926705>). |
 | [Serie](#serieshape) · `ldto:archiefvormer` | [Waarschuwing](../../shacl/ldto-core.ttl) | ldto:archiefvormer hoort alleen op een informatieobject met ldto:aggregatieniveau 'archief' (<https://data.razu.nl/id/aggregatieniveau/62d05f1b8d586edb7da7f257be926705>). |
-| [Serie](#serieshape) · `ldto:beperkingGebruik` | [Waarschuwing](../../shacl/collections/newspapers/model.ttl) | beperkingGebruik hoort in een krantencollectie alleen bij de aflevering (Archiefstuk). |
+| [Serie](#serieshape) · `ldto:beperkingGebruik` | [Waarschuwing](../../shacl/collections/kranten/model.ttl) | beperkingGebruik hoort in een krantencollectie alleen bij de aflevering (Archiefstuk). |
 | [ldto:Bestand](#bestandshape) | [Eis](../../shacl/ldto-core.ttl) | Breedte en hoogte worden samen opgegeven of allebei weggelaten. |
 | [ldto:IdentificatieGegevens](#identificatiegegevensshape) · `rdfs:label` | [Waarschuwing](../../shacl/ldto-core.ttl) | Een rdfs:label is niet verplicht maar wel gewenst: geef het kenmerk context voor de gebruiker, bijvoorbeeld 'Inventarisnr. 325'. |
-| [schema:PublicationIssue](#publicationissueshape) | [Eis](../../shacl/collections/newspapers/model.ttl) | Aflevering en jaargang moeten naar dezelfde krant verwijzen. |
-| [schema:PublicationIssue](#publicationissueshape) · `schema:isPartOf` | [Eis](../../shacl/collections/newspapers/model.ttl) | Een aflevering hoort bij een krant (publicatie-IRI) en eventueel bij een jaargang. |
+| [schema:PublicationIssue](#publicationissueshape) | [Eis](../../shacl/collections/kranten/model.ttl) | Aflevering en jaargang moeten naar dezelfde krant verwijzen. |
+| [schema:PublicationIssue](#publicationissueshape) · `schema:isPartOf` | [Eis](../../shacl/collections/kranten/model.ttl) | Een aflevering hoort bij een krant (publicatie-IRI) en eventueel bij een jaargang. |
 
 ### B · Collectie
 
-Profiel: [`newspapers-collectie`](../../shacl/ldto-newspapers-collectie.ttl)
+Profiel: [`kranten-collectie`](../../shacl/ldto-kranten-collectie.ttl)
 
 | Onderdeel | Controle | Regel |
 | --- | --- | --- |
-| [Archiefstuk](#archiefstukshape) | [Eis](../../shacl/collections/newspapers/relaties.ttl) | Bestanden bij dezelfde aflevering en positie vormen één pagina. Per pagina is precies één ALTO-XML en minstens één afbeelding vereist. De controle gebruikt de bestandsnaam en het geregistreerde formaat, niet de inhoud. |
-| [Archiefstuk](#archiefstukshape) | [Eis](../../shacl/collections/newspapers/relaties.ttl) | De publicatie-URI van de Serie is dezelfde als die van de aflevering. |
-| [Archiefstuk](#archiefstukshape) | [Eis](../../shacl/collections/newspapers/relaties.ttl) | Tel de verschillende paginaposities per aflevering. Ze vormen de reeks van 1 tot en met schema:numberOfPages, ongeacht de gedrukte paginanummers. |
-| [Archiefstuk](#archiefstukshape) · `ldto:isOnderdeelVan` | [Eis](../../shacl/collections/newspapers/relaties.ttl) | De ouder van een aflevering moet een aanwezige Serie zijn. |
-| [Serie](#serieshape) · `ldto:isOnderdeelVan` | [Eis](../../shacl/collections/newspapers/relaties.ttl) | De ouder van een krantentitel moet een aanwezig Archief zijn. |
-| [ldto:Bestand](#bestandshape) · `ldto:isRepresentatieVan` | [Eis](../../shacl/collections/newspapers/relaties.ttl) | Een krantenbestand moet een aanwezige aflevering representeren. |
+| [Archiefstuk](#archiefstukshape) | [Eis](../../shacl/collections/kranten/relaties.ttl) | Bestanden bij dezelfde aflevering en positie vormen één pagina. Per pagina is precies één ALTO-XML en minstens één afbeelding vereist. De controle gebruikt de bestandsnaam en het geregistreerde formaat, niet de inhoud. |
+| [Archiefstuk](#archiefstukshape) | [Eis](../../shacl/collections/kranten/relaties.ttl) | De publicatie-URI van de Serie is dezelfde als die van de aflevering. |
+| [Archiefstuk](#archiefstukshape) | [Eis](../../shacl/collections/kranten/relaties.ttl) | Tel de verschillende paginaposities per aflevering. Ze vormen de reeks van 1 tot en met schema:numberOfPages, ongeacht de gedrukte paginanummers. |
+| [Archiefstuk](#archiefstukshape) · `ldto:isOnderdeelVan` | [Eis](../../shacl/collections/kranten/relaties.ttl) | De ouder van een aflevering moet een aanwezige Serie zijn. |
+| [Serie](#serieshape) · `ldto:isOnderdeelVan` | [Eis](../../shacl/collections/kranten/relaties.ttl) | De ouder van een krantentitel moet een aanwezig Archief zijn. |
+| [ldto:Bestand](#bestandshape) · `ldto:isRepresentatieVan` | [Eis](../../shacl/collections/kranten/relaties.ttl) | Een krantenbestand moet een aanwezige aflevering representeren. |
 
 ### C · Integraal
 
-Profiel: [`newspapers-integraal`](../../shacl/integraal/ldto-newspapers-integraal.ttl)
+Profiel: [`kranten-integraal`](../../shacl/integraal/ldto-kranten-integraal.ttl)
 
 | Onderdeel | Controle | Regel |
 | --- | --- | --- |
-| [Archiefstuk](#archiefstukshape) · `ldto:beperkingGebruik` | [Eis](../../shacl/collections/newspapers/koppelingen.ttl) | Een aflevering heeft precies één archiefwettelijke beperking. |
-| [Archiefstuk](#archiefstukshape) · `ldto:beperkingGebruik` | [Eis](../../shacl/collections/newspapers/koppelingen.ttl) | Een aflevering heeft precies één auteursrechtelijke beperking. |
-| [Archiefstuk](#archiefstukshape) · `ldto:beperkingGebruik` | [Eis](../../shacl/collections/newspapers/koppelingen.ttl) | Het beperkingstype is via skos:member rechtstreeks lid van precies één van de collecties Auteursrecht en Openbaarheid. |
+| [Archiefstuk](#archiefstukshape) · `ldto:beperkingGebruik` | [Eis](../../shacl/collections/kranten/koppelingen.ttl) | Een aflevering heeft precies één archiefwettelijke beperking. |
+| [Archiefstuk](#archiefstukshape) · `ldto:beperkingGebruik` | [Eis](../../shacl/collections/kranten/koppelingen.ttl) | Een aflevering heeft precies één auteursrechtelijke beperking. |
+| [Archiefstuk](#archiefstukshape) · `ldto:beperkingGebruik` | [Eis](../../shacl/collections/kranten/koppelingen.ttl) | Het beperkingstype is via skos:member rechtstreeks lid van precies één van de collecties Auteursrecht en Openbaarheid. |
 | [Beheerd begrip](#conceptshape) · `skos:prefLabel` | [Eis](../../shacl/thesauri/ldto-thesauri-begrippen.ttl) | Een begrip heeft minstens één Nederlandstalige skos:prefLabel. |
 | [Locatie (thesaurus)](#locatieshape) · `schema:name` | [Eis](../../shacl/thesauri/ldto-thesauri-locatie-basis.ttl) | Een locatie heeft een naam met taalcode, minstens in het Nederlands. |
-| [ldto:Bestand](#bestandshape) | [Eis](../../shacl/collections/newspapers/koppelingen.ttl) | De extensie van het paginabestand past niet bij skos:notation van het bestandsformaat. |
+| [ldto:Bestand](#bestandshape) | [Eis](../../shacl/collections/kranten/koppelingen.ttl) | De extensie van het paginabestand past niet bij skos:notation van het bestandsformaat. |
 
 ## Entiteiten en verwijzingen
 
@@ -100,7 +113,7 @@ Profiel: [`newspapers-integraal`](../../shacl/integraal/ldto-newspapers-integraa
 
 aggregatieniveau = Archief
 
-[`ArchiefShape`](../../shacl/ldto-core.ttl) · [model.ttl](../../shacl/collections/newspapers/model.ttl)
+[`ArchiefShape`](../../shacl/ldto-core.ttl) · [model.ttl](../../shacl/collections/kranten/model.ttl)
 
 Ook van toepassing: [ObjectShape](#objectshape), [ldto:Informatieobject](#informatieobjectshape).
 
@@ -119,7 +132,7 @@ Vereiste typen (A · Bestand): `ldto:Informatieobject`.
 
 aggregatieniveau = Archiefstuk
 
-[`ArchiefstukShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl) · [model.ttl](../../shacl/collections/newspapers/model.ttl) · [relaties.ttl](../../shacl/collections/newspapers/relaties.ttl)
+[`ArchiefstukShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/kranten/koppelingen.ttl) · [model.ttl](../../shacl/collections/kranten/model.ttl) · [relaties.ttl](../../shacl/collections/kranten/relaties.ttl)
 
 Ook van toepassing: [ObjectShape](#objectshape), [ldto:Informatieobject](#informatieobjectshape).
 
@@ -222,7 +235,7 @@ Vereiste typen (C · Integraal): `geo:Geometry`.
 
 aggregatieniveau = Serie
 
-[`SerieShape`](../../shacl/ldto-core.ttl) · [model.ttl](../../shacl/collections/newspapers/model.ttl)
+[`SerieShape`](../../shacl/ldto-core.ttl) · [model.ttl](../../shacl/collections/kranten/model.ttl)
 
 Ook van toepassing: [ObjectShape](#objectshape), [ldto:Informatieobject](#informatieobjectshape).
 
@@ -271,7 +284,7 @@ Vereiste typen (C · Integraal): `ldto:Actor`.
 
 Een geordende verzameling van gegevens in elektronische vorm, die door een elektronisch apparaat onder één naam kan worden behandeld en aangesproken.
 
-[`BestandShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl) · [model.ttl](../../shacl/collections/newspapers/model.ttl)
+[`BestandShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/kranten/koppelingen.ttl) · [model.ttl](../../shacl/collections/kranten/model.ttl)
 
 Ook van toepassing: [ObjectShape](#objectshape).
 
@@ -328,7 +341,7 @@ Ook van toepassing: [ObjectShape](#objectshape).
 
 Een op zichzelf staand geheel van gegevens met een eigen identiteit.
 
-[`InformatieobjectShape`](../../shacl/ldto-core.ttl) · [model.ttl](../../shacl/collections/newspapers/model.ttl)
+[`InformatieobjectShape`](../../shacl/ldto-core.ttl) · [model.ttl](../../shacl/collections/kranten/model.ttl)
 
 Ook van toepassing: [ObjectShape](#objectshape).
 
@@ -405,7 +418,7 @@ Patroon `^https://data\.razu\.nl/id/locatie/[^/]+$`
 
 Bibliografische beschrijving van één aflevering binnen het Archiefstuk.
 
-[`PublicationIssueShape`](../../shacl/collections/newspapers/model.ttl) · BlankNode
+[`PublicationIssueShape`](../../shacl/collections/kranten/model.ttl) · BlankNode
 
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
@@ -420,7 +433,7 @@ Bibliografische beschrijving van één aflevering binnen het Archiefstuk.
 
 Optionele jaargang binnen de aflevering, met het jaargangnummer zoals vermeld in de publicatie.
 
-[`PublicationVolumeShape`](../../shacl/collections/newspapers/model.ttl) · BlankNode
+[`PublicationVolumeShape`](../../shacl/collections/kranten/model.ttl) · BlankNode
 
 | Eigenschap | Fase | Aantal | Waarde of doel | Toelichting en eisen |
 | --- | --- | --- | --- | --- |
@@ -447,7 +460,7 @@ Patroon `^https://data\.razu\.nl/id/[^/]+/[^/]+$`
 
 Verwijzing naar een actor (archiefvormer, betrokkene): een ldto:Actor- of skos:Concept-node, of een IRI uit https://data.razu.nl/id/actor/.
 
-[`ActorRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
+[`ActorRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/kranten/koppelingen.ttl)
 
 Vereiste typen (C · Integraal): `ldto:Actor`, `skos:Concept`.
 
@@ -463,7 +476,7 @@ Alternatieven (A · Bestand): [ldto:Actor](#actorschemeentryshape) of `skos:Conc
 
 Verwijzing naar een aggregatieniveau: een skos:Concept-node of een IRI uit https://data.razu.nl/id/aggregatieniveau/.
 
-[`AggregatieniveauRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
+[`AggregatieniveauRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/kranten/koppelingen.ttl)
 
 Vereiste typen (C · Integraal): `skos:Concept`.
 
@@ -479,7 +492,7 @@ Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.
 
 Verwijzing naar een checksum-algoritme: een skos:Concept-node of een IRI uit https://data.razu.nl/id/algoritme/.
 
-[`AlgoritmeRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
+[`AlgoritmeRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/kranten/koppelingen.ttl)
 
 Vereiste typen (C · Integraal): `skos:Concept`.
 
@@ -511,7 +524,7 @@ Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.
 
 Verwijzing naar een bestandsformaat: een skos:Concept-node of een IRI uit https://data.razu.nl/id/bestandsformaat/.
 
-[`BestandsformaatRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
+[`BestandsformaatRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/kranten/koppelingen.ttl)
 
 Vereiste typen (C · Integraal): `skos:Concept`.
 
@@ -527,7 +540,7 @@ Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.
 
 Verwijzing naar een classificatie ('soort'): een skos:Concept-node of een IRI uit https://data.razu.nl/id/soort/.
 
-[`ClassificatieRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
+[`ClassificatieRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/kranten/koppelingen.ttl)
 
 Vereiste typen (C · Integraal): `skos:Concept`.
 
@@ -543,7 +556,7 @@ Alternatieven (A · Bestand): `skos:Concept` of IRI met patroon `^https://data\.
 
 Verwijzing naar een dekkingInTijdType: een skos:Concept-node of een IRI uit https://data.razu.nl/id/dekkingintijdtype/.
 
-[`DekkingInTijdTypeRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl)
+[`DekkingInTijdTypeRefShape`](../../shacl/ldto-core.ttl) · [koppelingen.ttl](../../shacl/collections/kranten/koppelingen.ttl)
 
 Vereiste typen (C · Integraal): `skos:Concept`.
 
@@ -568,7 +581,7 @@ Alternatieven (A · Bestand): `ldto:Locatie` of IRI met patroon `^https://data\.
 
 ### Newspaper (verwijzing)
 
-[`NewspaperRefShape`](../../shacl/collections/newspapers/model.ttl) · [koppelingen.ttl](../../shacl/collections/newspapers/koppelingen.ttl) · IRI
+[`NewspaperRefShape`](../../shacl/collections/kranten/model.ttl) · [koppelingen.ttl](../../shacl/collections/kranten/koppelingen.ttl) · IRI
 
 Ook van toepassing: [Beheerd begrip](#conceptshape), [schema:Newspaper](#newspapershape).
 

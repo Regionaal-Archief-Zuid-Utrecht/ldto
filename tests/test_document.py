@@ -26,7 +26,7 @@ def test_documentation_current(pages):
 def test_links_and_anchors(pages):
     # Check both directions between the hand-written guides and generated pages.
     guides = {ROOT / name: (ROOT / name).read_text(encoding="utf-8")
-              for name in ("README.md", "def/README.md", "ARCHITECTUUR.md")}
+              for name in ("README.md", "def/README.md", "scripts/README.md", "ARCHITECTUUR.md")}
     documents = {**guides, **pages}
     for path, content in documents.items():
         for href in re.findall(r"\]\(([^)]+)\)", content):
@@ -51,6 +51,16 @@ def test_published_diagram_links(pages):
             href = element.get("{http://www.w3.org/1999/xlink}href")
             if href:
                 assert (diagram.parent / href).is_file(), (diagram, href)
+
+
+@pytest.mark.parametrize("folder", ["kranten", "bouwdossiers"])
+def test_four_diagrams_before_preview(pages, folder):
+    page = pages[document.DOCS / folder / "README.md"]
+    guide = page.split("![Klassendiagram:", 1)[0]
+    for filename, phases in [("model.svg", "A + B + C"), ("model-uitgeklapt.svg", "A + B + C"),
+                             ("profiel-bestand.svg", "A"), ("profiel-collectie.svg", "A + B")]:
+        assert f"]({filename}) | {phases} |" in guide
+        assert f"]({folder}/{filename})" in pages[document.DOCS / "README.md"]
 
 
 def test_newspaper_stage_boundaries(pages):

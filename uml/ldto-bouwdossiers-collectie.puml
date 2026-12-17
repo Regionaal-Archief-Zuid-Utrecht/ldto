@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Profiel — bron: shacl/ldto-bouwdossiers-collectie.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 14:33:00 UTC
+caption Collectieprofiel (A + B) — bron: shacl/ldto-bouwdossiers-collectie.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-17 09:03:27 UTC
 class "Actor (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {

@@ -675,7 +675,7 @@ ldto_sh:ComponentShape
 
 # Referentie-shapes: een verwijzing naar een concept uit een thesaurus.
 # In de data is dat óf een getypte node, óf een IRI uit de betreffende
-# thesaurus-namespace (die zelf niet getypt in de record-graaf voorkomt).
+# thesaurus-namespace (die zelf niet getypt in het RDF-bestand voorkomt).
 # Dit is niet zozeer voor validatie toegevoegd maar vooral voor maken van rijkere class diagrams.
 
 ldto_sh:AggregatieniveauRefShape

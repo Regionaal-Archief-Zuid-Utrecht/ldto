@@ -2,102 +2,276 @@
 
 [Start](README.md) · [Van MDTO naar LDTO](def/README.md) · [Modeldocumentatie](docs/README.md)
 
-**Eén specificatie per informatiesoort.** De validator, klassendiagrammen en
-modelpagina’s gebruiken dezelfde SHACL-regels. Dit document verklaart de
-ontwerpkeuzes. Raadpleeg voor een concrete eis de gegenereerde modelpagina
-en de SHACL-bron waarnaar die verwijst.
+Wat hebben een krantenaflevering en een bouwtekening gemeen? Van beide
+willen we bijvoorbeeld weten welke gebruiksbeperkingen gelden. Maar alleen
+bij de krantenaflevering willen we vastleggen bij welke krantentitel die hoort.
+
+Voor iedere **informatiesoort**, hier ook wel **collectie** genoemd, maken we
+daarom een eigen informatiemodel. De modellen voor [kranten](docs/kranten/README.md)
+en [bouwdossiers](docs/bouwdossiers/README.md) bouwen voort op dezelfde
+[LDTO-kern](docs/core/README.md). Daarin leggen we de gemeenschappelijke eisen
+vast. Per collectie voegen we de eisen toe die specifiek zijn voor die
+informatiesoort.
+
+**Wat hetzelfde betekent, beschrijven we op dezelfde manier.** Zo gebruiken
+beide collecties dezelfde begrippen voor Auteursrecht en Openbaarheid.
+Hoeveel beperkingen we per Archiefstuk vastleggen, verschilt per collectie.
+We hergebruiken dus waar mogelijk dezelfde [thesauri](docs/thesauri/README.md).
+Voor de thesauri zelf hebben we ook informatiemodellen.
+
+Zowel de metadata als de informatiemodellen leggen we vast in RDF.
+De [LDTO-ontologie](def/ldto.ttl), [afgeleid van MDTO](def/README.md),
+beschrijft wat de termen betekenen. In [SHACL](shacl/) leggen we vast aan
+welke eisen de metadata moeten voldoen. Diezelfde regels gebruiken we om
+de RDF-bestanden te valideren en de modelpagina’s en klassendiagrammen te
+genereren.
+
+## Van informatiemodel naar validatieprofielen
+
+Voor elke informatiesoort beschrijven en valideren we eerst de afzonderlijke
+RDF-bestanden van een collectie, daarna die bestanden in onderlinge samenhang
+en ten slotte de collectie in samenhang met de gekoppelde thesauri.
+
+Met **RDF-bestand** bedoelen we hier het bestand met de metadata.
+Lees het schema van boven naar beneden. Elk volgend **validatieprofiel** neemt
+de regels van het vorige profiel over en voegt daar controles aan toe.
 
 ```mermaid
 flowchart TD
-    kern[LDTO-kern] --> profiel[Validatieprofiel]
-    collectie[Collectieregels] --> profiel
-    modules[Thesaurusregels] -->|fase C| profiel
-    profiel --> validatie[Validatie]
-    records[RDF-records] --> validatie
-    data[Beheerde thesaurusgegevens] -->|fase C| validatie
-    profiel --> diagram[Klassendiagram]
-    profiel --> pagina[Modelpagina]
-    ontologie[LDTO-ontologie] -->|definities| pagina
-    diagram --> pagina
+    kern[LDTO-kern] --> bestand[Bestandsprofiel]
+    lokaal[Bestandsregels] --> bestand
+
+    bestand --> collectie[Collectieprofiel]
+    relaties[Collectieregels] --> collectie
+
+    collectie --> integraal[Integraal profiel]
+    modules[Thesaurusregels en koppelingen] --> integraal
+
+    style bestand fill:#d9ead3,stroke:#38761d,color:#18351a
+    style collectie fill:#cfe2f3,stroke:#0b5394,color:#103451
+    style integraal fill:#fce5cd,stroke:#b45f06,color:#542e08
 ```
 
-## Wat leggen we waar vast?
+## Wat beschrijven en valideren we per fase?
 
-| Onderdeel | Vraag | Bron |
+Neem de [Serie van *De Amerongsche Courant*](docs/core/README.md#aggregatieniveau).
+Het RDF-bestand van de Serie verwijst naar het archief waar de Serie bij hoort
+en naar de plaatsen waar de krant werd verspreid. In dat bestand zien we
+**hoe** de verwijzingen zijn vastgelegd, maar niet **waar ze uitkomen**.
+
+| Fase | Wat beschrijven we? | Wat kunnen we controleren? |
 | --- | --- | --- |
-| Ontologie | Wat betekenen de klassen en eigenschappen? | [LDTO](def/ldto.ttl), afgeleid van MDTO, en aanvullende vocabularia zoals Schema.org, SKOS, BAG en PREMIS |
-| Applicatieprofiel | Wat vereisen, accepteren of verbieden we voor deze informatiesoort? | Algemene en collectiespecifieke [SHACL-shapes](shacl/) |
-| Thesaurus | Wat is een geldige plaats, actor, publicatie of andere referentie-entiteit? | Zelfstandige [thesaurusmodules](shacl/thesauri/) en beheerde RDF-data |
-| Validatieprofiel | Welke regels kunnen we met de beschikbare gegevens toetsen? | Combinatie van modules via `owl:imports` |
-| Documentatie | Hoe leggen we het model aan mensen uit? | Gegenereerde diagrammen en tabellen, met getoetste [voorbeelden](examples/) |
+| **A · Bestand** | De inhoud van elk afzonderlijk RDF-bestand van de collectie | Zijn alle verplichte eigenschappen aanwezig? Heeft de verwijzing naar het verspreidingsgebied de vorm van een locatie-URI? |
+| **B · Collectie** | De samenhang tussen de RDF-bestanden van de collectie | Is het RDF-bestand van het bovenliggende informatieobject aanwezig? Heeft dat object het aggregatieniveau Archief? |
+| **C · Integraal** | De collectie in samenhang met de gekoppelde thesauri | Verwijst de Serie naar een plaats of regio in de locatiethesaurus? |
 
-De historische namen **LDTO-core**, **LDTO-plus** en **LDTO-razu** beschreven
-respectievelijk een MDTO-afgeleide basis, aanvullend gebruik van andere
-vocabularia en verdere RAZU-eisen. Dat zijn geen stappen in de ingest.
-Kies het [profiel van de collectie](docs/README.md#valideren-in-drie-stappen).
-Een bestand dat alleen tegen `core` valideert, is daarmee nog niet geschikt
-voor ingest in een specifieke collectie.
+Het model blijft hetzelfde. Elk volgend profiel bevat ook de regels van het
+vorige. Een geldig bestand kan dus alsnog worden afgekeurd als het bijbehorende
+archief ontbreekt. Zie de [profielen per fase](docs/README.md#valideren-in-drie-stappen)
+en de [opdrachten voor validatie](README.md#valideren).
 
-## RDF en identiteit
+## Wat staat in het RDF-bestand en waarnaar verwijzen we?
 
-- **Hiërarchie.** Leg de relatie van kind naar ouder vast met
-  `ldto:isOnderdeelVan` en van bestand naar informatieobject met
-  `ldto:isRepresentatieVan`. De omgekeerde richting is afleidbaar.
-- **Typering.** Beschrijf entiteiten met `rdf:type`. Meerdere typen kunnen
-  samen één entiteit beschrijven. Een aggregatieniveau is geen extra RDF-klasse:
-  de waarde van `ldto:aggregatieniveau` selecteert de toepasselijke shape.
-  `ldto:classificatie` beschrijft de soort. Zie het
-  [voorbeeld van een Serie](docs/core/README.md#aggregatieniveau).
-- **URI of blank node.** Verwijs naar een zelfstandig beheerde entiteit met
-  een URI. Beschrijf een lokale deelstructuur in hetzelfde record als blank
-  node. Vervang die niet zomaar door een gegenereerde URI: `sh:BlankNode`
-  en `sh:IRI` zijn verschillende eisen. Geef waar passend een betekenisvol
-  `rdfs:label`; het profiel bepaalt wanneer dat verplicht is.
-- **Taal en datatype.** Een taalcode geeft aan in welke taal een tekst staat.
-  Gebruik die waar het profiel dat toelaat. `"tekst"@nl` is een
-  `rdf:langString`, niet de `xsd:string` die sommige LDTO-eigenschappen vragen.
-- **Externe koppelingen.** Gebruik waar mogelijk een passende bestaande
-  woordenschat. Leg verwijzingen naar equivalente begrippen in bijvoorbeeld
-  het NDE Termennetwerk of Wikidata bij het beheerde begrip vast, niet
-  opnieuw in elk record.
+Bij een bouwdossier is het verschil goed te zien. We beschrijven een
+verblijfsobject met een adres en de archiefstukken die bij het dossier horen.
+Die gegevens leggen we op drie verschillende manieren vast:
 
-## Validatie bij ingest
-
-Een levering bestaat uit RDF-bestanden met elk een entiteit met een eigen URI
-en eventueel bijbehorende blank nodes. Een verwijzing naar een URI zegt op
-zichzelf niets over het bestaan of type van de doelentiteit.
-
-| Fase | Beschikbare data | Wat toetsen we aanvullend? |
+| Voorbeeld | Waar staat de beschrijving? | Waarom? |
 | --- | --- | --- |
-| A. Bestand | Eén bestand met zijn blank nodes | Verplichte en verboden eigenschappen, cardinaliteiten, datatypes, classificaties, inline structuren en vorm van verwijzingen |
-| B. Collectie | De samengevoegde records | Bestaan en type van interne doelen, aggregatieniveaus, hiërarchie en ongewenste cycli |
-| C. Integraal | De collectie met de relevante versies van beheerde thesauri | Lidmaatschap van de juiste thesaurus en de vereiste eigenschappen van de doelentiteiten |
+| Verblijfsobject | In het dossier zelf, als *blank node*: een onderdeel zonder eigen URI. | De beschrijving hoort bij dit dossier en is al in fase A te controleren. |
+| Archiefstuk | In een eigen RDF-bestand. Het Archiefstuk verwijst met `ldto:isOnderdeelVan` naar de URI van het Dossier. | Beide RDF-bestanden horen bij de collectie. Hun samenhang is in fase B te controleren. |
+| Adres | In de adresthesaurus. Het verblijfsobject verwijst met `schema:address` naar de adres-URI. | Verschillende dossiers kunnen dezelfde adresbeschrijving gebruiken. De validator controleert die in fase C. |
 
-Elke fase neemt de regels van de vorige fase mee. Een bestand dat A doorstaat
-is dus nog niet goedgekeurd voor ingest. Rapporteer fouten in A per bronbestand.
-Gebruik voor B de samengevoegde RDF die ook voor de triplestore wordt gemaakt.
-Houd blank nodes uit verschillende bestanden bij het samenvoegen gescheiden.
-Bij een deellevering moeten we vooraf bepalen welke bestaande records ook
-beschikbaar moeten zijn om interne verwijzingen te controleren.
+De keuze hangt af van wat we zelfstandig beheren. Zo kan een aannemer
+uitsluitend als lokale vermelding in een dossier voorkomen, terwijl de
+rol *Aannemer* een eigen URI heeft in de thesaurus Betrokkenheid.
+Zie het [voorbeeld met een bedrijf](examples/bouwdossiers/README.md#organisatie).
+
+Bij het samenvoegen blijven blank nodes uit verschillende bestanden gescheiden,
+ook als ze toevallig dezelfde lokale naam hebben.
+
+## Thesauri als zelfstandige deelmodellen
+
+Valideer [thesauri](docs/thesauri/README.md) ook los van collecties. De
+thesaurus beschrijft een soort entiteit. Het collectieprofiel bepaalt welke
+eisen aan het doel van een specifieke relatie worden gesteld.
+
+De [locatiethesaurus](docs/thesauri/locaties/README.md) en de
+[adresthesaurus](docs/thesauri/adressen/README.md) delen `LocatieShape`, maar
+hebben elk hun eigen URI-ruimte en `skos:ConceptScheme`. Een adres is daardoor
+niet automatisch een geldig verspreidingsgebied van een krant. Een woonplaats
+is een specialisatie binnen de locatiethesaurus, geen aparte thesaurus.
+
+Bij een krant willen we weten of het verspreidingsgebied een geldige plaats
+of regio is. Daarvoor volstaat `thesauri-plaats`. Bij bouwdossiers en bij
+zelfstandige validatie van de locatiethesaurus controleren we daarnaast de
+BAG-gegevens van woonplaatsen met `thesauri-locatie`.
+
+### Waarom leveren we thesauri apart aan?
+
+Een dossier mag niet zelf bewijzen dat *Aannemer* een geldige rol is.
+Dat bewijs moet uit de beheerde thesaurus komen. Daarom controleert de
+validator eerst de apart aangeleverde thesauri en voegt hij die pas daarna
+aan de collectie toe. In een vooraf samengevoegde graaf is niet meer te zien
+wie welke uitspraak heeft gedaan. Ook een bereikbare URI bewijst geen
+lidmaatschap van een thesaurus.
+
+## Hoe leggen we een validatie vast?
 
 Met `--stages` stopt de validator na een afgekeurde fase. Zonder afzonderlijke
-thesaurusgegevens eindigt de keten na B. Alleen `sh:Violation` blokkeert
-validatie; `sh:Warning` signaleert een afwijking. Zie de
-[uitvoerbare voorbeelden](README.md#valideren).
+thesaurusgegevens eindigt de keten na B. Een `sh:Violation` blokkeert de
+validatie; een `sh:Warning` signaleert een afwijking.
 
-## Regels hergebruiken met benoemde shapes
+Bewaar de oorspronkelijke invoer en de gebruikte codeversie naast de
+Turtle-rapporten en het manifest van `--report-dir`. Het manifest legt
+profielen, hashes, softwareversies en inferentie vast. `--reference-manifest`
+controleert bij herhaling de hashes van de aangeleverde thesaurusbestanden.
+
+## Documentatie uit dezelfde specificatie
+
+```mermaid
+flowchart TD
+    profiel[Gekozen validatieprofiel] --> validatie[Validatie]
+    bestanden[RDF-bestanden van de collectie] --> validatie
+    data[Beheerde thesaurusgegevens] -->|alleen bij integrale validatie| validatie
+
+    integraal[Integraal profiel] --> diagram[Klassendiagram van het model]
+    integraal --> pagina[Modelpagina]
+    ontologie[LDTO-ontologie] -->|definities| pagina
+    diagram --> pagina
+
+    style integraal fill:#fce5cd,stroke:#b45f06,color:#542e08
+```
+
+De [vier diagrammen per collectie](docs/README.md#welk-diagram-kies-je)
+verschillen in bronprofiel of detailniveau. Beide modeldiagrammen gebruiken het
+integrale profiel. Het compacte model stopt bij een verwijzing naar een
+thesaurus; het uitgeklapte model volgt ook de relaties binnen de relevante
+deelmodellen. De profieldiagrammen gebruiken alleen de imports van het
+bestandsprofiel (A) of het collectieprofiel (A en B). Een zelfstandig
+thesaurusdiagram toont de structuur van die thesaurus, los van een collectie.
+
+[De documentgenerator](scripts/document.py) maakt tabellen per entiteit met
+eigenschappen, cardinaliteiten, doelshapes en voorwaarden. De pagina's linken
+naar voorbeelden en onderscheiden verboden van waarschuwingen. De fase volgt
+uit de eerste import van de module die een regel toevoegt. De beschrijvingen
+komen uit SHACL en de LDTO-ontologie.
+
+## Hoe verschillen de collectiemodellen?
+
+### Bouwdossiers
+
+De [archivistische hiërarchie](docs/bouwdossiers/profiel-collectie.svg) laat een
+Serie tussen Archief en Dossier toe, zonder die tussenlaag op te leggen.
+Het Dossier verbindt de beschrijving van het bouwwerk met de betrokkenen;
+de afzonderlijke Archiefstukken kunnen verschillende gebruiksvoorwaarden hebben.
+
+#### Betrokkenen bij bouwdossiers
+
+De rol hoort bij de relatie met het Dossier, niet bij de actor of de naam.
+Valideer de rol tegen de [thesaurus Betrokkenheid](examples/thesauri/betrokkenheid.ttl)
+zonder een collectiespecifieke selectie van rollen. De actor is een blank node.
+
+- **Persoon:** de naam is een inline `pnv:PersonName` als de AVG niet meer
+  speelt, anders een verwijzing naar de besloten persoonsnamenthesaurus.
+- **Bedrijf:** de actor is tevens `schema:Organization` en `skos:Concept`.
+  De naam staat in `skos:prefLabel`, net als in de actorthesaurus. Een
+  lokale vermelding is geen beheerde thesaurusentry: ze heeft geen URI of
+  `skos:inScheme`. PiCo-persoonsvermeldingen en `pnv:hasName` zijn uitgesloten.
+
+Zie de [voorbeelden van beide actorvarianten](examples/bouwdossiers/README.md).
+
+#### Gebruiksbeperkingen bij bouwdossiers
+
+Ieder Archiefstuk vermeldt minstens één status voor Auteursrecht en minstens
+één voor Openbaarheid (Archiefwet). Er is geen bovengrens. De twee collecties
+zijn [gedeeld met kranten](shacl/common/ldto-gebruiksbeperkingen.ttl), de
+[minima per categorie](shacl/collections/bouwdossiers/koppelingen.ttl) niet.
+
+#### Grens tussen bouwdossier en adres
+
+Het RDF-bestand van het Dossier beschrijft een `bag:Verblijfsobject` als blank node. Via
+`schema:address` verwijst het naar een adres in de adresthesaurus. Dat adres
+verwijst via `bag:ligtIn` naar de locatiethesaurus. Historische adressen
+hoeven geen actuele BAG-identificatie te hebben. Zie de
+[normalisatie van adres-URI’s](examples/bouwdossiers/README.md#normalisatieregel-en-hash).
+
+### Kranten
+
+De [Serie](docs/kranten/README.md#serieshape) groepeert de afleveringen die
+het RAZU bewaart. Zij **gaat over** een krantentitel (`schema:Newspaper`) via
+`schema:mainEntity`. De bewaarde periode hoeft niet gelijk te zijn aan de
+volledige verschijningsperiode. Het verspreidingsgebied hoort bij de Serie.
+
+Een Archiefstuk gaat op dezelfde manier over een `schema:PublicationIssue`.
+De aflevering en de eventuele `schema:PublicationVolume` zijn lokale blank
+nodes. De titel zelf heeft een URI in de publicatiethesaurus.
+
+Een pagina is geen zelfstandig informatieobject. De combinatie van
+`ldto:isRepresentatieVan` en `schema:position` groepeert de bestanden per
+pagina, onafhankelijk van de gedrukte nummering. Een zoekindex kan de
+combinatie als fragment `#paginanummer` weergeven zonder een nieuwe
+RDF-entiteit te introduceren. De [krantenpilot](examples/kranten/README.md)
+laat zien hoe afbeeldingen en ALTO bij elkaar horen.
+
+De [juridische categorieën](shacl/common/ldto-gebruiksbeperkingen.ttl) zijn
+voor beide collecties hetzelfde. `skos:member` verwijst naar een beperkingstype,
+niet naar de vastlegging op een Archiefstuk. De [krantenregels](shacl/collections/kranten/koppelingen.ttl)
+stellen andere aantalseisen dan de bouwdossierregels. Die verschillen horen
+niet in de kern.
+
+## Technische afspraken voor modelbeheer
+
+### Metadata vastleggen in RDF
+
+- **Relaties.** Leg de richting van kind naar ouder vast met
+  `ldto:isOnderdeelVan` en van bestand naar informatieobject met
+  `ldto:isRepresentatieVan`. De omgekeerde richting is afleidbaar.
+- **Type, niveau en soort.** `rdf:type` geeft aan wat een entiteit is, bijvoorbeeld
+  een `ldto:Informatieobject`. `ldto:aggregatieniveau` bepaalt waar het in de
+  hiërarchie staat en welke aanvullende regels gelden. `ldto:classificatie`
+  beschrijft de soort. Een entiteit kan meerdere RDF-typen hebben.
+- **Lokale beschrijvingen.** Geef een blank node waar passend een betekenisvol
+  `rdfs:label`. Vervang een blank node niet zonder meer door een URI:
+  `sh:BlankNode` en `sh:IRI` zijn verschillende eisen.
+- **Tekstwaarden.** Gebruik een taalcode waar het profiel dat toelaat.
+  `"tekst"@nl` is een `rdf:langString`, niet de `xsd:string` die sommige
+  eigenschappen vragen.
+- **Externe koppelingen.** Gebruik waar mogelijk een bestaande woordenschat.
+  Leg koppelingen met bijvoorbeeld het NDE Termennetwerk of Wikidata bij het
+  beheerde begrip vast, niet opnieuw in elk RDF-bestand.
+
+### Modules en imports
+
+De [profielen per fase](docs/README.md#valideren-in-drie-stappen) zijn de
+ingangen voor validatie. De kern en de modules in [common](shacl/common/)
+bevatten gedeelde regels. De [krantenmodules](shacl/collections/kranten/)
+en [bouwdossiermodules](shacl/collections/bouwdossiers/) vullen deze aan.
+De lokale bouwdossierregels staan rechtstreeks in het [bestandsprofiel](shacl/ldto-bouwdossiers.ttl).
+`relaties.ttl` voegt interne controles toe, `koppelingen.ttl` de eisen aan
+verwijzingen naar beheerde begrippen.
+
+De [validator](scripts/validate.py), [diagramgenerator](scripts/draw.py) en
+[documentgenerator](scripts/document.py) volgen dezelfde lokale `owl:imports`.
+Ontbrekende imports en ongedefinieerde doelshapes zijn fouten.
+
+`owl:imports` laadt regels, geen gegevens. Lever de beheerde gegevens apart
+aan met `--thesauri`. De RDF-bestanden van de collectie mogen geen `skos:inScheme` of `skos:member`
+aanleveren of de beschrijving van een beheerd begrip aanvullen.
+
+### Regels hergebruiken met benoemde shapes
 
 Geef een relatie die in meerdere fasen wordt gecontroleerd een eigen
 `sh:PropertyShape` met een stabiele IRI. Een volgende module kan dan eisen
 toevoegen aan **dezelfde** property shape. Voor lokale eigenschappen die
 nergens anders worden uitgebreid volstaat een blank node.
 
-Voorbeeld: het [krantenmodel](shacl/collections/newspapers/model.ttl) legt in
+Voorbeeld: het [krantenmodel](shacl/collections/kranten/model.ttl) legt in
 fase A vast hoe een Serie naar haar verspreidingsgebied verwijst. In fase C
-voegt de [koppelmodule](shacl/collections/newspapers/koppelingen.ttl) aan
+voegt de [koppelmodule](shacl/collections/kranten/koppelingen.ttl) aan
 dezelfde `KrantDekkingInRuimteShape` een controle met `PlaatsShape` toe.
 Voor interne relaties gebeurt dit in fase B, bijvoorbeeld bij de
-[ouder van een aflevering](shacl/collections/newspapers/relaties.ttl).
+[ouder van een aflevering](shacl/collections/kranten/relaties.ttl).
 
 Een paar ontwerpregels:
 
@@ -118,143 +292,20 @@ Een paar ontwerpregels:
 - Gebruik SHACL Core waar mogelijk en SHACL-SPARQL waar complexere selecties
   of controles dat vereisen.
 
-## Thesauri als zelfstandige deelmodellen
+### Documentatie onderhouden
 
-Valideer [thesauri](docs/thesauri/README.md) ook los van collecties. De
-thesaurus beschrijft een soort entiteit. Het collectieprofiel bepaalt welke
-eisen aan het doel van een specifieke relatie worden gesteld.
-
-De [locatiethesaurus](docs/thesauri/locaties/README.md) en de
-[adresthesaurus](docs/thesauri/adressen/README.md) delen `LocatieShape`, maar
-hebben elk hun eigen URI-ruimte en `skos:ConceptScheme`. Een adres is daardoor
-niet automatisch een geldig verspreidingsgebied van een krant. Een woonplaats
-is een specialisatie binnen de locatiethesaurus, geen aparte thesaurus.
-
-## Bouwdossiers
-
-De [archivistische hiërarchie](docs/bouwdossiers/collectie.svg) laat een
-Serie tussen Archief en Dossier toe, zonder die tussenlaag op te leggen.
-Het Dossier verbindt de beschrijving van het bouwwerk met de betrokkenen;
-de afzonderlijke Archiefstukken kunnen verschillende gebruiksvoorwaarden hebben.
-
-### Betrokkenen bij bouwdossiers
-
-De rol hoort bij de relatie met het Dossier, niet bij de actor of de naam.
-Valideer de rol tegen de [thesaurus Betrokkenheid](examples/thesauri/betrokkenheid.ttl)
-zonder een collectiespecifieke selectie van rollen. De actor is een blank node.
-
-- **Persoon:** de naam is een inline `pnv:PersonName` als de AVG niet meer
-  speelt, anders een verwijzing naar de besloten persoonsnamenthesaurus.
-- **Bedrijf:** de actor is tevens `schema:Organization` en `skos:Concept`.
-  De naam staat in `skos:prefLabel`, net als in de actorthesaurus. Een
-  lokale vermelding is geen beheerde thesaurusentry: ze heeft geen URI of
-  `skos:inScheme`. PiCo-persoonsvermeldingen en `pnv:hasName` zijn uitgesloten.
-
-Zie de [voorbeelden van beide actorvarianten](examples/bouwdossiers/README.md).
-
-### Gebruiksbeperkingen bij bouwdossiers
-
-Ieder Archiefstuk vermeldt minstens één status voor Auteursrecht en minstens
-één voor Openbaarheid (Archiefwet). Er is geen bovengrens. De twee collecties
-zijn [gedeeld met kranten](shacl/common/ldto-gebruiksbeperkingen.ttl), de
-[minima per categorie](shacl/collections/bouwdossiers/koppelingen.ttl) niet.
-### Grens tussen bouwdossier en adres
-
-Het record beschrijft een `bag:Verblijfsobject` als blank node. Via
-`schema:address` verwijst het naar een adres in de adresthesaurus. Dat adres
-verwijst via `bag:ligtIn` naar de locatiethesaurus. Historische adressen
-hoeven geen actuele BAG-identificatie te hebben. Zie de
-[normalisatie van adres-URI’s](examples/bouwdossiers/README.md#normalisatieregel-en-hash).
-
-## Kranten
-
-De [Serie](docs/kranten/README.md#serieshape) groepeert de afleveringen die
-het RAZU bewaart. Zij **gaat over** een krantentitel (`schema:Newspaper`) via
-`schema:mainEntity`. De bewaarde periode hoeft niet gelijk te zijn aan de
-volledige verschijningsperiode. Het verspreidingsgebied hoort bij de Serie.
-
-Een Archiefstuk gaat op dezelfde manier over een `schema:PublicationIssue`.
-De aflevering en de eventuele `schema:PublicationVolume` zijn lokale blank
-nodes. De titel zelf heeft een URI in de publicatiethesaurus.
-
-Een pagina is geen zelfstandig informatieobject. De combinatie van
-`ldto:isRepresentatieVan` en `schema:position` groepeert de bestanden per
-pagina, onafhankelijk van de gedrukte nummering. Een zoekindex kan de
-combinatie als fragment `#paginanummer` weergeven zonder een nieuwe
-RDF-entiteit te introduceren. De [krantenpilot](examples/kranten/README.md)
-laat zien hoe afbeeldingen en ALTO bij elkaar horen.
-
-De [juridische categorieën](shacl/common/ldto-gebruiksbeperkingen.ttl) zijn
-voor beide collecties hetzelfde. `skos:member` verwijst naar een beperkingstype,
-niet naar de vastlegging op een Archiefstuk. De [krantenregels](shacl/collections/newspapers/koppelingen.ttl)
-stellen andere aantalseisen dan de bouwdossierregels. Die verschillen horen
-niet in de kern.
-
-## Modules en imports
-
-De [profielen per fase](docs/README.md#valideren-in-drie-stappen) zijn de
-ingangen voor validatie. De kern en de modules in [common](shacl/common/)
-bevatten gedeelde regels. De [krantenmodules](shacl/collections/newspapers/)
-en [bouwdossiermodules](shacl/collections/bouwdossiers/) vullen deze aan.
-De lokale bouwdossierregels staan rechtstreeks in het [bestandsprofiel](shacl/ldto-bouwdossiers.ttl).
-`relaties.ttl` voegt interne controles toe, `koppelingen.ttl` de eisen aan
-verwijzingen naar beheerde begrippen.
-
-`thesauri-plaats` is het gedeelde deel van de locatiethesaurus, geen tweede
-thesaurus. `thesauri-locatie` voegt de BAG-eisen voor woonplaatsen toe.
-Alleen de volledige locatiethesaurus en bouwdossiers toetsen die extra eisen.
-
-De [validator](scripts/validate.py), [diagramgenerator](scripts/draw.py) en
-[documentgenerator](scripts/document.py) volgen dezelfde lokale `owl:imports`.
-Ontbrekende imports en ongedefinieerde doelshapes zijn fouten.
-
-## Thesaurusgegevens en reproduceerbaarheid
-
-`owl:imports` laadt regels, geen gegevens. Lever met `--thesauri` de beheerde
-gegevens apart aan. De validator controleert deze eerst met de relevante
-thesaurusmodules. Een record mag geen `skos:inScheme` of `skos:member`
-aanleveren of de beschrijving van een beheerd begrip aanvullen. Een vooraf
-samengevoegde graaf biedt die broncontrole niet. Een bereikbare URI bewijst
-ook geen lidmaatschap van een thesaurus.
-
-Bewaar de oorspronkelijke invoer en de gebruikte codeversie naast de
-Turtle-rapporten en het manifest van `--report-dir`. Het manifest legt
-profielen, hashes, softwareversies en inferentie vast. `--reference-manifest`
-controleert bij herhaling de hashes van de aangeleverde thesaurusbestanden.
-
-## Documentatie uit dezelfde specificatie
-
-De [modeldocumentatie](docs/README.md) wordt gegenereerd uit het volledige
-applicatieprofiel, niet uit de beperktere bestandsvalidatie. De weergave
-is onafhankelijk van de validatiefase:
-
-1. **Collectiediagram:** begin bij de collectie-entiteiten en volg de relaties.
-   Toon een externe doelshape als benoemd eindpunt, bijvoorbeeld
-   `Serie → PlaatsShape`, met een link naar het betreffende deelmodel.
-2. **Thesaurusdiagram:** toon de interne structuur van een thesaurus,
-   inclusief gedeelde regels en specialisaties.
-3. **Uitgeklapt diagram:** volg de relaties verder naar de relevante
-   doelshapes voor analyse van het geheel.
-
-Gebruik de moduleherkomst of `rdfs:isDefinedBy` om deelmodellen te herkennen.
-Combineer eisen op één relatie in de presentatie en onderscheid alternatieve
-doelen (`sh:or`) van gelijktijdige eisen. Teken niet iedere geïmporteerde
-shape als losse klasse. Pas bij een onduidelijk diagram de generator aan,
-niet de inhoudelijke regels.
-
-[De documentgenerator](scripts/document.py) maakt tabellen per entiteit met
-eigenschappen, cardinaliteiten, doelshapes en voorwaarden. De pagina's linken
-naar voorbeelden en onderscheiden verboden van waarschuwingen. De fase volgt
-uit de eerste import van de module die een regel toevoegt. De beschrijvingen
-komen uit SHACL en de LDTO-ontologie. Licht complexe SPARQL-regels toe in de
-shape zelf: `sh:description` heeft voorrang op de foutmelding `sh:message`.
+Licht complexe SPARQL-regels toe in de shape zelf: `sh:description` heeft
+voorrang op de foutmelding `sh:message`. Combineer in een diagram eisen op
+dezelfde relatie en onderscheid alternatieve doelen (`sh:or`) van gelijktijdige
+eisen. Pas bij een onduidelijke weergave de generator aan, niet de inhoudelijke
+regels.
 
 De tests controleren de actualiteit van Markdown en PlantUML en de lokale
-documentatielinks. Voor gewijzigde SVG's blijft lokaal renderen nodig.
+documentatielinks. Voor gewijzigde SVG’s blijft [lokaal renderen](README.md#modelbeheer) nodig.
 
 ## Open ontwerpkeuzes
 
-- **Deelleveringen:** welke al opgeslagen records moeten bij fase B beschikbaar zijn?
+- **Deelleveringen:** welke al opgeslagen RDF-bestanden moeten bij fase B beschikbaar zijn?
 - **Persoonsnamen:** bepaal de URI-systematiek, toegangsregels en afzonderlijke
   validatie van de besloten thesaurus. Publieke validatie beslist niet of een
   naam openbaar mag zijn.

@@ -3,5 +3,5 @@
 @prefix ldto_sh: <https://data.razu.nl/def/ldto-shacl/> .
 
 ldto_sh:newspapers-collectie a owl:Ontology ;
-    rdfs:label "Kranten: samengevoegde records"@nl ;
+    rdfs:label "Kranten: RDF-bestanden in samenhang"@nl ;
     owl:imports ldto_sh:newspapers, ldto_sh:newspapers-relaties .

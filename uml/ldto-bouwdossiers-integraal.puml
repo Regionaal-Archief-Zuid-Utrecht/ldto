@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Uitgeklapt — bron: shacl/integraal/ldto-bouwdossiers-integraal.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-15 14:33:03 UTC
+caption Uitgeklapt model (A + B + C) — bron: shacl/integraal/ldto-bouwdossiers-integraal.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-17 09:03:28 UTC
 class "Aard betrokkenheid" <<conditioneel>> {
   <i>De rol van een actor bij een informatieobject, bijvoorbeeld Aanvrager of Architect.</i>
   --

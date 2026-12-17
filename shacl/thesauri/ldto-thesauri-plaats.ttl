@@ -16,7 +16,7 @@ ldto_sh:thesauri-plaats
     rdfs:label "Locatiethesaurus: plaatsen en regio's zonder BAG-eisen"@nl .
 
 # Selecteer ook beschreven locatie-URI's met ontbrekend of verkeerd inScheme,
-# maar niet de lijst zelf of kale verwijzingen vanuit records.
+# maar niet de lijst zelf of kale verwijzingen vanuit RDF-bestanden van de collectie.
 ldto_sh:PlaatsShape
     sh:name "Plaats" ;
     sh:description "begrip in de locatiethesaurus" ;

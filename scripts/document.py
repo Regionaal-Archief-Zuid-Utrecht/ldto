@@ -25,7 +25,7 @@ def header():
 
 
 MODELS = {
-    "newspapers": ("Kranten", "examples/kranten/README.md"),
+    "kranten": ("Kranten", "examples/kranten/README.md"),
     "bouwdossiers": ("Bouwdossiers", "examples/bouwdossiers/README.md"),
     "core": ("LDTO-kern", "examples/kranten/pilot/records.ttl"),
     "thesauri": ("Thesauri", "examples/thesauri"),
@@ -50,23 +50,51 @@ def model_link(model, directory=DOCS, fragment=""):
     return f"[{MODELS[model][0]}]({relative(model_page(model), directory)}{fragment})"
 
 
+def diagram_guide(model=None):
+    models = [model] if model else [m for m in MODELS if m in draw.COLLECTIONS]
+    headers = ["Diagram", "Fasen", "Wat zie je?"]
+    if not model:
+        headers.extend(MODELS[m][0] for m in models)
+    lines = ["## Welk diagram kies je?", "",
+             "**Vier diagrammen, drie validatiefasen.** De twee modeldiagrammen gebruiken "
+             "hetzelfde integrale profiel. Alleen het detailniveau verschilt. De twee "
+             "profieldiagrammen tonen wat je al kunt toetsen zonder thesauri.", "",
+             row(*headers), row(*(["---"] * len(headers)))]
+    for suffix, label, phases, description in [
+        ("", "Compact model", "A + B + C", "De collectie met verwijzingen naar thesauri. Begin hier voor het overzicht."),
+        ("-integraal", "Uitgeklapt model", "A + B + C", "Ook de eigenschappen en relaties van de relevante thesaurusbegrippen."),
+        ("-profiel", "Bestandsprofiel", "A", "De structuur van één RDF-bestand, inclusief lokale blank nodes."),
+        ("-collectie", "Collectieprofiel", "A + B", "De RDF-bestanden van de collectie in samenhang, inclusief de archivistische hiërarchie."),
+    ]:
+        paths = [draw.diagram_path(m + suffix) for m in models]
+        if model:
+            lines.append(row(f"[{label}]({paths[0].name})", phases, description))
+        else:
+            lines.append(row(f"`{paths[0].name}`", phases, description,
+                             *(f"[SVG]({path.as_posix()})" for path in paths)))
+    return lines + ["", "Open de compacte SVG rechtstreeks om via `«referentie»` door te klikken "
+                    "naar een beschikbaar thesaurusdiagram. Raadpleeg de tabellen voor regels "
+                    "die niet in het diagram passen, zoals SPARQL-controles.", ""]
+
+
 def overview():
     lines = ["# Informatiemodellen RAZU", "", header(), "",
              "Begin bij de collectie die je wilt beschrijven. De **LDTO-kern** bevat de gedeelde "
              "eisen. Een **collectiemodel** vult die aan. Een **thesaurus** beschrijft de "
-             "begrippen waarnaar de records via URI’s verwijzen.", "",
+             "begrippen waarnaar de RDF-bestanden van de collectie via URI’s verwijzen.", "",
              "Nieuw bij LDTO? Lees [van MDTO naar LDTO](../def/README.md) of volg "
-             "[één krantentitel van record naar thesaurus](core/README.md#aggregatieniveau).", "",
+             "[één krantentitel van RDF-bestand naar thesaurus](core/README.md#aggregatieniveau).", "",
              "## Collectiemodellen en kern", ""]
     for model, (_, example) in MODELS.items():
         if model == "thesauri":
+            lines += [""] + diagram_guide()
             lines += ["", "## Thesauri", "",
                       "Het overzicht combineert alle thesauri. De pagina’s eronder tonen elk een deel "
                       "van datzelfde model. Een BAG-woonplaats is een bijzondere plaats binnen de "
                       "locatiethesaurus, geen afzonderlijke thesaurus.", ""]
         if model in ("core", "thesauri"):
             lines += ["| Model | Diagram | Voorbeeld |", "| --- | --- | --- |"]
-        if model == "newspapers":
+        if model == "kranten":
             lines += ["| Collectie | Overzicht | Voorbeeld |", "| --- | --- | --- |"]
         lines.append(row(model_link(model), f"[SVG]({draw.diagram_path(model).as_posix()})", f"[Voorbeeld](../{example})"))
         if model == "bouwdossiers":
@@ -78,13 +106,13 @@ def overview():
               "| Stap | Invoer en controle | Kranten | Bouwdossiers |",
               "| --- | --- | --- | --- |"]
     steps = {
-        "A · Bestand": "Elk record apart: structuur, waarden en vorm van URI’s.",
-        "B · Collectie": "Records samen: kloppen hiërarchie en bestandsrelaties? Bij kranten ook paginavolledigheid.",
-        "C · Integraal": "Records met de benodigde thesauri: bestaan de doelen in de juiste thesaurus?",
+        "A · Bestand": "Elk RDF-bestand van de collectie afzonderlijk: kloppen de structuur, waarden en URI’s?",
+        "B · Collectie": "De RDF-bestanden van de collectie in samenhang: kloppen de onderlinge relaties en de hiërarchie?",
+        "C · Integraal": "De collectie in samenhang met de gekoppelde thesauri: verwijzen de URI’s naar de juiste begrippen?",
     }
     for phase, description in steps.items():
         cells = []
-        for model in ("newspapers", "bouwdossiers"):
+        for model in ("kranten", "bouwdossiers"):
             profile = dict(profiles(model)).get(phase)
             cells.append(f"[`{profile}`](../{find_shapes_file(profile).relative_to(ROOT)})"
                          if profile else "Nog geen afzonderlijk profiel")
@@ -92,10 +120,11 @@ def overview():
     lines += ["", "Voor de [krantenpilot](../examples/kranten/README.md) voer je A, B en C "
               "vanuit de projectmap in één keer uit:", "",
               "```bash",
-              "python scripts/validate.py examples/kranten/pilot/records.ttl newspapers --stages \\",
+              "python scripts/validate.py examples/kranten/pilot/records.ttl kranten --stages \\",
               "  --thesauri examples/kranten/pilot/thesauri.ttl",
               "```", "",
-              "Vervang bij een levering `records.ttl` door een map met alleen records. "
+              "De pilot bundelt de metadata in één RDF-bestand. Geef bij een levering de map met "
+              "de afzonderlijke RDF-bestanden van de collectie op. "
               "Zonder `--thesauri` stopt `--stages` na B. De thesauri blijven aparte invoer; "
               "`owl:imports` laadt alleen regels, geen gegevens.", "",
               "Bij kranten volstaat een plaats of regio in de locatiethesaurus. De extra BAG-eisen "
@@ -109,15 +138,7 @@ def overview():
               "| [scripts/](../scripts) en [tests/](../tests) | Validatie, generatie en controles. | Ja. |",
               "| [uml/](../uml) | PlantUML-bronnen voor de diagrammen. | Nee, gegenereerd. |",
               "| [docs/](README.md) | De handleiding die je nu leest en de SVG-diagrammen. | Nee, gegenereerd. |",
-              "", "## Waarom meerdere diagrammen?", "",
-              "De diagrammen zijn geen opeenvolgende versies. Open per map `README.md` voor de uitleg "
-              "en `model.svg` voor het overzicht. Bij collecties toont `bestand.svg` alleen A, "
-              "`collectie.svg` A en B (indien beschikbaar) en `integraal.svg` het model met de thesauri. "
-              "Voor kranten:", ""]
-    for suffix, label in [("", "Compact model"), ("-profiel", "A · Bestand"),
-                          ("-collectie", "B · Collectie"), ("-integraal", "C · Integraal")]:
-        lines.append(f"- [{label}]({draw.diagram_path('newspapers' + suffix).as_posix()})")
-    lines += ["", "## Onderhoud", "",
+              "", "## Onderhoud", "",
               "Wijzig de bronregels en toelichtingen in SHACL. Werk de diagrammen bij met "
               "`python scripts/draw.py`, daarna de pagina’s met `python scripts/document.py`. "
               "Controleer het resultaat met `python -m pytest -q`. Zie ook de "
@@ -409,11 +430,11 @@ class Document:
             raise ValueError("Onvolledig voorbeeld van aggregatieniveau in de krantenpilot")
         return [
             '<a id="aggregatieniveau"></a>', "", "## Hoe werkt een aggregatieniveau?", "",
-            f"**{title}** is de titel van een krant. Het record verwijst naar twee verschillende dingen: "
+            f"**{title}** is de titel van een krant. De beschrijving van de Serie verwijst naar twee verschillende dingen: "
             f"het bovenliggende archief **{archive}** en het begrip **{label}**. "
             "De pijlen hieronder volgen de richting van de RDF-relaties.", "",
             "```mermaid", "flowchart LR",
-            '    subgraph records["Collectierecords"]',
+            '    subgraph collectie["RDF-bestanden van de collectie"]',
             f'        krant["{title}"] -->|ldto:isOnderdeelVan| archief["{archive}"]',
             "    end", '    subgraph concepts["Thesaurus"]',
             f'        level["{label}"] -->|skos:inScheme| scheme["{scheme_label}"]',
@@ -423,7 +444,7 @@ class Document:
             f"met domein `{domain.n3(self.ontology.namespace_manager)}` en bereik "
             f"`{self.ontology.value(prop, RDFS.range).n3(self.ontology.namespace_manager)}`. "
             "De ontologie beschrijft de betekenis van de relatie. SHACL bepaalt welke waarden zijn toegestaan.", "",
-            f"Het [record](../../examples/kranten/pilot/records.ttl) bevat de URI van het begrip, "
+            f"Het [RDF-bestand](../../examples/kranten/pilot/records.ttl) bevat de URI van het begrip, "
             f"niet de tekst ‘{label}’. Het label en het lidmaatschap staan in de "
             "[thesaurusgegevens](../../examples/kranten/pilot/thesauri.ttl).", "",
             "```turtle", f"<{record}>", f"    <{prop}> <{level}> .", "```", "",
@@ -442,14 +463,13 @@ class Document:
                  f"[Voorbeeld]({relative(ROOT / example, self.directory)}) · [Diagram openen](model.svg)", ""]
         if self.model == "core":
             lines += self.aggregation_example() + ["## Klassendiagram", ""]
+        if self.model in draw.COLLECTIONS:
+            lines += diagram_guide(self.model) + ["## Compact model", ""]
         lines += [f"![Klassendiagram: {title}](model.svg)", ""]
         if self.model == "thesauri":
             lines += ["## Onderdelen", ""] + [
                 "- " + model_link(model, self.directory) for model in MODELS if model.startswith("thesauri-")
             ] + [""]
-        if self.model in draw.COLLECTIONS:
-            lines += [" · ".join(f"[{phase}]({draw.diagram_path(profile + ('-profiel' if profile == self.model else '')).name})"
-                                 for phase, profile in self.stages), ""]
         sections = sorted(self.boxes, key=lambda s: (draw.is_reference(s), self.boxes[s]))
         lines += ["## Inhoud", "", "- [Validatieregels](#validatieregels)"]
         lines += ["- " + self.link(s) for s in sections]

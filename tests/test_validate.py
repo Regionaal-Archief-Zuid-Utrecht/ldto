@@ -40,17 +40,17 @@ def delivery(tmp_path):
 def test_stages_with_separate_jsonld_and_turtle(delivery, tmp_path):
     reports = tmp_path / "run"
     lists = PILOT / "thesauri.ttl"
-    assert validate.main([str(delivery), "newspapers", "--stages", "--references", str(lists),
+    assert validate.main([str(delivery), "kranten", "--stages", "--references", str(lists),
                           "--report-dir", str(reports)]) == 0
     manifest = json.loads((reports / "manifest.json").read_text())
     assert manifest["generated_by"] == "scripts/validate.py"
     assert manifest["generated_at"].endswith(" UTC")
     assert len(manifest["records"]) == 4
     assert manifest["references"][str(lists)] == hashlib.sha256(lists.read_bytes()).hexdigest()
-    assert "collections/newspapers/relaties.ttl" in manifest["shapes"]
+    assert "collections/kranten/relaties.ttl" in manifest["shapes"]
     assert [c["profile"] for c in manifest["checks"]] == [
-        "newspapers", "newspapers", "newspapers", "newspapers",
-        "newspapers-collectie", "thesauri", "newspapers-integraal",
+        "kranten", "kranten", "kranten", "kranten",
+        "kranten-collectie", "thesauri", "kranten-integraal",
     ]
     for check in manifest["checks"]:
         assert (reports / check["report"]).read_text().startswith("# Automatisch gegenereerd")
@@ -68,7 +68,7 @@ def test_bag_data_is_not_a_newspaper_requirement(tmp_path):
     data.serialize(thesauri, format="turtle")
     assert validate.main([str(thesauri), "thesauri-locatie"]) == 1
     assert validate.main([str(thesauri), "bouwdossiers-integraal"]) == 1
-    args = [str(PILOT / "records.ttl"), "newspapers", "--stages", "--thesauri", str(thesauri)]
+    args = [str(PILOT / "records.ttl"), "kranten", "--stages", "--thesauri", str(thesauri)]
     assert validate.main(args) == 0
     data.remove((place, SKOS.inScheme, None))
     data.serialize(thesauri, format="turtle")
@@ -100,21 +100,21 @@ def test_reused_blank_node_labels_do_not_mix_records(tmp_path):
             "http://schema.org/volumeNumber": str(i),
             "http://schema.org/isPartOf": {"@id": "https://data.razu.nl/id/pub/test"},
         }))
-    assert validate.main([str(tmp_path), "newspapers", "--merge"]) == 0
+    assert validate.main([str(tmp_path), "kranten", "--merge"]) == 0
 
 
 def test_file_mode_and_collection_failure(capsys):
     title = KRANTEN / "1_titel.meta.json"
-    assert validate.main([str(title), "newspapers"]) == 0
-    args = [str(title), "newspapers", "--stages", "--references", str(PILOT / "thesauri.ttl")]
+    assert validate.main([str(title), "kranten"]) == 0
+    args = [str(title), "kranten", "--stages", "--references", str(PILOT / "thesauri.ttl")]
     assert validate.main(args) == 1
     output = capsys.readouterr().out
     assert "B: collection" in output and "C: collection" not in output
 
 
 def test_invalid_local_record_stops_before_merge(capsys):
-    invalid = ROOT / "tests" / "newspapers" / "invalid" / "missing_width.meta.json"
-    assert validate.main([str(invalid), "newspapers", "--stages"]) == 1
+    invalid = ROOT / "tests" / "kranten" / "invalid" / "missing_width.meta.json"
+    assert validate.main([str(invalid), "kranten", "--stages"]) == 1
     output = capsys.readouterr().out
     assert invalid.name in output and "B: collection" not in output
 
@@ -124,7 +124,7 @@ def test_integral_uses_only_managed_membership(tmp_path):
     entry = next(lists.triples((None, SKOS.member, None)))
     lists.remove(entry)
     lists.serialize(tmp_path / "lists.ttl", format="turtle")
-    args = [str(tmp_path / "records.ttl"), "newspapers-integraal",
+    args = [str(tmp_path / "records.ttl"), "kranten-integraal",
             "--references", str(tmp_path / "lists.ttl")]
     records = Graph().parse(PILOT / "records.ttl")
     records.serialize(args[0], format="turtle")
@@ -148,7 +148,7 @@ def test_reference_files_are_combined_before_validation():
 def test_reference_version_pin(tmp_path):
     lists = tmp_path / "lists.ttl"
     lists.write_bytes((PILOT / "thesauri.ttl").read_bytes())
-    args = [str(PILOT / "records.ttl"), "newspapers-integraal", "--references", str(lists)]
+    args = [str(PILOT / "records.ttl"), "kranten-integraal", "--references", str(lists)]
     reports = tmp_path / "reports"
     assert validate.main([*args, "--report-dir", str(reports)]) == 0
     pinned = [*args, "--reference-manifest", str(reports / "manifest.json")]
@@ -158,15 +158,15 @@ def test_reference_version_pin(tmp_path):
 
 
 def test_empty_broken_and_overlapping_input(tmp_path, capsys):
-    assert validate.main([str(tmp_path), "newspapers-collectie", "--merge"]) == 2
+    assert validate.main([str(tmp_path), "kranten-collectie", "--merge"]) == 2
     broken = tmp_path / "broken.ttl"
     broken.write_text("not Turtle")
-    assert validate.main([str(tmp_path), "newspapers", "--stages"]) == 2
+    assert validate.main([str(tmp_path), "kranten", "--stages"]) == 2
     assert broken.name in capsys.readouterr().err
-    assert validate.main([str(PILOT), "newspapers-integraal",
+    assert validate.main([str(PILOT), "kranten-integraal",
                           "--references", str(PILOT / "thesauri.ttl")]) == 2
 
 
 def test_missing_import_is_not_silently_skipped(monkeypatch):
     monkeypatch.delitem(validate.IMPORT_MAP, "https://data.razu.nl/def/ldto-shacl/newspapers-model")
-    assert validate.main([str(PILOT / "records.ttl"), "newspapers"]) == 2
+    assert validate.main([str(PILOT / "records.ttl"), "kranten"]) == 2

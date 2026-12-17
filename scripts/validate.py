@@ -37,11 +37,11 @@ IMPORT_MAP = {
     "https://data.razu.nl/def/ldto-shacl/bouwdossiers-koppelingen": "collections/bouwdossiers/koppelingen.ttl",
     "https://data.razu.nl/def/ldto-shacl/thesauri-locatie-basis": "thesauri/ldto-thesauri-locatie-basis.ttl",
     "https://data.razu.nl/def/ldto-shacl/plus": "ldto-core.ttl",  # plus is opgeheven; verwees naar core
-    "https://data.razu.nl/def/ldto-shacl/newspapers": "ldto-newspapers.ttl",
-    "https://data.razu.nl/def/ldto-shacl/newspapers-collectie": "ldto-newspapers-collectie.ttl",
-    "https://data.razu.nl/def/ldto-shacl/newspapers-model": "collections/newspapers/model.ttl",
-    "https://data.razu.nl/def/ldto-shacl/newspapers-relaties": "collections/newspapers/relaties.ttl",
-    "https://data.razu.nl/def/ldto-shacl/newspapers-referenties": "collections/newspapers/koppelingen.ttl",
+    "https://data.razu.nl/def/ldto-shacl/newspapers": "ldto-kranten.ttl",
+    "https://data.razu.nl/def/ldto-shacl/newspapers-collectie": "ldto-kranten-collectie.ttl",
+    "https://data.razu.nl/def/ldto-shacl/newspapers-model": "collections/kranten/model.ttl",
+    "https://data.razu.nl/def/ldto-shacl/newspapers-relaties": "collections/kranten/relaties.ttl",
+    "https://data.razu.nl/def/ldto-shacl/newspapers-referenties": "collections/kranten/koppelingen.ttl",
     "https://data.razu.nl/def/ldto-shacl/thesauri-plaats": "thesauri/ldto-thesauri-plaats.ttl",
     "https://data.razu.nl/def/ldto-shacl/bouwdossiers": "ldto-bouwdossiers.ttl",
     "https://data.razu.nl/def/ldto-shacl/bouwdossiers-collectie": "ldto-bouwdossiers-collectie.ttl",
@@ -56,9 +56,16 @@ IMPORT_MAP = {
 }
 
 
+def profile_name(name: str) -> str:
+    """Keep existing CLI commands working after the Dutch filename migration."""
+    if name in ("newspapers", "newspapers-collectie", "newspapers-integraal"):
+        return name.replace("newspapers", "kranten", 1)
+    return name
+
+
 def find_shapes_file(shapes_type: str) -> Path:
     """Locate the shapes file for a variant, searching shacl/ recursively."""
-    matches = sorted(SHACL_DIR.rglob(f"ldto-{shapes_type}.ttl"))
+    matches = sorted(SHACL_DIR.rglob(f"ldto-{profile_name(shapes_type)}.ttl"))
     if not matches:
         raise ValueError(
             f"SHACL shapes file not found for variant '{shapes_type}': "
@@ -493,18 +500,18 @@ def check_sources(records, references):
     """A record must not supply missing list membership or enrich a managed entry."""
     for predicate in (SKOS.inScheme, SKOS.member):
         if (None, predicate, None) in records:
-            raise ValueError(f"List statements ({predicate}) belong in --references, not in records")
+            raise ValueError(f"Lever {predicate} aan via --thesauri, niet in de RDF-bestanden van de collectie.")
     for subject in set(references.subjects()):
         if isinstance(subject, URIRef) and (subject, None, None) in records:
             if any(triple not in references for triple in records.triples((subject, None, None))):
-                raise ValueError(f"Record adds data to managed entry <{subject}>")
+                raise ValueError(f"De collectie voegt gegevens toe aan het beheerde begrip <{subject}>.")
 
 
 def run_validation(args, manifest):
     files = input_files(args.input_path)
     refs = sorted({p for root in args.references for p in input_files(root)})
     if {p.resolve() for p in files} & {p.resolve() for p in refs}:
-        raise ValueError("Records and --references must be separate inputs")
+        raise ValueError("Lever de RDF-bestanden van de collectie en de thesauri afzonderlijk aan.")
 
     profile = args.shapes_variant
     shapes = {}
@@ -560,23 +567,23 @@ def run_validation(args, manifest):
         if status:
             return status
         records += references
-    return check(records, "C: collection + references" if refs else "Merged records", profile)
+    return check(records, "C: collection + references" if refs else "Samengevoegde RDF-bestanden", profile)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Validate RDF files against SHACL shapes.")
     parser.add_argument("input_path", type=Path, help="RDF file or directory to validate")
-    parser.add_argument("shapes_variant", nargs="?", default="core", help="Shapes variant (default: core)")
+    parser.add_argument("shapes_variant", type=profile_name, nargs="?", default="core", help="Shapes variant (default: core)")
     parser.add_argument("--check-resolvable", action="store_true", help="Check if external URIs are resolvable")
     parser.add_argument("--ignore-pattern", action="append", help="Substring patterns to ignore when checking resolvability (can be used multiple times)")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--merge", action="store_true", help="Validate all records as one graph")
-    mode.add_argument("--stages", action="store_true", help="Run record and collection profiles, then integral if references are supplied")
+    mode.add_argument("--merge", action="store_true", help="Valideer de RDF-bestanden samen als één graaf")
+    mode.add_argument("--stages", action="store_true", help="Valideer elk RDF-bestand afzonderlijk, daarna de collectie in samenhang en met --thesauri ook integraal")
     parser.add_argument("--thesauri", "--references", dest="references", type=Path, action="append",
                         default=[], help="Managed thesaurus file or directory, implies merging (repeatable)")
     parser.add_argument("--reference-manifest", type=Path, help="Require the same reference contents as a previous manifest.json")
     parser.add_argument("--report-dir", type=Path, help="New directory for RDF reports and a JSON manifest with SHA-256 versions")
-    parser.add_argument("--format", choices=["turtle", "json-ld"], default=None, help="Force record format (not reference format)")
+    parser.add_argument("--format", choices=["turtle", "json-ld"], default=None, help="Kies het RDF-formaat voor de collectie, niet voor de thesauri")
     parser.add_argument("--verbose", action="store_true", help="Print the full pySHACL report instead of a compact summary")
     parser.add_argument("--summary", action="store_true", help="Group identical results: show a count plus one example per group")
     parser.add_argument("--no-warnings", action="store_true", help="Hide sh:Warning results (only show violations)")

@@ -20,7 +20,7 @@ TESTS_ROOT = Path(__file__).parent
 def iter_data_files(expectation: str):
     """Yield (data_file, shapes_type) pairs for tests/<shapes_type>/<expectation>/.
 
-    - <shapes_type>  -> name of the SHACL profile (e.g. core, newspapers, all)
+    - <shapes_type>  -> name of the SHACL profile (e.g. core, kranten, all)
     - <expectation>  -> 'valid', 'invalid' or 'warning'
     """
     for shapes_dir in TESTS_ROOT.iterdir():
@@ -119,7 +119,7 @@ EXAMPLES_DIR = PROJECT_ROOT / "examples"
 
 # Examples are validated against the profile of their collection.
 EXAMPLE_PROFILES = {
-    "kranten": "newspapers",
+    "kranten": "kranten",
     "bouwdossiers": "bouwdossiers",
     "thesauri": "thesauri",
 }
@@ -137,7 +137,7 @@ def test_examples_conform_to_their_profile():
 
         profile = EXAMPLE_PROFILES.get(example_file.parent.name, "core")
         if example_file.parent == PILOT:
-            profile = "newspapers-collectie" if example_file.name == "records.ttl" else "thesauri"
+            profile = "kranten-collectie" if example_file.name == "records.ttl" else "thesauri"
         status = validate_rdf(str(example_file), profile)
         assert status == 0, (
             f"Expected example {example_file} to conform to '{profile}' profile, "
@@ -369,7 +369,7 @@ def test_component_only_allowed_in_core():
     component = URIRef("https://data.razu.nl/id/aggregatieniveau/2cb05e4bb7830be982f0922fed86b4cd")
     data.set((subject, LDTO.aggregatieniveau, component))
     assert conforms_to(data, "core")
-    for profile in ("newspapers", "bouwdossiers", "newspapers-integraal", "bouwdossiers-integraal"):
+    for profile in ("kranten", "bouwdossiers", "kranten-integraal", "bouwdossiers-integraal"):
         assert not conforms_to(data, profile), profile
 
 
@@ -445,13 +445,13 @@ def test_newspaper_can_cover_a_region_but_requires_its_description_when_merged()
     region = places.value(predicate=SCHEMA.name, object=Literal("Bommelerwaard", lang="nl"))
     serie = next(data.subjects(LDTO.dekkingInRuimte))
     data.set((serie, LDTO.dekkingInRuimte, region))
-    assert conforms_to(data, "newspapers")
-    assert not conforms_to(data, "newspapers-integraal")
+    assert conforms_to(data, "kranten")
+    assert not conforms_to(data, "kranten-integraal")
     for triple in places.triples((region, None, None)):
         data.add(triple)
     geometry = places.value(region, GEO.hasGeometry)
     data += places.triples((geometry, None, None))
-    assert conforms_to(data, "newspapers-integraal")
+    assert conforms_to(data, "kranten-integraal")
 
 
 @pytest.fixture
@@ -475,7 +475,7 @@ def test_exactly_two_restrictions_only_for_newspapers(records, count):
         for pred, obj in list(records.predicate_objects(restriction)):
             records.add((extra, pred, obj))
     assert conforms_to(records, "core")
-    assert not conforms_to(records, "newspapers")
+    assert not conforms_to(records, "kranten")
 
 
 @pytest.mark.parametrize("defect", [
@@ -508,7 +508,7 @@ def test_invalid_newspaper_record(records, defect):
         records.add((archive, LDTO.isOnderdeelVan, serie))
     else:
         records.set((archive, LDTO.aggregatieniveau, URIRef("https://data.razu.nl/id/aggregatieniveau/other")))
-    assert not conforms_to(records, "newspapers")
+    assert not conforms_to(records, "kranten")
 
 
 @pytest.mark.parametrize("defect", [
@@ -549,8 +549,8 @@ def test_only_collection_detects_broken_relationships(records, defect):
             records.add((DEMO.second, pred, obj))
     else:
         records.set((ALTO, LDTO.naam, Literal("pagina-1.xml")))
-    assert conforms_to(records, "newspapers")
-    assert not conforms_to(records, "newspapers-collectie")
+    assert conforms_to(records, "kranten")
+    assert not conforms_to(records, "kranten-collectie")
 
 
 def test_multiple_images_no_volume_and_external_lists(records):
@@ -559,10 +559,10 @@ def test_multiple_images_no_volume_and_external_lists(records):
     records.remove((volume, None, None))
     for pred, obj in list(records.predicate_objects(IMAGE)):
         records.add((DEMO.extra, pred, obj))
-    assert conforms_to(records, "newspapers-collectie")
-    assert not conforms_to(records, "newspapers-integraal")
+    assert conforms_to(records, "kranten-collectie")
+    assert not conforms_to(records, "kranten-integraal")
     records.parse(PILOT / "thesauri.ttl")
-    assert conforms_to(records, "newspapers-integraal")
+    assert conforms_to(records, "kranten-integraal")
 
 
 @pytest.mark.parametrize("defect", [
@@ -591,5 +591,5 @@ def test_only_integral_profile_detects_invalid_references(records, defect):
         records.remove((first, SKOS.member, member))
     else:
         records.remove((first, RDF.type, SKOS.Collection))
-    assert conforms_to(records, "newspapers-collectie")
-    assert not conforms_to(records, "newspapers-integraal")
+    assert conforms_to(records, "kranten-collectie")
+    assert not conforms_to(records, "kranten-integraal")

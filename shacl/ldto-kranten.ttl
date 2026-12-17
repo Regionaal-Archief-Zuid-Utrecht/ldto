@@ -5,5 +5,5 @@
 
 ldto_sh:newspapers a owl:Ontology ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:label "Kranten: afzonderlijke records"@nl ;
+    rdfs:label "Kranten: afzonderlijke RDF-bestanden"@nl ;
     owl:imports ldto_sh:core, ldto_sh:newspapers-model .
