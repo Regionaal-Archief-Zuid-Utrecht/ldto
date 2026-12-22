@@ -103,6 +103,7 @@ def test_dossier_collection_phase(pages):
 def test_municipal_delivery_guide(pages):
     guide = pages[document.DOCS / "bouwdossiers/aanleverspecificatie.md"]
     assert "Concept voor gemeenten" in guide
+    assert "README.md" not in guide
     assert "| Dossiernummer of ander kenmerk | Nodig |" in guide
     assert "| Betrokkenen | Aanvullend |" in guide
     assert "| Rol bij het dossier | Nodig |" in guide

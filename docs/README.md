@@ -1,8 +1,10 @@
 # Informatiemodellen RAZU
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:31:33 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:43:42 UTC. Wijzig de bron, niet dit bestand.
 
-Begin bij de collectie die je wilt beschrijven. De **LDTO-kern** bevat de gedeelde eisen. Een **collectiemodel** vult die aan. Een **thesaurus** beschrijft de begrippen waarnaar de RDF-bestanden van de collectie via URI’s verwijzen.
+Deze modeldocumentatie is bedoeld voor iedereen die meewerkt aan de ontwikkeling en het beheer van het RAZU e-depot en de informatiemodellen.
+
+De **LDTO-kern** bevat de gedeelde eisen. Een **collectiemodel** vult die aan. Een **thesaurus** beschrijft de begrippen waarnaar de RDF-bestanden van de collectie via URI’s verwijzen.
 
 Nieuw bij LDTO? Lees [van MDTO naar LDTO](../def/README.md) of volg [één krantentitel van RDF-bestand naar thesaurus](core/README.md#aggregatieniveau).
 
@@ -13,7 +15,7 @@ Nieuw bij LDTO? Lees [van MDTO naar LDTO](../def/README.md) of volg [één krant
 | [Kranten](kranten/README.md) | [SVG](kranten/model.svg) | [Voorbeeld](../examples/kranten/README.md) |
 | [Bouwdossiers](bouwdossiers/README.md) | [SVG](bouwdossiers/model.svg) | [Voorbeeld](../examples/bouwdossiers/README.md) |
 
-**Voor gemeenten:** [Aanleverspecificatie bouwdossiers (concept)](bouwdossiers/aanleverspecificatie.md)
+**Voor het gesprek met een gemeente:** [Aanleverspecificatie bouwdossiers (concept)](bouwdossiers/aanleverspecificatie.md)
 
 De kern is ook zelfstandig te gebruiken:
 

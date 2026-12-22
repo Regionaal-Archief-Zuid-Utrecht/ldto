@@ -159,10 +159,15 @@ komen uit SHACL en de LDTO-ontologie.
 
 ### Aanleverspecificaties voor gemeenten
 
-De [aanleverspecificatie voor bouwdossiers](docs/bouwdossiers/aanleverspecificatie.md)
-helpt gemeenten inventariseren welke gegevens ze hebben. Een gegeven dat het
-e-depot nodig heeft, hoeft de gemeente niet altijd zelf te leveren. Wie het
-gegeven aanlevert, afleidt of aanvult, is een overdrachtsafspraak.
+De README’s ondersteunen de ontwikkeling en het beheer van het e-depot en de
+informatiemodellen. Een aanleverspecificatie moet juist **zonder die README’s**
+te gebruiken zijn. In de [aanleverspecificatie voor bouwdossiers](docs/bouwdossiers/aanleverspecificatie.md)
+staan daarom herkenbare gegevens en voorbeelden in plaats van technische veldnamen.
+
+Een RAZU-adviseur en de gemeente brengen samen in kaart welke bronvelden bij
+welke gegevens in de aanleverspecificatie horen. Zo ontstaat de mapping naar
+het LDTO-model. Welke velden een gemeente gebruikt en wie ontbrekende gegevens
+aanvult, leggen ze per overdracht vast, niet als algemene eisen in het model.
 
 De [tekst voor gemeenten](scripts/bouwdossiers.aanlevering.md.in) bepaalt de
 selectie, volgorde, toelichting en voorbeelden. De documentgenerator vult

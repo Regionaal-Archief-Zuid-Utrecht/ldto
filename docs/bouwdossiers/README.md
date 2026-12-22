@@ -1,10 +1,10 @@
 # Bouwdossiers
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:31:32 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:43:42 UTC. Wijzig de bron, niet dit bestand.
 
 [Alle modellen en werkwijze](../README.md) · [Voorbeeld](../../examples/bouwdossiers/README.md) · [Diagram openen](model.svg)
 
-**Voor gemeenten:** [Aanleverspecificatie (concept)](aanleverspecificatie.md)
+**Voor het gesprek met een gemeente:** gebruik de [aanleverspecificatie (concept)](aanleverspecificatie.md) om samen de gemeentelijke bronvelden aan dit model te koppelen. De specificatie is los van deze pagina te gebruiken.
 
 ## Welk diagram kies je?
 

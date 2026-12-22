@@ -85,7 +85,9 @@ def diagram_guide(model=None):
 
 def overview():
     lines = ["# Informatiemodellen RAZU", "", header(), "",
-             "Begin bij de collectie die je wilt beschrijven. De **LDTO-kern** bevat de gedeelde "
+             "Deze modeldocumentatie is bedoeld voor iedereen die meewerkt aan de ontwikkeling "
+             "en het beheer van het RAZU e-depot en de informatiemodellen.", "",
+             "De **LDTO-kern** bevat de gedeelde "
              "eisen. Een **collectiemodel** vult die aan. Een **thesaurus** beschrijft de "
              "begrippen waarnaar de RDF-bestanden van de collectie via URI’s verwijzen.", "",
              "Nieuw bij LDTO? Lees [van MDTO naar LDTO](../def/README.md) of volg "
@@ -107,7 +109,7 @@ def overview():
             lines += [""]
             for name, (title, _) in MODELS.items():
                 if delivery_template(name).exists():
-                    lines += [f"**Voor gemeenten:** [Aanleverspecificatie {title.lower()} "
+                    lines += [f"**Voor het gesprek met een gemeente:** [Aanleverspecificatie {title.lower()} "
                               f"(concept)]({draw.MODEL_DIRS[name]}/aanleverspecificatie.md)", ""]
             lines += ["De kern is ook zelfstandig te gebruiken:", ""]
     lines += ["", "## Valideren in drie stappen", "",
@@ -215,7 +217,7 @@ def delivery_page(graph, template):
     body = re.sub(r"\{\{([^{}\n]+)\}\}", lambda m: delivery_requirement(graph, m[1]), body)
     if "{{" in body or "}}" in body:
         raise ValueError(f"Ongeldig aanleverveld in {template}")
-    return f"{title}\n\n{header()}\n{body}"
+    return f"{title}\n{body.rstrip()}\n\n---\n\nAutomatisch gegenereerd door scripts/document.py op {timestamp()}.\n"
 
 
 class Document:
@@ -504,7 +506,10 @@ class Document:
         lines = [f"# {title}", "", header(), "", f"[Alle modellen en werkwijze]({index}){parent} · "
                  f"[Voorbeeld]({relative(ROOT / example, self.directory)}) · [Diagram openen](model.svg)", ""]
         if delivery_template(self.model).exists():
-            lines += ["**Voor gemeenten:** [Aanleverspecificatie (concept)](aanleverspecificatie.md)", ""]
+            lines += ["**Voor het gesprek met een gemeente:** gebruik de "
+                      "[aanleverspecificatie (concept)](aanleverspecificatie.md) om samen de "
+                      "gemeentelijke bronvelden aan dit model te koppelen. "
+                      "De specificatie is los van deze pagina te gebruiken.", ""]
         if self.model == "core":
             lines += self.aggregation_example() + ["## Klassendiagram", ""]
         if self.model in draw.COLLECTIONS:

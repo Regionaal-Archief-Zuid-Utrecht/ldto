@@ -4,6 +4,11 @@ Deze instructies gelden voor de hele repository van het RAZU e-depot.
 Schrijf toelichtingen, validatiemeldingen en modeldocumentatie in het Nederlands.
 Volg in Python de bestaande stijl. Gebruik **thesaurus** en **thesauri**. Spreek van **RDF-bestanden** voor de metadata van een collectie. Onderscheid die van de bestanden die ze beschrijven.
 
+Schrijf README’s voor iedereen die het e-depot en de modellen ontwikkelt en
+beheert. Maak aanleverspecificaties zelfstandig leesbaar voor gemeenten en
+RAZU-adviseurs, zonder technische voorkennis of verwijzingen naar de README’s.
+Houd afspraken per overdracht gescheiden van de algemene modeleisen.
+
 ## Begin bij de bron
 
 1. Bekijk `git status --short`. Behoud bestaande wijzigingen en beperk de

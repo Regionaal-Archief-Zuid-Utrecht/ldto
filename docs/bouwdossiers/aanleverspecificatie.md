@@ -1,17 +1,16 @@
 # Bouwdossiers overdragen aan het RAZU
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:31:32 UTC. Wijzig de bron, niet dit bestand.
-
 **Concept voor gemeenten · Aanleverspecificatie**
 
-Welke gegevens kunt u uit uw vergunningensysteem, inventaris of mappenstructuur
-halen? Gebruik deze lijst om dat na te gaan. Bespreek met het RAZU wat ontbreekt
-en welke gegevens bij de verwerking kunnen worden aangevuld. U hoeft voor deze
-inventarisatie geen gegevens over te typen of naar een nieuw formaat om te zetten.
+Welke gegevens over uw bouwdossiers zijn al beschikbaar en waar vindt u die
+terug? Gebruik dit document samen met een adviseur van het Regionaal Archief
+Zuid-Utrecht (RAZU). Vergelijk de lijst met een dossier in uw vergunningensysteem,
+inventaris of mappenstructuur. U hoeft vooraf geen gegevens over te typen of
+naar een nieuw formaat om te zetten.
 
 **Zo leest u de tabellen.** De kolom *In het e-depot* geeft aan welke gegevens
 uiteindelijk nodig zijn. Dat is geen afspraak over wie ze aanlevert.
-*Aanvullend* betekent dat het model het gegeven niet verplicht stelt.
+*Aanvullend* betekent dat het gegeven niet verplicht is voor het e-depot.
 De voorbeelden zijn fictief. Ze schrijven geen bestandsnamen of nummering voor.
 
 ## Begin met één dossier
@@ -157,7 +156,27 @@ overdracht kunnen worden berekend.
 | Berekeningsmethode | Nodig per controlegetal | Bijvoorbeeld SHA-256 |
 | Datum van berekening | Nodig per controlegetal | De datum waarop het controlegetal is gemaakt |
 
-## Voor het overleg met het RAZU
+## Werkblad voor het gesprek met het RAZU
+
+Noteer per gegeven waar u het terugvindt en wat er nog mee moet gebeuren.
+De namen in uw systeem mogen anders zijn dan de namen in deze lijst.
+Controleer samen of de **betekenis** overeenkomt. Zo is de datum waarop
+een tekening is gescand niet noodzakelijk de datum van de tekening.
+
+Onderstaande regels zijn voorbeelden, geen gemaakte afspraken. Gebruik een
+eigen kopie voor de afspraken met het RAZU. Noteer veldnamen, geen
+persoonsgegevens of besloten adressen.
+
+| Gegeven uit de lijst | Waar staat het bij de gemeente? | Wat spreken we af? | Wie doet dit? |
+| --- | --- | --- | --- |
+| Dossiernummer | Vergunningensysteem, veld `Zaaknummer` | Controleren of elke zaak overeenkomt met één bouwdossier | Gemeente en RAZU |
+| Oorspronkelijke bestandsnaam | Documentenlijst, kolom `Bestandsnaam` | Nagaan of de export de oorspronkelijke naam behoudt | Gemeente |
+| Geografische ligging | Niet in de export | Onderzoeken of die uit het historische adres is af te leiden | RAZU |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+
+### Afronding van het gesprek
 
 - [ ] Is per bestand te achterhalen bij welk stuk en dossier het hoort?
 - [ ] Welke gegevens ontbreken of staan alleen in de stukken zelf?
@@ -166,6 +185,6 @@ overdracht kunnen worden berekend.
 - [ ] Wie verzorgt de adreskoppelingen, geografische ligging en technische bestandsgegevens?
 - [ ] In welk formaat en via welk kanaal vindt de overdracht plaats?
 
-Deze lijst is bedoeld voor de voorbereiding van de overdracht. De volledige
-[technische modelbeschrijving](README.md) bevat ook de eisen voor de verwerking
-in het e-depot.
+---
+
+Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:43:42 UTC.

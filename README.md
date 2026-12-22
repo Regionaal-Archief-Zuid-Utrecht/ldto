@@ -21,6 +21,10 @@ documentatie van de informatiemodellen.**
 
 ## Documentatie
 
+De README’s in deze repository zijn bedoeld voor iedereen die meewerkt aan
+de ontwikkeling en het beheer van het RAZU e-depot en de onderliggende
+informatiemodellen.
+
 Omdat SHACL-bestanden voor mensen niet altijd gemakkelijk leesbaar zijn,
 genereren we daaruit automatisch tekstuele beschrijvingen (Markdown) en
 klassendiagrammen (SVG). We beheren de informatiemodellen en de bijbehorende
@@ -28,9 +32,16 @@ documentatie bij de bron: in de SHACL-bestanden en de [LDTO-ontologie](def/READM
 Zo voorkomen we dat de documentatie en de formele specificatie van elkaar afwijken.
 
 - [Architectuur](ARCHITECTUUR.md) — lees wat de modellen delen, waarin ze verschillen en hoe we de validatie per collectie opbouwen.
-- [Aanleverspecificatie bouwdossiers (concept)](docs/bouwdossiers/aanleverspecificatie.md) — inventariseer als gemeente welke gegevens u kunt aanleveren.
 - [Modeldocumentatie](docs/README.md) — bekijk de eisen, klassendiagrammen en voorbeelden per informatiesoort.
 - [Formele specificaties](shacl/) — raadpleeg de SHACL-bestanden voor de LDTO-kern, collecties en thesauri.
+
+### In gesprek met een gemeente
+
+Een RAZU-adviseur kan de [aanleverspecificatie voor bouwdossiers (concept)](docs/bouwdossiers/aanleverspecificatie.md)
+afzonderlijk meenemen naar een gemeente. Aan de hand van een voorbeelddossier
+bespreken ze welke velden in het gemeentelijke systeem overeenkomen met de
+gegevens in het LDTO-model. De gemeente heeft daarvoor de technische
+documentatie niet nodig.
 
 ## Installatie
 
