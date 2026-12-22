@@ -203,6 +203,16 @@ Zie de [voorbeelden van beide actorvarianten](examples/bouwdossiers/README.md).
 
 #### Gebruiksbeperkingen bij bouwdossiers
 
+Bij de overdracht vragen we afzonderlijk naar beperkingen op grond van de
+Auteurswet, de AVG en de Archiefwet. Per beperking moet duidelijk zijn of
+die geldt voor het hele Dossier of voor specifieke Archiefstukken. De
+aanleverspecificatie vraagt ook naar de grond, voorwaarden en termijn.
+
+De automatische controles dekken deze uitvraag nog niet volledig. De SHACL
+staat beperkingen op dossierniveau toe, maar vereist daar geen minimum.
+Een beperking bij het Dossier vervangt de vastlegging per Archiefstuk niet.
+Voor de AVG ontbreekt nog een afzonderlijke categorie in de thesaurus.
+
 Ieder Archiefstuk vermeldt minstens één status voor Auteursrecht en minstens
 één voor Openbaarheid (Archiefwet). Er is geen bovengrens. De twee collecties
 zijn [gedeeld met kranten](shacl/common/ldto-gebruiksbeperkingen.ttl), de

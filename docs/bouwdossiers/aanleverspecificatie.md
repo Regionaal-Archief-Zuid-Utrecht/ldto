@@ -47,6 +47,10 @@ serie horen de dossiers rechtstreeks bij het archief.
 
 ## 2. Per bouwdossier
 
+Gelden er beperkingen voor het hele dossier? Vermeld die dan bij het
+dossiernummer, ook als uw systeem ze niet per archiefstuk vastlegt.
+Gebruik hiervoor onderdeel 6 en het werkblad voor beperkingen.
+
 | Gegeven | In het e-depot | Voorbeeld of uitleg |
 | --- | --- | --- |
 | Dossiernummer of ander kenmerk | Nodig | BV-1982-42. Behoud ook eventuele voorloopnullen. |
@@ -123,19 +127,43 @@ Vermeld welke digitale bestanden samen dat stuk vormen.
 | Datering of periode | Nodig | 1982, met de betekenis van de datering |
 | Eigen kenmerk | Aanvullend | 02 in de stukkenlijst van BV-1982-42 |
 | Omschrijving | Aanvullend | Gewijzigde versie |
-| Status van het gebruik | Nodig (minimaal 2) | Zie onderdeel 6 |
+| Status van het gebruik | Nodig (minimaal 2) | Vermeld ook welke beperkingen specifiek voor dit stuk gelden. Zie onderdeel 6. |
 
-## 6. Openbaarheid en auteursrecht per archiefstuk
+## 6. Beperkingen voor het dossier en voor afzonderlijke archiefstukken
 
-Wie mag het stuk inzien? En wie mag het gebruiken of publiceren? Beantwoord
-beide vragen per stuk. Een algemene vermelding bij het dossier volstaat niet.
-Vermeld ook uitdrukkelijk als er geen beperkingen gelden. Neem de vastgestelde
-status over; laat een onbekende status niet doorgaan voor ‘geen beperking’.
+Bespreek voor **het hele dossier** en voor **elk afzonderlijk archiefstuk**
+welke beperkingen gelden. Onderscheid daarbij drie vragen. Er kunnen meerdere
+beperkingen tegelijk gelden.
 
-| Gegeven | In het e-depot | Voorbeeld of uitleg |
+| Wettelijke grondslag | Wat willen we weten? |
+| --- | --- |
+| Auteurswet | Welke beperkingen gelden voor het kopiëren of publiceren van bijvoorbeeld een bouwtekening? |
+| Algemene verordening gegevensbescherming (AVG) | Welke persoonsgegevens vragen om bescherming en wat betekent dat voor het verwerken of delen ervan? Noem het soort gegevens, niet de persoonsgegevens zelf. |
+| Archiefwet | Is de openbaarheid beperkt? Zo ja, op welke grond, voor welke periode en onder welke voorwaarden is inzage mogelijk? |
+
+**Geef per beperking aan waarop die van toepassing is.** Vermeld het
+dossiernummer en, als de beperking alleen bepaalde stukken betreft, ook
+de kenmerken van die stukken. Noteer de grond, de gevolgen voor gebruik of
+inzage en de termijn voor zover bekend. Vermeld eventuele uitzonderingen.
+Is nog niet vastgesteld of een beperking geldt? Noteer dan ‘nog te beoordelen’
+in het werkblad, niet ‘geen beperking’.
+
+Voorbeeld: als voor publicatie van tekening 02 toestemming nodig is, vermeld
+dan dossier BV-1982-42 én stuk 02. Daaruit volgt niet dat diezelfde voorwaarde
+ook voor vergunning 01 geldt.
+
+**Wat leggen we in het e-depot vast?** Voor elk archiefstuk leggen we de
+status van het auteursrecht en de openbaarheid vast, ook als er geen beperking
+geldt. Een algemene vermelding bij het dossier vervangt die vastlegging niet.
+Bespreek daarnaast altijd de AVG. Een openbaarheidsbeperking ter bescherming
+van de persoonlijke levenssfeer is niet hetzelfde als een beoordeling op grond
+van de AVG.
+
+| Gegeven per archiefstuk | In het e-depot | Voorbeeld of uitleg |
 | --- | --- | --- |
 | Openbaarheid volgens de Archiefwet | Nodig | Bijvoorbeeld ‘Geen openbaarheidsbeperkingen’ of ‘Eerbiediging persoonlijke levenssfeer’ |
 | Auteursrecht | Nodig | Bijvoorbeeld ‘Geen toestemming nodig’ of ‘Beperkt gebruik - Rechten onbekend’ |
+| Bescherming van persoonsgegevens (AVG) | Afzonderlijk bespreken | Geef aan welke gegevens bescherming vragen. Het e-depot controleert dit nog niet automatisch. |
 | Einddatum | Aanvullend | Indien vastgesteld, per beperking |
 | Looptijd | Aanvullend | Neem de vastgelegde duur over als die bekend is. |
 
@@ -171,20 +199,33 @@ persoonsgegevens of besloten adressen.
 | --- | --- | --- | --- |
 | Dossiernummer | Vergunningensysteem, veld `Zaaknummer` | Controleren of elke zaak overeenkomt met één bouwdossier | Gemeente en RAZU |
 | Oorspronkelijke bestandsnaam | Documentenlijst, kolom `Bestandsnaam` | Nagaan of de export de oorspronkelijke naam behoudt | Gemeente |
+| Beperkingen | Dossierkaart en toegangsinstellingen per stuk | Nagaan of de export ook uitzonderingen per archiefstuk bevat | Gemeente en RAZU |
 | Geografische ligging | Niet in de export | Onderzoeken of die uit het historische adres is af te leiden | RAZU |
 |  |  |  |  |
 |  |  |  |  |
 |  |  |  |  |
 
+### Werkblad voor beperkingen
+
+Gebruik één regel per grondslag en per dossier of archiefstuk waarop de
+beperking betrekking heeft. Neem geen besloten gegevens over in dit werkblad.
+
+| Dossiernummer | Hele dossier of kenmerk van het stuk | Wet en grond | Wat is beperkt? Welke voorwaarden gelden? | Einddatum of looptijd | Nog uit te zoeken door |
+| --- | --- | --- | --- | --- | --- |
+|  |  | Auteurswet |  |  |  |
+|  |  | AVG |  |  |  |
+|  |  | Archiefwet |  |  |  |
+
 ### Afronding van het gesprek
 
 - [ ] Is per bestand te achterhalen bij welk stuk en dossier het hoort?
 - [ ] Welke gegevens ontbreken of staan alleen in de stukken zelf?
-- [ ] Is per stuk duidelijk wat openbaar is en welk gebruik is toegestaan?
+- [ ] Zijn de Auteurswet, de AVG en de Archiefwet afzonderlijk besproken?
+- [ ] Is per beperking duidelijk of die voor het hele dossier geldt of alleen voor bepaalde archiefstukken?
 - [ ] Welke gegevens moeten afzonderlijk en beveiligd worden overgedragen?
 - [ ] Wie verzorgt de adreskoppelingen, geografische ligging en technische bestandsgegevens?
 - [ ] In welk formaat en via welk kanaal vindt de overdracht plaats?
 
 ---
 
-Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:43:42 UTC.
+Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:53:43 UTC.

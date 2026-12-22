@@ -1,6 +1,6 @@
 # Publicatiethesaurus
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:43:42 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:53:43 UTC. Wijzig de bron, niet dit bestand.
 
 [Alle modellen en werkwijze](../../README.md) · [Thesauri](../README.md) · [Voorbeeld](../../../tests/thesauri/valid/newspaper.ttl) · [Diagram openen](model.svg)
 

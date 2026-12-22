@@ -1,6 +1,6 @@
 # Informatiemodellen RAZU
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:43:42 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:53:43 UTC. Wijzig de bron, niet dit bestand.
 
 Deze modeldocumentatie is bedoeld voor iedereen die meewerkt aan de ontwikkeling en het beheer van het RAZU e-depot en de informatiemodellen.
 
