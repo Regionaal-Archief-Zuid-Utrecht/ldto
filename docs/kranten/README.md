@@ -1,6 +1,6 @@
 # Kranten
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:00:52 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:31:32 UTC. Wijzig de bron, niet dit bestand.
 
 [Alle modellen en werkwijze](../README.md) · [Voorbeeld](../../examples/kranten/README.md) · [Diagram openen](model.svg)
 

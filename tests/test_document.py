@@ -4,6 +4,7 @@ from xml.etree import ElementTree
 from pathlib import Path
 
 import pytest
+from rdflib import Literal, SH
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -97,6 +98,31 @@ def test_dossier_collection_phase(pages):
     assert "[Archief](#archiefshape) of [Serie](#serieshape)" in page
     assert "`schema:address` | A, C | [1] | [schema:PostalAddress]" in page
     assert "../thesauri/adressen/README.md#adresshape" in page
+
+
+def test_municipal_delivery_guide(pages):
+    guide = pages[document.DOCS / "bouwdossiers/aanleverspecificatie.md"]
+    assert "Concept voor gemeenten" in guide
+    assert "| Dossiernummer of ander kenmerk | Nodig |" in guide
+    assert "| Betrokkenen | Aanvullend |" in guide
+    assert "| Rol bij het dossier | Nodig |" in guide
+    assert "| Status van het gebruik | Nodig (minimaal 2) |" in guide
+    assert "| Openbaarheid volgens de Archiefwet | Nodig |" in guide
+    assert "| Auteursrecht | Nodig |" in guide
+    assert "{{" not in guide and "ldto:" not in guide
+
+
+def test_delivery_guide_follows_profile_changes():
+    graph = draw.merged_shapes_graph("bouwdossiers-integraal")
+    template = document.delivery_template("bouwdossiers")
+    category = next(graph.subjects(SH.qualifiedValueShape, document.SHAPES.AuteursrechtShape))
+    graph.set((category, SH.qualifiedMinCount, Literal(2)))
+    guide = document.delivery_page(graph, template)
+    assert "| Auteursrecht | Nodig (minimaal 2) |" in guide
+    assert "| Openbaarheid volgens de Archiefwet | Nodig |" in guide
+    graph.remove((None, SH.path, document.LDTO.dekkingInRuimte))
+    with pytest.raises(ValueError, match="DossierShape ldto:dekkingInRuimte"):
+        document.delivery_page(graph, template)
 
 
 @pytest.mark.parametrize("variant", draw.VARIANTS)

@@ -157,6 +157,21 @@ naar voorbeelden en onderscheiden verboden van waarschuwingen. De fase volgt
 uit de eerste import van de module die een regel toevoegt. De beschrijvingen
 komen uit SHACL en de LDTO-ontologie.
 
+### Aanleverspecificaties voor gemeenten
+
+De [aanleverspecificatie voor bouwdossiers](docs/bouwdossiers/aanleverspecificatie.md)
+helpt gemeenten inventariseren welke gegevens ze hebben. Een gegeven dat het
+e-depot nodig heeft, hoeft de gemeente niet altijd zelf te leveren. Wie het
+gegeven aanlevert, afleidt of aanvult, is een overdrachtsafspraak.
+
+De [tekst voor gemeenten](scripts/bouwdossiers.aanlevering.md.in) bepaalt de
+selectie, volgorde, toelichting en voorbeelden. De documentgenerator vult
+de kolom *In het e-depot* in vanuit het integrale profiel. Zo verwijst
+`{{DossierShape ldto:identificatie}}` naar het kenmerk op dossierniveau.
+Een derde term, zoals `AuteursrechtShape`, selecteert het minimum voor die
+categorie. Ontbreekt een gekoppelde regel, dan stopt de generatie. Controleer
+bij nieuwe modeleisen ook of ze in de gemeentelijke lijst thuishoren.
+
 ## Hoe verschillen de collectiemodellen?
 
 ### Bouwdossiers

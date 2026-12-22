@@ -3,6 +3,7 @@
 
 import argparse
 import os
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -18,6 +19,7 @@ from scripts.validate import SHACL_DIR, find_shapes_file, load_shapes_with_impor
 
 DOCS = ROOT / "docs"
 LDTO = Namespace("https://data.razu.nl/def/ldto/")
+SHAPES = Namespace("https://data.razu.nl/def/ldto-shacl/")
 
 
 def header():
@@ -44,6 +46,10 @@ def relative(target, directory):
 
 def model_page(model):
     return DOCS / draw.MODEL_DIRS[model] / "README.md"
+
+
+def delivery_template(model):
+    return Path(__file__).with_name(f"{model}.aanlevering.md.in")
 
 
 def model_link(model, directory=DOCS, fragment=""):
@@ -98,7 +104,12 @@ def overview():
             lines += ["| Collectie | Overzicht | Voorbeeld |", "| --- | --- | --- |"]
         lines.append(row(model_link(model), f"[SVG]({draw.diagram_path(model).as_posix()})", f"[Voorbeeld](../{example})"))
         if model == "bouwdossiers":
-            lines += ["", "De kern is ook zelfstandig te gebruiken:", ""]
+            lines += [""]
+            for name, (title, _) in MODELS.items():
+                if delivery_template(name).exists():
+                    lines += [f"**Voor gemeenten:** [Aanleverspecificatie {title.lower()} "
+                              f"(concept)]({draw.MODEL_DIRS[name]}/aanleverspecificatie.md)", ""]
+            lines += ["De kern is ook zelfstandig te gebruiken:", ""]
     lines += ["", "## Valideren in drie stappen", "",
               "Het **model** beschrijft wat uiteindelijk moet kloppen. Het **profiel** bepaalt "
               "welke eisen je al kunt toetsen met de beschikbare gegevens. De namen hieronder "
@@ -171,6 +182,40 @@ def profiles(model):
     if model + "-collectie" in draw.VARIANTS:
         stages.append(("B · Collectie", model + "-collectie"))
     return stages + [("C · Integraal", model + "-integraal")]
+
+
+def property_shapes(graph, shape, path):
+    return {ps for parent in draw.super_shapes(graph, shape)
+            for ps in graph.objects(parent, SH.property)
+            if (ps, SH.path, path) in graph and (ps, SH.severity, SH.Warning) not in graph}
+
+
+def delivery_requirement(graph, field):
+    """Read a model requirement, not a contractual obligation for the sender."""
+    shape, path, *qualifier = field.split()
+    props = property_shapes(graph, SHAPES[shape], graph.namespace_manager.expand_curie(path))
+    if not props:
+        raise ValueError(f"Onbekend aanleverveld: {field}")
+    lo, hi = draw.bounds(graph, props)
+    if qualifier:
+        category, = qualifier
+        matches = [ps for ps in props if (ps, SH.qualifiedValueShape, SHAPES[category]) in graph]
+        if not matches:
+            raise ValueError(f"Onbekende categorie voor aanleverveld: {field}")
+        lo = max(int(graph.value(ps, SH.qualifiedMinCount) or 0) for ps in matches)
+    if hi == 0:
+        raise ValueError(f"Verboden aanleverveld: {field}")
+    if lo > 1:
+        return f"Nodig (minimaal {lo})"
+    return "Nodig" if lo else "Aanvullend"
+
+
+def delivery_page(graph, template):
+    title, body = template.read_text(encoding="utf-8").split("\n", 1)
+    body = re.sub(r"\{\{([^{}\n]+)\}\}", lambda m: delivery_requirement(graph, m[1]), body)
+    if "{{" in body or "}}" in body:
+        raise ValueError(f"Ongeldig aanleverveld in {template}")
+    return f"{title}\n\n{header()}\n{body}"
 
 
 class Document:
@@ -313,10 +358,7 @@ class Document:
                     if (self.sources[ps, SH.message, msg] != self.sources[shape, SH.property, ps]
                             and (ps, SH.qualifiedValueShape, None) not in g):
                         self.rule((ps, SH.message, msg), subject, str(msg))
-            parents = draw.super_shapes(g, shape)
-            props = {ps for parent in parents
-                     for ps in g.objects(parent, SH.property)
-                     if (ps, SH.path, path) in g and (ps, SH.severity, SH.Warning) not in g}
+            props = property_shapes(g, shape, path)
             lo, hi = draw.bounds(g, props)
             count = "**Verboden**" if hi == 0 else draw.cardinality(lo, hi)
             details = self.constraints(props)
@@ -461,6 +503,8 @@ class Document:
         parent = " · " + model_link("thesauri", self.directory) if self.model.startswith("thesauri-") else ""
         lines = [f"# {title}", "", header(), "", f"[Alle modellen en werkwijze]({index}){parent} · "
                  f"[Voorbeeld]({relative(ROOT / example, self.directory)}) · [Diagram openen](model.svg)", ""]
+        if delivery_template(self.model).exists():
+            lines += ["**Voor gemeenten:** [Aanleverspecificatie (concept)](aanleverspecificatie.md)", ""]
         if self.model == "core":
             lines += self.aggregation_example() + ["## Klassendiagram", ""]
         if self.model in draw.COLLECTIONS:
@@ -502,7 +546,11 @@ class Document:
 def documents():
     ontology = Graph().parse(ROOT / "def/ldto.ttl")
     for model in MODELS:
-        yield model_page(model), Document(model, ontology).render()
+        doc = Document(model, ontology)
+        yield model_page(model), doc.render()
+        template = delivery_template(model)
+        if template.exists():
+            yield doc.directory / "aanleverspecificatie.md", delivery_page(doc.g, template)
     yield DOCS / "README.md", overview()
 
 
