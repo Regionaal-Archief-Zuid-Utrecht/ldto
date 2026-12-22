@@ -8,11 +8,25 @@
 
 ## Wat staat waar?
 
-- **[Bouwdossier](example.ttl):** `ldto:dekkingInRuimte` bevat per locatie een blank node van type `ldto:Locatie` en `bag:Verblijfsobject`. De geometrie hoort bij het verblijfsobject. `schema:address` verwijst naar precies één adres-URI, niet naar een inline adres.
+- **[Bouwdossier met lokale beschrijving](example.ttl):** `ldto:dekkingInRuimte` bevat per locatie een blank node van type `ldto:Locatie` en `bag:Verblijfsobject`. De geometrie hoort bij het verblijfsobject. `schema:address` verwijst naar precies één adres-URI, niet naar een inline adres.
 - **[Adresthesaurus](../thesauri/adressen.ttl):** ieder adres is een `schema:PostalAddress`, `ldto:Locatie` en `skos:Concept`. Het heeft een `schema:name` en `skos:prefLabel`. `bag:ligtAan` wijst naar een openbare ruimte als blank node. Het adres en de openbare ruimte verwijzen elk met `bag:ligtIn` naar een plaats.
 - **[Locatiethesaurus](../thesauri/locaties.ttl):** hier staan de plaatsbeschrijvingen. Een verwijzing naar een plaats vereist niet per se een BAG-woonplaats.
 
 De URI `https://data.razu.nl/id/adres/adressenlijst` van het `skos:ConceptScheme` is voorlopig. De voorbeeldgegevens zijn geen geverifieerde BAG-export.
+
+## Besloten verblijfsobject
+
+Bij specifieke openbaarheidsbeperkingen vervangt een URI de hele blank node
+van het verblijfsobject. In het RDF-bestand van het Dossier staat dan alleen
+de verwijzing, bijvoorbeeld met deze fictieve URI:
+
+```turtle
+ldto:dekkingInRuimte <https://example.org/besloten/voorbeeld> ;
+```
+
+De beschrijving met adreskoppeling en geometrie hoort dan in de besloten
+thesaurus. Lever die niet aan bij de openbare validatie. Welke beperkingen
+deze variant vereisen en hoe de URI wordt opgebouwd, staat nog niet vast.
 
 ## Keuzes
 

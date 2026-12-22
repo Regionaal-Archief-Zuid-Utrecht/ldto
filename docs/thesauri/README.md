@@ -1,6 +1,6 @@
 # Thesauri
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-17 09:36:58 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:00:53 UTC. Wijzig de bron, niet dit bestand.
 
 [Alle modellen en werkwijze](../README.md) · [Voorbeeld](../../examples/thesauri) · [Diagram openen](model.svg)
 

@@ -64,6 +64,7 @@ def test_building_address_boundary():
     for parent in ("Archief", "Serie"):
         assert f'"Dossier" --> "{parent}" : ldto:isOnderdeelVan [1] (alternatief, totaal)' in compact
     assert '"Archiefstuk" --> "Dossier" : ldto:isOnderdeelVan [1]' in compact
+    assert '"Dossier" --> "Bouwdossierlocatie" : ldto:dekkingInRuimte [1..*] (blank node of IRI)' in compact
 
 
 def test_profile_does_not_borrow_integral_rules():

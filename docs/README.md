@@ -1,6 +1,6 @@
 # Informatiemodellen RAZU
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-17 09:36:58 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:00:53 UTC. Wijzig de bron, niet dit bestand.
 
 Begin bij de collectie die je wilt beschrijven. De **LDTO-kern** bevat de gedeelde eisen. Een **collectiemodel** vult die aan. Een **thesaurus** beschrijft de begrippen waarnaar de RDF-bestanden van de collectie via URI’s verwijzen.
 

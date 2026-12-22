@@ -210,7 +210,8 @@ def inline_or_iri(graph, properties):
         for head in graph.objects(ps, SH["or"]):
             branches = list(graph.items(head))
             if len(branches) == 2 and {graph.value(b, SH.nodeKind) for b in branches} == {SH.BlankNode, SH.IRI}:
-                return any((b, SH.nodeKind, SH.BlankNode) in graph and (b, SH["class"], None) in graph
+                return any((b, SH.nodeKind, SH.BlankNode) in graph
+                           and any((b, pred, None) in graph for pred in (SH["class"], SH.node))
                            for b in branches)
     return False
 

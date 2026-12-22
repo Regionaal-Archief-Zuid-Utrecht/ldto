@@ -17,7 +17,7 @@ ldto_sh:bouwdossiers-integraal
         ldto_sh:thesauri-actor ;
     rdfs:label "LDTO bouwdossiers + thesauri SHACL shapes (integraal)" ;
     dcterms:creator <https://data.razu.nl/id/actor/2bdb658a032a405d71c19159bd2bbb3a> ;
-    rdfs:comment "Het collectieprofiel met de thesaurusregels voor begrippen, betrokkenheid, adressen, locaties en actoren. De besloten persoonsnamenthesaurus blijft buiten de openbare validatie."@nl .
+    rdfs:comment "Het collectieprofiel met de thesaurusregels voor begrippen, betrokkenheid, adressen, locaties en actoren. Besloten persoonsnamen en verblijfsobjecten blijven buiten de openbare validatie."@nl .
 
 ldto_sh:VerblijfsobjectAdresShape sh:node ldto_sh:AdresShape .
 ldto_sh:AdresPlaatsShape sh:node ldto_sh:PlaatsShape .

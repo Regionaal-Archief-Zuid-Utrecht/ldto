@@ -78,7 +78,7 @@ Die gegevens leggen we op drie verschillende manieren vast:
 
 | Voorbeeld | Waar staat de beschrijving? | Waarom? |
 | --- | --- | --- |
-| Verblijfsobject | In het dossier zelf, als *blank node*: een onderdeel zonder eigen URI. | De beschrijving hoort bij dit dossier en is al in fase A te controleren. |
+| Verblijfsobject | Gewoonlijk in het dossier als *blank node*. Bij specifieke openbaarheidsbeperkingen alleen een URI naar een besloten thesaurus. | In fase A controleren we de lokale beschrijving of de vorm van de verwijzing, niet de besloten gegevens. |
 | Archiefstuk | In een eigen RDF-bestand. Het Archiefstuk verwijst met `ldto:isOnderdeelVan` naar de URI van het Dossier. | Beide RDF-bestanden horen bij de collectie. Hun samenhang is in fase B te controleren. |
 | Adres | In de adresthesaurus. Het verblijfsobject verwijst met `schema:address` naar de adres-URI. | Verschillende dossiers kunnen dezelfde adresbeschrijving gebruiken. De validator controleert die in fase C. |
 
@@ -190,11 +190,18 @@ zijn [gedeeld met kranten](shacl/common/ldto-gebruiksbeperkingen.ttl), de
 
 #### Grens tussen bouwdossier en adres
 
-Het RDF-bestand van het Dossier beschrijft een `bag:Verblijfsobject` als blank node. Via
+Doorgaans beschrijft het Dossier via `ldto:dekkingInRuimte` een
+`bag:Verblijfsobject` als blank node. Via
 `schema:address` verwijst het naar een adres in de adresthesaurus. Dat adres
 verwijst via `bag:ligtIn` naar de locatiethesaurus. Historische adressen
 hoeven geen actuele BAG-identificatie te hebben. Zie de
 [normalisatie van adres-URI’s](examples/bouwdossiers/README.md#normalisatieregel-en-hash).
+
+Bij specifieke openbaarheidsbeperkingen staat de hele locatiebeschrijving
+in een besloten thesaurus. `ldto:dekkingInRuimte` verwijst dan naar de URI
+van het verblijfsobject, niet naar de adres-URI. De adreskoppeling en de
+geometrie staan dus niet in het openbare dossier. Ook bij integrale validatie
+haalt de publieke validator deze locatie niet op.
 
 ### Kranten
 
@@ -306,6 +313,9 @@ documentatielinks. Voor gewijzigde SVG’s blijft [lokaal renderen](README.md#mo
 ## Open ontwerpkeuzes
 
 - **Deelleveringen:** welke al opgeslagen RDF-bestanden moeten bij fase B beschikbaar zijn?
+- **Besloten bouwdossierlocaties:** welke openbaarheidsbeperkingen vereisen
+  een URI in plaats van een blank node? Hoe identificeren en valideren we de
+  verblijfsobjecten in de besloten thesaurus?
 - **Persoonsnamen:** bepaal de URI-systematiek, toegangsregels en afzonderlijke
   validatie van de besloten thesaurus. Publieke validatie beslist niet of een
   naam openbaar mag zijn.

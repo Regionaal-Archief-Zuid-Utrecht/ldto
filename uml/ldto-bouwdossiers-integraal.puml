@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Uitgeklapt model (A + B + C) — bron: shacl/integraal/ldto-bouwdossiers-integraal.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-17 09:03:28 UTC
+caption Uitgeklapt model (A + B + C) — bron: shacl/integraal/ldto-bouwdossiers-integraal.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-22 14:00:55 UTC
 class "Aard betrokkenheid" <<conditioneel>> {
   <i>De rol van een actor bij een informatieobject, bijvoorbeeld Aanvrager of Architect.</i>
   --
@@ -195,7 +195,7 @@ class "skos:ConceptScheme" {
 "Bouwdossierlocatie" --> "geo:Geometry" : geo:hasGeometry [1]
 "Bouwdossierlocatie" --> "schema:PostalAddress" : schema:address [1]
 "Dossier" --> "Archief" : ldto:isOnderdeelVan [1] (alternatief, totaal)
-"Dossier" --> "Bouwdossierlocatie" : ldto:dekkingInRuimte [1..*]
+"Dossier" --> "Bouwdossierlocatie" : ldto:dekkingInRuimte [1..*] (blank node of IRI)
 "Dossier" --> "Serie" : ldto:isOnderdeelVan [1] (alternatief, totaal)
 "Dossier" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "Dossier" --> "ldto:BetrokkeneGegevens" : ldto:betrokkene [0..*]

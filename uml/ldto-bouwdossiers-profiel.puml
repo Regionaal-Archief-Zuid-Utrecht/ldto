@@ -3,7 +3,7 @@ set namespaceSeparator none
 skinparam classFontSize 14
 skinparam ArrowColor #Maroon
 
-caption Bestandsprofiel (A) — bron: shacl/ldto-bouwdossiers.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-17 09:03:30 UTC
+caption Bestandsprofiel (A) — bron: shacl/ldto-bouwdossiers.ttl\nAutomatisch gegenereerd door scripts/draw.py op 2026-12-22 14:00:56 UTC
 class "Actor (verwijzing)" {
 }
 class "Aggregatieniveau (verwijzing)" {
@@ -126,7 +126,7 @@ class "premis:File" {
 "Bouwdossierlocatie" --> "Perceel (verwijzing)" : geo:sfWithin [0..*]
 "Bouwdossierlocatie" --> "bag:Pand" : bag:maaktDeelUitVan [0..1]
 "Bouwdossierlocatie" --> "geo:Geometry" : geo:hasGeometry [1]
-"Dossier" --> "Bouwdossierlocatie" : ldto:dekkingInRuimte [1..*]
+"Dossier" --> "Bouwdossierlocatie" : ldto:dekkingInRuimte [1..*] (blank node of IRI)
 "Dossier" --> "ldto:BeperkingGebruikGegevens" : ldto:beperkingGebruik [0..*]
 "Dossier" --> "ldto:BetrokkeneGegevens" : ldto:betrokkene [0..*]
 "ObjectShape" <|-- "ldto:Bestand"

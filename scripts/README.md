@@ -35,7 +35,7 @@ Exitcode `0` betekent conform, `1` een afgekeurde validatie en `2` een invoer- o
 | `--summary`, `--verbose` | Groepeer identieke resultaten of toon het volledige pySHACL-rapport. |
 | `--no-warnings` | Verberg waarschuwingen. Alleen `sh:Violation` blokkeert de ingest. |
 | `--format turtle` | Kies het RDF-formaat expliciet bij een afwijkende extensie. |
-| `--check-resolvable` | Controleer externe URI’s via het netwerk. Bij bouwdossiers worden besloten naamverwijzingen overgeslagen. |
+| `--check-resolvable` | Controleer externe URI’s via het netwerk. Bij bouwdossiers worden naamverwijzingen en URI’s voor `ldto:dekkingInRuimte` op dossierniveau overgeslagen. |
 | `--ignore-pattern` | Sla bepaalde URI’s bij de netwerkcontrole over. Deze optie mag je herhalen. |
 
 Zie ook `python scripts/validate.py --help`.

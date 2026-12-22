@@ -1,6 +1,6 @@
 # Bouwdossiers
 
-> Automatisch gegenereerd door scripts/document.py op 2026-12-17 09:36:58 UTC. Wijzig de bron, niet dit bestand.
+> Automatisch gegenereerd door scripts/document.py op 2026-12-22 14:00:53 UTC. Wijzig de bron, niet dit bestand.
 
 [Alle modellen en werkwijze](../README.md) · [Voorbeeld](../../examples/bouwdossiers/README.md) · [Diagram openen](model.svg)
 
@@ -298,7 +298,7 @@ Vereiste typen (A · Bestand): `ldto:Informatieobject`.
 | Beperking gebruik<br>`ldto:beperkingGebruik` | A | [0..*] | [ldto:BeperkingGebruikGegevens](#beperkinggebruikgegevensshape) | Een beperking die gesteld is aan het gebruik van het informatieobject. |
 | Betrokkene<br>`ldto:betrokkene` | A | [0..*] | [ldto:BetrokkeneGegevens](#betrokkenegegevensshape) | Alleen op dossierniveau. Een dossier kan nul of meer betrokkenen hebben, naast de archiefvormer. |
 | Classificatie<br>`ldto:classificatie` | A | [1..*] | [Classificatie (verwijzing)](#classificatierefshape) | Ordening van informatieobjecten in een logisch verband, zoals vastgelegd in een classificatieschema.<br>vereist: [soort/83f5430a…](https://data.razu.nl/id/soort/83f5430a921350f53972970595d2790c) |
-| Dekking in ruimte<br>`ldto:dekkingInRuimte` | A | [1..*] | [Bouwdossierlocatie](#bouwdossierlocatieshape) | Plaats of locatie waar de inhoud van het informatieobject betrekking op heeft. |
+| Dekking in ruimte<br>`ldto:dekkingInRuimte` | A | [1..*] | [Bouwdossierlocatie](#bouwdossierlocatieshape) (blank node) of IRI | Beschrijf het verblijfsobject als blank node. Bij specifieke openbaarheidsbeperkingen verwijst het Dossier in plaats daarvan naar de URI van het verblijfsobject in een besloten thesaurus. Welke beperkingen dit vereisen, is nog niet bepaald. De openbare validatie controleert de besloten gegevens niet. |
 | Identificatie<br>`ldto:identificatie` | A | [1..*] | [ldto:IdentificatieGegevens](#identificatiegegevensshape) | Gegevens waarmee het object geïdentificeerd kan worden. |
 | Is onderdeel van<br>`ldto:isOnderdeelVan` | A, B | [1] | ([Archief](#archiefshape) of [Serie](#serieshape)) en IRI | De direct bovenliggende aggregatie waar dit informatieobject onderdeel van is. |
 

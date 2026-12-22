@@ -75,11 +75,16 @@ def test_bag_data_is_not_a_newspaper_requirement(tmp_path):
     assert validate.main(args) == 1
 
 
-def test_private_personname_is_not_requested(monkeypatch):
+def test_private_name_and_dossier_location_are_not_requested(monkeypatch):
     graph = Graph().parse(ROOT / "examples/bouwdossiers/record_898_langbroek_example.ttl")
     pnv = Namespace("https://w3id.org/pnv#")
     private = Namespace("https://data.razu.nl/id/persoonsnaam/").voorbeeld
     graph.set((next(graph.subjects(pnv.hasName)), pnv.hasName, private))
+    dossier = next(graph.subjects(LDTO.betrokkene))
+    public_places = {str(obj) for subject, obj in graph.subject_objects(LDTO.dekkingInRuimte)
+                     if subject != dossier}
+    location = Namespace("https://example.org/besloten/").voorbeeld
+    graph.set((dossier, LDTO.dekkingInRuimte, location))
     checked = []
 
     def record_request(uri):
@@ -89,7 +94,8 @@ def test_private_personname_is_not_requested(monkeypatch):
     monkeypatch.setattr(validate, "check_resolvability", record_request)
     shapes = validate.load_shapes_with_imports("bouwdossiers")
     assert validate.validate_graph(graph, "test", "bouwdossiers", shapes, check_resolvable=True) == 0
-    assert checked and str(private) not in checked
+    assert public_places and public_places.issubset(checked)
+    assert str(private) not in checked and str(location) not in checked
 
 
 def test_reused_blank_node_labels_do_not_mix_records(tmp_path):

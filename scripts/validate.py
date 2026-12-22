@@ -441,9 +441,16 @@ def validate_graph(data_graph, input_file, shapes_type, shapes_graph, check_reso
         if check_resolvable:
             external_uris = get_external_uris(data_graph)
             if shapes_type.startswith("bouwdossiers"):
-                # Private name references are not public HTTP validation targets.
+                # Only dossier-level coverage can point to a private location.
                 external_uris.difference_update(
                     str(name) for name in data_graph.objects(None, URIRef("https://w3id.org/pnv#hasName"))
+                )
+                ldto = rdflib.Namespace("https://data.razu.nl/def/ldto/")
+                level = URIRef("https://data.razu.nl/id/aggregatieniveau/f1a7b0e450eb0d62469cf223e5727b04")
+                external_uris.difference_update(
+                    str(location)
+                    for dossier in data_graph.subjects(ldto.aggregatieniveau, level)
+                    for location in data_graph.objects(dossier, ldto.dekkingInRuimte)
                 )
             failed_uris = []
             for uri in sorted(external_uris):

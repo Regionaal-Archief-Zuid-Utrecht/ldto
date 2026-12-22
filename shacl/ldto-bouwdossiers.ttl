@@ -72,7 +72,12 @@ ldto_sh:DossierShape
         a sh:PropertyShape ;
         sh:path ldto:dekkingInRuimte ;
         sh:minCount 1 ;
-        sh:node ldto_sh:BouwdossierLocatieShape ;
+        sh:description "Beschrijf het verblijfsobject als blank node. Bij specifieke openbaarheidsbeperkingen verwijst het Dossier in plaats daarvan naar de URI van het verblijfsobject in een besloten thesaurus. Welke beperkingen dit vereisen, is nog niet bepaald. De openbare validatie controleert de besloten gegevens niet."@nl ;
+        sh:or (
+            [ sh:nodeKind sh:BlankNode ; sh:node ldto_sh:BouwdossierLocatieShape ]
+            [ sh:nodeKind sh:IRI ]
+        ) ;
+        sh:message "Geef de ruimtelijke dekking als lokale bouwdossierlocatie of als URI van een besloten verblijfsobject."@nl ;
     ] ;
     sh:property [
         a sh:PropertyShape ;
@@ -90,7 +95,7 @@ ldto_sh:DossierShape
     ] .
 
 
-# Het verblijfsobject staat in het dossier, het adres in de adresthesaurus.
+# Alleen het lokaal beschreven verblijfsobject wordt hier gevalideerd.
 ldto_sh:BouwdossierLocatieShape
     sh:name "Bouwdossierlocatie" ;
     sh:description "inline locatie (blank node) van een bouwdossier" ;

@@ -227,6 +227,29 @@ def test_actor_thesaurus_does_not_accept_a_local_company():
     assert not conforms_to(data, "thesauri-actor")
 
 
+def test_private_dossier_location(langbroek):
+    dossier = next(langbroek.subjects(LDTO.betrokkene))
+    location = langbroek.value(dossier, LDTO.dekkingInRuimte)
+    langbroek.remove((location, None, None))
+    langbroek.set((dossier, LDTO.dekkingInRuimte, URIRef("https://example.org/besloten/voorbeeld")))
+    assert conforms_to(langbroek, "bouwdossiers")
+    assert conforms_to(langbroek, "bouwdossiers-collectie")
+    # No private location, address or geometry is supplied to public validation.
+    langbroek.parse(BEPERKINGEN).parse(BETROKKENHEID)
+    assert conforms_to(langbroek, "bouwdossiers-integraal")
+
+
+def test_dossier_location_still_required_and_validated(langbroek):
+    dossier = next(langbroek.subjects(LDTO.betrokkene))
+    location = langbroek.value(dossier, LDTO.dekkingInRuimte)
+    langbroek.remove((location, SCHEMA.address, None))
+    assert not conforms_to(langbroek, "bouwdossiers")
+    langbroek.set((dossier, LDTO.dekkingInRuimte, Literal("besloten")))
+    assert not conforms_to(langbroek, "bouwdossiers")
+    langbroek.remove((dossier, LDTO.dekkingInRuimte, None))
+    assert not conforms_to(langbroek, "bouwdossiers")
+
+
 def test_private_name_and_unrestricted_role(langbroek):
     relation, actor = next(langbroek.subject_objects(LDTO.betrokkeneActor))
     langbroek.remove((langbroek.value(actor, PNV.hasName), None, None))
